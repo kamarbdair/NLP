@@ -1,0 +1,14 @@
+{
+ "_about": "Tuned on the validation splits by scripts/evaluate.js on 2026-12-07T19:34:01.590Z.",
+ "interests": {
+  "tfidfThreshold": 0.14,
+  "sbertThreshold": 0.38,
+  "hybridSbertThreshold": 0.5
+ },
+ "ranking": {
+  "alpha": 0.5,
+  "beta": 0.5,
+  "lambda": 1,
+  "p1Alpha": 0
+ }
+}

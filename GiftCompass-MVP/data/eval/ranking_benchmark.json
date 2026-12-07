@@ -1,0 +1,1438 @@
+{
+ "_about": "Phase 3 ranking benchmark. 40 recipient profiles written by the project team (test inputs, not real users). Each has the questionnaire answers a giver would give, the giver's free-text description, and graded relevance judgements (2 = strong fit, 1 = acceptable) for products in the catalogue, assigned by judging each product against the description (not against the engine's tags) before any model was run. Products without a grade count as 0. Annotator: the project team with AI assistance; the author should review the labels. Split: every 5th profile is validation (used only to tune parameters).",
+ "profiles": [
+  {
+   "id": "R01",
+   "profile": {
+    "relationship": "sibling",
+    "occasion": "graduation",
+    "ageGroup": "young_adult",
+    "gender": "female",
+    "interests": [
+     "coffee"
+    ],
+    "personalities": [],
+    "styles": [
+     "practical"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 300
+   },
+   "freeText": "My sister is a coffee nerd. She brews V60 every morning and talks about single-origin beans. She's not into perfume.",
+   "relevance": {
+    "p10": 1,
+    "p08": 2,
+    "p09": 2,
+    "qava-v60-drip-kit": 2,
+    "qava-v60-full-set": 2
+   },
+   "goldInterests": [
+    "coffee"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R02",
+   "profile": {
+    "relationship": "parent",
+    "occasion": "eid",
+    "ageGroup": "senior",
+    "gender": "male",
+    "interests": [
+     "coffee",
+     "fragrance"
+    ],
+    "personalities": [
+     "traditional"
+    ],
+    "styles": [
+     "luxurious"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 200,
+    "maxBudget": 400
+   },
+   "freeText": "My father loves serving Arabic coffee to his friends every evening and always wears oud.",
+   "relevance": {
+    "p48": 1,
+    "qava-v60-full-set": 1,
+    "p10": 2,
+    "p29": 2
+   },
+   "goldInterests": [
+    "coffee",
+    "fragrance"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R03",
+   "profile": {
+    "relationship": "friend",
+    "occasion": "birthday",
+    "ageGroup": "young_adult",
+    "gender": "male",
+    "interests": [
+     "gaming",
+     "tech"
+    ],
+    "personalities": [
+     "social"
+    ],
+    "styles": [],
+    "giftTypes": [
+     "gadget"
+    ],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 200,
+    "maxBudget": 500
+   },
+   "freeText": "He plays Battlefield and Call of Duty on his PS5 every night with friends and is building an RGB desk setup.",
+   "relevance": {
+    "p15": 1,
+    "zgames-battlefield-6": 2,
+    "newtech-razer-ornata-v3": 2,
+    "zgames-gameon-monitor": 2,
+    "p07": 2
+   },
+   "goldInterests": [
+    "gaming",
+    "tech"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R04",
+   "profile": {
+    "relationship": "sibling",
+    "occasion": "birthday",
+    "ageGroup": "teen",
+    "gender": "unspecified",
+    "interests": [
+     "gaming"
+    ],
+    "personalities": [],
+    "styles": [
+     "fun"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 0,
+    "maxBudget": 150
+   },
+   "freeText": "My little brother is obsessed with his Nintendo Switch and plays Mario Kart all the time.",
+   "relevance": {
+    "p05": 1,
+    "zgames-joycon-dock": 2
+   },
+   "goldInterests": [
+    "gaming"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R05",
+   "profile": {
+    "relationship": "partner",
+    "occasion": "anniversary",
+    "ageGroup": "adult",
+    "gender": "female",
+    "interests": [
+     "beauty",
+     "fragrance"
+    ],
+    "personalities": [
+     "trendy"
+    ],
+    "styles": [
+     "luxurious"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 200,
+    "maxBudget": 900
+   },
+   "freeText": "My wife loves her skincare and makeup routine and collects designer perfumes.",
+   "relevance": {
+    "p29": 1,
+    "rituals-precious-amber": 1,
+    "rituals-karma-840": 1,
+    "rituals-seshen-floating": 1,
+    "p32": 1,
+    "faces-hermes-barenia": 2,
+    "p31": 2,
+    "p46": 2,
+    "p48": 2
+   },
+   "goldInterests": [
+    "beauty",
+    "fragrance"
+   ],
+   "split": "validation"
+  },
+  {
+   "id": "R06",
+   "profile": {
+    "relationship": "colleague",
+    "occasion": "thank_you",
+    "ageGroup": "adult",
+    "gender": "unspecified",
+    "interests": [
+     "reading"
+    ],
+    "personalities": [
+     "calm"
+    ],
+    "styles": [
+     "practical"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 0,
+    "maxBudget": 150
+   },
+   "freeText": "Our colleague reads a novel on her lunch break every day and keeps a journal.",
+   "relevance": {
+    "jarir-roco-booklight": 1,
+    "jarir-energizer-booklight": 1,
+    "p05": 1,
+    "p01": 2,
+    "p03": 2,
+    "jarir-mead-notebook": 2
+   },
+   "goldInterests": [
+    "reading"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R07",
+   "profile": {
+    "relationship": "friend",
+    "occasion": "birthday",
+    "ageGroup": "young_adult",
+    "gender": "female",
+    "interests": [
+     "fitness"
+    ],
+    "personalities": [
+     "active"
+    ],
+    "styles": [],
+    "giftTypes": [
+     "hobby"
+    ],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 50,
+    "maxBudget": 400
+   },
+   "freeText": "She does pilates five times a week and is training for her first 10k run.",
+   "relevance": {
+    "decathlon-skipping-rope": 1,
+    "decathlon-hex-dumbbell-5kg": 1,
+    "p20": 1,
+    "p15": 1,
+    "decathlon-pilates-mat": 2,
+    "decathlon-resistance-band": 2,
+    "p19": 2,
+    "p18": 2
+   },
+   "goldInterests": [
+    "fitness"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R08",
+   "profile": {
+    "relationship": "family_friend",
+    "occasion": "housewarming",
+    "ageGroup": "adult",
+    "gender": "unspecified",
+    "interests": [
+     "home_decor"
+    ],
+    "personalities": [
+     "homebody"
+    ],
+    "styles": [],
+    "giftTypes": [
+     "home"
+    ],
+    "wishes": "",
+    "owned": "",
+    "avoid": [
+     "upkeep"
+    ],
+    "minBudget": 100,
+    "maxBudget": 300
+   },
+   "freeText": "They just moved into a new apartment and love a cosy, minimal look.",
+   "relevance": {
+    "p34": 1,
+    "p17": 1,
+    "p10": 1,
+    "rituals-ayurveda-290": 2,
+    "rituals-seshen-candle": 2,
+    "rituals-amsterdam-400": 2,
+    "rituals-seshen-floating": 2,
+    "rituals-precious-amber": 2,
+    "rituals-karma-840": 2,
+    "p42": 2
+   },
+   "goldInterests": [
+    "home_decor"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R09",
+   "profile": {
+    "relationship": "parent",
+    "occasion": "eid",
+    "ageGroup": "adult",
+    "gender": "female",
+    "interests": [
+     "cooking"
+    ],
+    "personalities": [
+     "traditional"
+    ],
+    "styles": [],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 400
+   },
+   "freeText": "My mom bakes for the whole family every weekend and loves trying new recipes.",
+   "relevance": {
+    "p11": 1,
+    "p44": 1,
+    "p12": 2,
+    "p13": 2,
+    "p14": 2
+   },
+   "goldInterests": [
+    "cooking"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R10",
+   "profile": {
+    "relationship": "sibling",
+    "occasion": "graduation",
+    "ageGroup": "young_adult",
+    "gender": "male",
+    "interests": [
+     "photography",
+     "travel"
+    ],
+    "personalities": [
+     "adventurous"
+    ],
+    "styles": [],
+    "giftTypes": [],
+    "wishes": "camera",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 500
+   },
+   "freeText": "My brother wants to travel the world after graduation and films everything he does.",
+   "relevance": {
+    "p16": 1,
+    "p45": 1,
+    "p28": 1,
+    "p27": 2,
+    "p38": 2,
+    "p39": 2
+   },
+   "goldInterests": [
+    "photography",
+    "travel"
+   ],
+   "split": "validation"
+  },
+  {
+   "id": "R11",
+   "profile": {
+    "relationship": "friend",
+    "occasion": "birthday",
+    "ageGroup": "young_adult",
+    "gender": "male",
+    "interests": [
+     "outdoors"
+    ],
+    "personalities": [
+     "adventurous"
+    ],
+    "styles": [],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 500
+   },
+   "freeText": "He goes camping in the desert every winter weekend and loves stargazing.",
+   "relevance": {
+    "p16": 1,
+    "p27": 1,
+    "p22": 2,
+    "p45": 2
+   },
+   "goldInterests": [
+    "outdoors"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R12",
+   "profile": {
+    "relationship": "friend",
+    "occasion": "birthday",
+    "ageGroup": "adult",
+    "gender": "female",
+    "interests": [
+     "art"
+    ],
+    "personalities": [
+     "artistic"
+    ],
+    "styles": [
+     "creative"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 300
+   },
+   "freeText": "She paints watercolours and has started learning Arabic calligraphy.",
+   "relevance": {
+    "p25": 1,
+    "p23": 2,
+    "p24": 2
+   },
+   "goldInterests": [
+    "art"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R13",
+   "profile": {
+    "relationship": "parent",
+    "occasion": "eid",
+    "ageGroup": "senior",
+    "gender": "male",
+    "interests": [
+     "reading"
+    ],
+    "personalities": [
+     "calm",
+     "homebody"
+    ],
+    "styles": [
+     "practical"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 0,
+    "maxBudget": 200
+   },
+   "freeText": "My father reads every evening in his armchair but struggles with the dim light in the room.",
+   "relevance": {
+    "p01": 1,
+    "jarir-roco-booklight": 2,
+    "jarir-energizer-booklight": 2,
+    "p17": 2
+   },
+   "goldInterests": [
+    "reading"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R14",
+   "profile": {
+    "relationship": "partner",
+    "occasion": "anniversary",
+    "ageGroup": "adult",
+    "gender": "male",
+    "interests": [
+     "fragrance",
+     "fashion"
+    ],
+    "personalities": [
+     "trendy"
+    ],
+    "styles": [
+     "luxurious"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 300,
+    "maxBudget": 700
+   },
+   "freeText": "My husband is very particular about his look and wears a signature cologne every day.",
+   "relevance": {
+    "p41": 1,
+    "faces-givenchy-gentleman-set": 2,
+    "faces-ysl-y-edp-set": 2,
+    "p48": 2
+   },
+   "goldInterests": [
+    "fragrance",
+    "fashion"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R15",
+   "profile": {
+    "relationship": "sibling",
+    "occasion": "birthday",
+    "ageGroup": "teen",
+    "gender": "female",
+    "interests": [
+     "music"
+    ],
+    "personalities": [
+     "artistic"
+    ],
+    "styles": [],
+    "giftTypes": [],
+    "wishes": "oud lessons",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 400
+   },
+   "freeText": "My sister sings all day, makes playlists, and keeps saying she wants to learn the oud.",
+   "relevance": {
+    "p37": 2,
+    "p36": 2,
+    "p15": 2
+   },
+   "goldInterests": [
+    "music"
+   ],
+   "split": "validation"
+  },
+  {
+   "id": "R16",
+   "profile": {
+    "relationship": "friend",
+    "occasion": "birthday",
+    "ageGroup": "adult",
+    "gender": "female",
+    "interests": [
+     "plants"
+    ],
+    "personalities": [
+     "calm"
+    ],
+    "styles": [],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 50,
+    "maxBudget": 200
+   },
+   "freeText": "She has a balcony full of plants and grows her own herbs.",
+   "relevance": {
+    "p34": 2,
+    "p35": 2
+   },
+   "goldInterests": [
+    "plants"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R17",
+   "profile": {
+    "relationship": "colleague",
+    "occasion": "thank_you",
+    "ageGroup": "adult",
+    "gender": "male",
+    "interests": [
+     "coffee"
+    ],
+    "personalities": [],
+    "styles": [
+     "practical"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 0,
+    "maxBudget": 60
+   },
+   "freeText": "He can't function without his morning coffee and grinds his own beans.",
+   "relevance": {
+    "qava-roast-maestro-arabica": 2,
+    "qava-bunista-huila": 2,
+    "qava-zelebrity-chelchele": 2
+   },
+   "goldInterests": [
+    "coffee"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R18",
+   "profile": {
+    "relationship": "partner",
+    "occasion": "anniversary",
+    "ageGroup": "adult",
+    "gender": "female",
+    "interests": [
+     "travel",
+     "cooking"
+    ],
+    "personalities": [
+     "adventurous"
+    ],
+    "styles": [],
+    "giftTypes": [
+     "experience"
+    ],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 300,
+    "maxBudget": 700
+   },
+   "freeText": "My wife loves experiences more than things: fancy dinners, spa days and trips.",
+   "relevance": {
+    "p14": 1,
+    "p27": 1,
+    "p41": 2,
+    "p45": 2,
+    "p46": 2
+   },
+   "goldInterests": [
+    "travel",
+    "cooking"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R19",
+   "profile": {
+    "relationship": "friend",
+    "occasion": "graduation",
+    "ageGroup": "young_adult",
+    "gender": "male",
+    "interests": [
+     "tech"
+    ],
+    "personalities": [],
+    "styles": [
+     "practical"
+    ],
+    "giftTypes": [
+     "gadget"
+    ],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 50,
+    "maxBudget": 300
+   },
+   "freeText": "He is always out of battery and needs gadgets that make student life easier.",
+   "relevance": {
+    "p38": 1,
+    "p40": 1,
+    "p16": 2,
+    "p17": 2
+   },
+   "goldInterests": [
+    "tech"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R20",
+   "profile": {
+    "relationship": "sibling",
+    "occasion": "birthday",
+    "ageGroup": "child",
+    "gender": "unspecified",
+    "interests": [
+     "outdoors",
+     "fitness"
+    ],
+    "personalities": [
+     "active"
+    ],
+    "styles": [
+     "fun"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 2000
+   },
+   "freeText": "My little brothers never stop jumping around in the garden.",
+   "relevance": {
+    "decathlon-skipping-rope": 1,
+    "p21": 1,
+    "p04": 1,
+    "decathlon-trampoline": 2
+   },
+   "goldInterests": [
+    "outdoors",
+    "fitness"
+   ],
+   "split": "validation"
+  },
+  {
+   "id": "R21",
+   "profile": {
+    "relationship": "friend",
+    "occasion": "birthday",
+    "ageGroup": "young_adult",
+    "gender": "male",
+    "interests": [
+     "sports"
+    ],
+    "personalities": [
+     "social"
+    ],
+    "styles": [
+     "fun"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 50,
+    "maxBudget": 300
+   },
+   "freeText": "He is a huge basketball fan and collects NBA memorabilia.",
+   "relevance": {
+    "p21": 1,
+    "p20": 1,
+    "zgames-funko-jordan": 2
+   },
+   "goldInterests": [
+    "sports"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R22",
+   "profile": {
+    "relationship": "parent",
+    "occasion": "eid",
+    "ageGroup": "adult",
+    "gender": "female",
+    "interests": [
+     "fragrance"
+    ],
+    "personalities": [
+     "traditional"
+    ],
+    "styles": [
+     "luxurious"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 400
+   },
+   "freeText": "My mother adores oud and bakhoor and always smells amazing.",
+   "relevance": {
+    "p48": 1,
+    "rituals-ayurveda-290": 1,
+    "rituals-seshen-candle": 1,
+    "rituals-amsterdam-400": 1,
+    "rituals-precious-amber": 1,
+    "rituals-karma-840": 1,
+    "rituals-seshen-floating": 1,
+    "p29": 2
+   },
+   "goldInterests": [
+    "fragrance"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R23",
+   "profile": {
+    "relationship": "colleague",
+    "occasion": "thank_you",
+    "ageGroup": "adult",
+    "gender": "female",
+    "interests": [
+     "reading",
+     "home_decor"
+    ],
+    "personalities": [],
+    "styles": [
+     "practical"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 0,
+    "maxBudget": 200
+   },
+   "freeText": "She likes small practical things for her desk, like notebooks and a good lamp.",
+   "relevance": {
+    "p40": 1,
+    "jarir-roco-booklight": 1,
+    "jarir-energizer-booklight": 1,
+    "p03": 1,
+    "jarir-mead-notebook": 2,
+    "p17": 2
+   },
+   "goldInterests": [
+    "reading",
+    "home_decor"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R24",
+   "profile": {
+    "relationship": "friend",
+    "occasion": "birthday",
+    "ageGroup": "adult",
+    "gender": "female",
+    "interests": [
+     "beauty"
+    ],
+    "personalities": [
+     "trendy"
+    ],
+    "styles": [],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [
+     "scent"
+    ],
+    "minBudget": 50,
+    "maxBudget": 250
+   },
+   "freeText": "She loves doing her makeup and watching beauty tutorials, but no perfume please.",
+   "relevance": {
+    "p31": 1,
+    "faces-mufe-artist-to-go": 2
+   },
+   "goldInterests": [
+    "beauty"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R25",
+   "profile": {
+    "relationship": "family_friend",
+    "occasion": "housewarming",
+    "ageGroup": "adult",
+    "gender": "unspecified",
+    "interests": [
+     "coffee",
+     "cooking"
+    ],
+    "personalities": [
+     "traditional",
+     "social"
+    ],
+    "styles": [],
+    "giftTypes": [
+     "home"
+    ],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 400
+   },
+   "freeText": "The family loves hosting guests with Arabic coffee and dates.",
+   "relevance": {
+    "p08": 1,
+    "qava-v60-drip-kit": 1,
+    "p44": 1,
+    "p10": 2,
+    "p11": 2
+   },
+   "goldInterests": [
+    "coffee",
+    "cooking"
+   ],
+   "split": "validation"
+  },
+  {
+   "id": "R26",
+   "profile": {
+    "relationship": "sibling",
+    "occasion": "graduation",
+    "ageGroup": "young_adult",
+    "gender": "female",
+    "interests": [
+     "reading"
+    ],
+    "personalities": [
+     "calm"
+    ],
+    "styles": [
+     "sentimental"
+    ],
+    "giftTypes": [
+     "keepsake"
+    ],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 50,
+    "maxBudget": 300
+   },
+   "freeText": "My sister loves classic novels and keeps every book she has ever read.",
+   "relevance": {
+    "p02": 2,
+    "p01": 2,
+    "p03": 2
+   },
+   "goldInterests": [
+    "reading"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R27",
+   "profile": {
+    "relationship": "partner",
+    "occasion": "birthday",
+    "ageGroup": "adult",
+    "gender": "male",
+    "interests": [
+     "fitness"
+    ],
+    "personalities": [
+     "active"
+    ],
+    "styles": [
+     "practical"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 50,
+    "maxBudget": 400
+   },
+   "freeText": "My husband lifts weights at home and is building a home gym.",
+   "relevance": {
+    "decathlon-resistance-band": 1,
+    "decathlon-pilates-mat": 1,
+    "decathlon-skipping-rope": 1,
+    "p18": 1,
+    "p20": 1,
+    "decathlon-hex-dumbbell-5kg": 2
+   },
+   "goldInterests": [
+    "fitness"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R28",
+   "profile": {
+    "relationship": "friend",
+    "occasion": "birthday",
+    "ageGroup": "young_adult",
+    "gender": "male",
+    "interests": [
+     "gaming"
+    ],
+    "personalities": [
+     "social"
+    ],
+    "styles": [
+     "fun"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 50,
+    "maxBudget": 250
+   },
+   "freeText": "We play board games every Thursday night and he always wins the strategy games.",
+   "relevance": {
+    "p05": 1,
+    "p06": 1,
+    "p04": 2
+   },
+   "goldInterests": [
+    "gaming"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R29",
+   "profile": {
+    "relationship": "parent",
+    "occasion": "eid",
+    "ageGroup": "senior",
+    "gender": "male",
+    "interests": [
+     "plants"
+    ],
+    "personalities": [
+     "calm"
+    ],
+    "styles": [],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 50,
+    "maxBudget": 200
+   },
+   "freeText": "My father spends every morning in his little garden.",
+   "relevance": {
+    "p34": 2,
+    "p35": 2
+   },
+   "goldInterests": [
+    "plants"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R30",
+   "profile": {
+    "relationship": "sibling",
+    "occasion": "birthday",
+    "ageGroup": "young_adult",
+    "gender": "female",
+    "interests": [
+     "fashion"
+    ],
+    "personalities": [
+     "trendy"
+    ],
+    "styles": [
+     "luxurious"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 400
+   },
+   "freeText": "My sister is always well dressed and loves silk and accessories.",
+   "relevance": {
+    "p47": 1,
+    "p33": 1,
+    "p48": 1,
+    "p32": 2
+   },
+   "goldInterests": [
+    "fashion"
+   ],
+   "split": "validation"
+  },
+  {
+   "id": "R31",
+   "profile": {
+    "relationship": "colleague",
+    "occasion": "thank_you",
+    "ageGroup": "adult",
+    "gender": "male",
+    "interests": [
+     "travel"
+    ],
+    "personalities": [],
+    "styles": [
+     "practical"
+    ],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 50,
+    "maxBudget": 200
+   },
+   "freeText": "He is moving abroad next month and travels constantly for work.",
+   "relevance": {
+    "p39": 1,
+    "p38": 2,
+    "p16": 2
+   },
+   "goldInterests": [
+    "travel"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R32",
+   "profile": {
+    "relationship": "friend",
+    "occasion": "birthday",
+    "ageGroup": "young_adult",
+    "gender": "male",
+    "interests": [
+     "music",
+     "tech"
+    ],
+    "personalities": [
+     "calm"
+    ],
+    "styles": [],
+    "giftTypes": [
+     "gadget"
+    ],
+    "wishes": "noise cancelling headphones",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 450
+   },
+   "freeText": "He never takes his headphones off and listens to podcasts on his commute.",
+   "relevance": {
+    "p36": 1,
+    "p16": 1,
+    "p15": 2
+   },
+   "goldInterests": [
+    "music",
+    "tech"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R33",
+   "profile": {
+    "relationship": "partner",
+    "occasion": "anniversary",
+    "ageGroup": "adult",
+    "gender": "unspecified",
+    "interests": [
+     "photography"
+    ],
+    "personalities": [],
+    "styles": [
+     "sentimental"
+    ],
+    "giftTypes": [
+     "personalised"
+    ],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 300
+   },
+   "freeText": "We have years of photos together on our phones that we never print.",
+   "relevance": {
+    "p28": 2,
+    "p26": 2
+   },
+   "goldInterests": [
+    "photography"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R34",
+   "profile": {
+    "relationship": "sibling",
+    "occasion": "birthday",
+    "ageGroup": "teen",
+    "gender": "male",
+    "interests": [
+     "gaming",
+     "tech"
+    ],
+    "personalities": [
+     "homebody"
+    ],
+    "styles": [],
+    "giftTypes": [
+     "gadget"
+    ],
+    "wishes": "keyboard",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 600
+   },
+   "freeText": "My brother games on PC all weekend and wants a better keyboard.",
+   "relevance": {
+    "zgames-gameon-monitor": 1,
+    "p07": 1,
+    "p15": 1,
+    "newtech-razer-ornata-v3": 2
+   },
+   "goldInterests": [
+    "gaming",
+    "tech"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R35",
+   "profile": {
+    "relationship": "friend",
+    "occasion": "birthday",
+    "ageGroup": "adult",
+    "gender": "female",
+    "interests": [
+     "coffee",
+     "reading"
+    ],
+    "personalities": [
+     "calm"
+    ],
+    "styles": [],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 50,
+    "maxBudget": 250
+   },
+   "freeText": "She spends Friday mornings with a book and a pour-over coffee at her favourite cafe.",
+   "relevance": {
+    "p03": 1,
+    "p02": 1,
+    "qava-v60-drip-kit": 2,
+    "p09": 2,
+    "p01": 2,
+    "p08": 2,
+    "qava-v60-full-set": 2
+   },
+   "goldInterests": [
+    "coffee",
+    "reading"
+   ],
+   "split": "validation"
+  },
+  {
+   "id": "R36",
+   "profile": {
+    "relationship": "parent",
+    "occasion": "eid",
+    "ageGroup": "adult",
+    "gender": "female",
+    "interests": [
+     "home_decor",
+     "fragrance"
+    ],
+    "personalities": [
+     "calm",
+     "homebody"
+    ],
+    "styles": [],
+    "giftTypes": [
+     "home"
+    ],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 300
+   },
+   "freeText": "My mother loves candles around the house and calming scents in the evening.",
+   "relevance": {
+    "p42": 1,
+    "rituals-ayurveda-290": 2,
+    "rituals-seshen-candle": 2,
+    "rituals-amsterdam-400": 2,
+    "rituals-precious-amber": 2,
+    "rituals-karma-840": 2,
+    "rituals-seshen-floating": 2
+   },
+   "goldInterests": [
+    "home_decor",
+    "fragrance"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R37",
+   "profile": {
+    "relationship": "friend",
+    "occasion": "birthday",
+    "ageGroup": "young_adult",
+    "gender": "male",
+    "interests": [
+     "fitness",
+     "outdoors"
+    ],
+    "personalities": [
+     "active"
+    ],
+    "styles": [],
+    "giftTypes": [
+     "hobby"
+    ],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 1000
+   },
+   "freeText": "He runs every morning and just signed up for his first marathon.",
+   "relevance": {
+    "decathlon-skipping-rope": 1,
+    "p15": 1,
+    "sss-nb-1080v15": 2,
+    "p18": 2
+   },
+   "goldInterests": [
+    "fitness",
+    "outdoors"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R38",
+   "profile": {
+    "relationship": "family_friend",
+    "occasion": "wedding",
+    "ageGroup": "adult",
+    "gender": "unspecified",
+    "interests": [
+     "cooking",
+     "home_decor"
+    ],
+    "personalities": [
+     "social"
+    ],
+    "styles": [],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 300,
+    "maxBudget": 3000
+   },
+   "freeText": "A couple getting married who love cooking together and hosting dinners.",
+   "relevance": {
+    "qava-sage-barista-express": 1,
+    "p10": 1,
+    "p41": 2,
+    "p14": 2
+   },
+   "goldInterests": [
+    "cooking",
+    "home_decor"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R39",
+   "profile": {
+    "relationship": "colleague",
+    "occasion": "thank_you",
+    "ageGroup": "adult",
+    "gender": "female",
+    "interests": [
+     "art"
+    ],
+    "personalities": [
+     "artistic"
+    ],
+    "styles": [],
+    "giftTypes": [],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 0,
+    "maxBudget": 150
+   },
+   "freeText": "She is always doodling and sketching in meetings.",
+   "relevance": {
+    "p24": 1,
+    "p03": 1,
+    "jarir-mead-notebook": 2,
+    "p23": 2
+   },
+   "goldInterests": [
+    "art"
+   ],
+   "split": "test"
+  },
+  {
+   "id": "R40",
+   "profile": {
+    "relationship": "sibling",
+    "occasion": "birthday",
+    "ageGroup": "young_adult",
+    "gender": "female",
+    "interests": [
+     "beauty"
+    ],
+    "personalities": [
+     "calm"
+    ],
+    "styles": [],
+    "giftTypes": [
+     "treat"
+    ],
+    "wishes": "",
+    "owned": "",
+    "avoid": [],
+    "minBudget": 100,
+    "maxBudget": 400
+   },
+   "freeText": "She works so hard and deserves a relaxing self-care evening.",
+   "relevance": {
+    "rituals-ayurveda-290": 1,
+    "rituals-seshen-candle": 1,
+    "rituals-precious-amber": 1,
+    "rituals-karma-840": 1,
+    "rituals-amsterdam-400": 1,
+    "rituals-seshen-floating": 1,
+    "p46": 2,
+    "p31": 2
+   },
+   "goldInterests": [
+    "beauty"
+   ],
+   "split": "validation"
+  }
+ ]
+}

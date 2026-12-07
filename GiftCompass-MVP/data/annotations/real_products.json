@@ -1,0 +1,1462 @@
+{
+ "_about": "GiftCompass annotation layer for the 31 real retailer products. Facts (name, price, retailer, image, link, check date) come from src/lib/products.ts in the repository root, read from each retailer's page on 2026-09-16. The fields below are project-team annotations used by the engine (interests, styles, occasions, etc.); they are judgements, not retailer data.",
+ "annotations": {
+  "jarir-roco-booklight": {
+   "category": "Books & reading",
+   "emoji": "💡",
+   "interests": [
+    "reading"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget",
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "book light",
+    "booklight",
+    "reading light",
+    "clip light"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "child",
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "jarir-mead-notebook": {
+   "category": "Stationery",
+   "emoji": "📓",
+   "interests": [
+    "reading",
+    "art"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "artistic"
+   ],
+   "occasions": [
+    "graduation",
+    "thank_you",
+    "birthday"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "notebook",
+    "composition notebook",
+    "journal"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "child",
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "jarir-energizer-booklight": {
+   "category": "Books & reading",
+   "emoji": "💡",
+   "interests": [
+    "reading"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget",
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "book light",
+    "booklight",
+    "reading light",
+    "flexible light"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "child",
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "rituals-ayurveda-290": {
+   "category": "Home fragrance",
+   "emoji": "🕯️",
+   "interests": [
+    "fragrance",
+    "home_decor",
+    "beauty"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home",
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "thank_you",
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "candle",
+    "scented candle",
+    "ayurveda"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "rituals-seshen-candle": {
+   "category": "Home fragrance",
+   "emoji": "🕯️",
+   "interests": [
+    "fragrance",
+    "home_decor",
+    "beauty"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home",
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "thank_you",
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "candle",
+    "scented candle",
+    "seshen"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "rituals-amsterdam-400": {
+   "category": "Home fragrance",
+   "emoji": "🕯️",
+   "interests": [
+    "fragrance",
+    "home_decor"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "thank_you",
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "candle",
+    "scented candle",
+    "amsterdam"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "rituals-seshen-floating": {
+   "category": "Home fragrance",
+   "emoji": "🕯️",
+   "interests": [
+    "home_decor",
+    "fragrance",
+    "art"
+   ],
+   "styles": [
+    "luxurious",
+    "creative"
+   ],
+   "giftTypes": [
+    "home",
+    "keepsake"
+   ],
+   "personalities": [
+    "artistic",
+    "calm"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "thank_you",
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "floating candle",
+    "candle"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "zgames-joycon-dock": {
+   "category": "Gaming accessories",
+   "emoji": "🎮",
+   "interests": [
+    "gaming",
+    "tech"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget",
+    "hobby"
+   ],
+   "personalities": [
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "nintendo switch",
+    "switch",
+    "joy-con",
+    "joycon",
+    "charging dock",
+    "controller charger"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "child",
+    "teen",
+    "young_adult",
+    "adult"
+   ]
+  },
+  "zgames-funko-jordan": {
+   "category": "Collectibles",
+   "emoji": "🏀",
+   "interests": [
+    "sports",
+    "home_decor"
+   ],
+   "styles": [
+    "fun"
+   ],
+   "giftTypes": [
+    "keepsake"
+   ],
+   "personalities": [
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "decor"
+   ],
+   "keywords": [
+    "funko",
+    "funko pop",
+    "michael jordan",
+    "nba",
+    "basketball",
+    "collectible",
+    "figure"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "child",
+    "teen",
+    "young_adult",
+    "adult"
+   ]
+  },
+  "zgames-battlefield-6": {
+   "category": "Video games",
+   "emoji": "🎮",
+   "interests": [
+    "gaming"
+   ],
+   "styles": [
+    "fun"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "social",
+    "adventurous"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "battlefield",
+    "ps5",
+    "playstation",
+    "video game",
+    "shooter game"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult"
+   ]
+  },
+  "newtech-razer-ornata-v3": {
+   "category": "Gaming accessories",
+   "emoji": "⌨️",
+   "interests": [
+    "gaming",
+    "tech"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget"
+   ],
+   "personalities": [
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "colleague"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "keyboard",
+    "gaming keyboard",
+    "rgb keyboard",
+    "razer",
+    "desk setup"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult"
+   ]
+  },
+  "zgames-gameon-monitor": {
+   "category": "Gaming accessories",
+   "emoji": "🖥️",
+   "interests": [
+    "gaming",
+    "tech"
+   ],
+   "styles": [
+    "practical",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "gadget"
+   ],
+   "personalities": [
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "monitor",
+    "gaming monitor",
+    "screen",
+    "200hz"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult"
+   ]
+  },
+  "zgames-asus-gaming-pc": {
+   "category": "Computers",
+   "emoji": "🖥️",
+   "interests": [
+    "gaming",
+    "tech"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "gadget"
+   ],
+   "personalities": [
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "partner",
+    "sibling",
+    "parent"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "gaming pc",
+    "pc",
+    "computer",
+    "desktop computer",
+    "rtx"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult"
+   ]
+  },
+  "faces-mufe-artist-to-go": {
+   "category": "Beauty",
+   "emoji": "💄",
+   "interests": [
+    "beauty",
+    "fashion"
+   ],
+   "styles": [
+    "practical",
+    "creative"
+   ],
+   "giftTypes": [
+    "treat"
+   ],
+   "personalities": [
+    "trendy",
+    "artistic"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "graduation",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "family_friend"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "eyeshadow",
+    "eyeshadow palette",
+    "palette",
+    "makeup"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "rituals-precious-amber": {
+   "category": "Home fragrance",
+   "emoji": "🕯️",
+   "interests": [
+    "fragrance",
+    "home_decor",
+    "beauty"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home",
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "thank_you",
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "candle",
+    "scented candle",
+    "amber"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "rituals-karma-840": {
+   "category": "Home fragrance",
+   "emoji": "🕯️",
+   "interests": [
+    "fragrance",
+    "home_decor",
+    "beauty"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home",
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "thank_you",
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "candle",
+    "scented candle",
+    "karma",
+    "three-wick candle"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "faces-givenchy-gentleman-set": {
+   "category": "Fragrance",
+   "emoji": "🧴",
+   "interests": [
+    "fragrance",
+    "fashion"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "treat",
+    "keepsake"
+   ],
+   "personalities": [
+    "trendy",
+    "traditional"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "wedding",
+    "anniversary",
+    "graduation"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "sibling",
+    "friend"
+   ],
+   "avoidTags": [
+    "scent"
+   ],
+   "keywords": [
+    "perfume",
+    "eau de parfum",
+    "fragrance",
+    "cologne",
+    "givenchy",
+    "gift set"
+   ],
+   "gender": "male",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "faces-ysl-y-edp-set": {
+   "category": "Fragrance",
+   "emoji": "🧴",
+   "interests": [
+    "fragrance",
+    "fashion"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "treat",
+    "keepsake"
+   ],
+   "personalities": [
+    "trendy"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "wedding",
+    "anniversary",
+    "graduation"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "sibling",
+    "friend"
+   ],
+   "avoidTags": [
+    "scent"
+   ],
+   "keywords": [
+    "perfume",
+    "eau de parfum",
+    "fragrance",
+    "cologne",
+    "ysl",
+    "gift set"
+   ],
+   "gender": "male",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "faces-hermes-barenia": {
+   "category": "Fragrance",
+   "emoji": "🧴",
+   "interests": [
+    "fragrance",
+    "fashion",
+    "beauty"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "treat",
+    "keepsake"
+   ],
+   "personalities": [
+    "trendy",
+    "traditional"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "wedding",
+    "anniversary"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "sibling",
+    "friend"
+   ],
+   "avoidTags": [
+    "scent"
+   ],
+   "keywords": [
+    "perfume",
+    "eau de parfum",
+    "fragrance",
+    "hermes"
+   ],
+   "gender": "female",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "decathlon-resistance-band": {
+   "category": "Fitness",
+   "emoji": "🏋️",
+   "interests": [
+    "fitness"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "active"
+   ],
+   "occasions": [
+    "birthday",
+    "thank_you",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "resistance band",
+    "pilates",
+    "band",
+    "workout"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "decathlon-skipping-rope": {
+   "category": "Fitness",
+   "emoji": "🏋️",
+   "interests": [
+    "fitness"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "active"
+   ],
+   "occasions": [
+    "birthday",
+    "thank_you",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "skipping rope",
+    "jump rope",
+    "cardio"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "decathlon-hex-dumbbell-5kg": {
+   "category": "Fitness",
+   "emoji": "🏋️",
+   "interests": [
+    "fitness"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby",
+    "home"
+   ],
+   "personalities": [
+    "active"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "family_friend"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "dumbbell",
+    "weights",
+    "weight training",
+    "gym"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "decathlon-pilates-mat": {
+   "category": "Fitness",
+   "emoji": "🧘",
+   "interests": [
+    "fitness"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby",
+    "home"
+   ],
+   "personalities": [
+    "active",
+    "calm"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "parent",
+    "family_friend"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "pilates mat",
+    "yoga mat",
+    "exercise mat",
+    "mat"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "sss-nb-1080v15": {
+   "category": "Sportswear",
+   "emoji": "👟",
+   "interests": [
+    "fitness",
+    "fashion",
+    "outdoors"
+   ],
+   "styles": [
+    "practical",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "active"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "partner",
+    "sibling",
+    "friend",
+    "parent"
+   ],
+   "avoidTags": [
+    "wearable"
+   ],
+   "keywords": [
+    "running shoes",
+    "trainers",
+    "sneakers",
+    "new balance",
+    "running"
+   ],
+   "gender": "male",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "decathlon-trampoline": {
+   "category": "Outdoor play",
+   "emoji": "🤸",
+   "interests": [
+    "outdoors",
+    "fitness"
+   ],
+   "styles": [
+    "fun",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home",
+    "hobby"
+   ],
+   "personalities": [
+    "active",
+    "adventurous",
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming"
+   ],
+   "relationships": [
+    "parent",
+    "family_friend",
+    "sibling"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "trampoline",
+    "garden",
+    "safety net"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "child",
+    "teen"
+   ]
+  },
+  "qava-roast-maestro-arabica": {
+   "category": "Coffee",
+   "emoji": "☕",
+   "interests": [
+    "coffee"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "thank_you",
+    "housewarming"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "food",
+    "caffeine"
+   ],
+   "keywords": [
+    "coffee",
+    "coffee beans",
+    "filter coffee",
+    "arabica"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "qava-bunista-huila": {
+   "category": "Coffee",
+   "emoji": "☕",
+   "interests": [
+    "coffee"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "thank_you",
+    "housewarming"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "food",
+    "caffeine"
+   ],
+   "keywords": [
+    "coffee",
+    "coffee beans",
+    "single origin",
+    "colombia"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "qava-zelebrity-chelchele": {
+   "category": "Coffee",
+   "emoji": "☕",
+   "interests": [
+    "coffee"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "thank_you",
+    "housewarming"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "food",
+    "caffeine"
+   ],
+   "keywords": [
+    "coffee",
+    "coffee beans",
+    "single origin",
+    "ethiopia"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "qava-v60-drip-kit": {
+   "category": "Coffee gear",
+   "emoji": "☕",
+   "interests": [
+    "coffee"
+   ],
+   "styles": [
+    "practical",
+    "creative"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "homebody",
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "thank_you",
+    "housewarming",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "caffeine"
+   ],
+   "keywords": [
+    "v60",
+    "pour-over",
+    "pour over",
+    "drip kit",
+    "coffee kit",
+    "dripper"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "qava-v60-full-set": {
+   "category": "Coffee gear",
+   "emoji": "☕",
+   "interests": [
+    "coffee"
+   ],
+   "styles": [
+    "creative",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "homebody",
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "caffeine"
+   ],
+   "keywords": [
+    "v60",
+    "pour-over",
+    "pour over",
+    "coffee grinder",
+    "grinder",
+    "kettle",
+    "coffee scale",
+    "dripper"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  },
+  "qava-sage-barista-express": {
+   "category": "Coffee gear",
+   "emoji": "☕",
+   "interests": [
+    "coffee",
+    "tech",
+    "cooking"
+   ],
+   "styles": [
+    "luxurious",
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget",
+    "home"
+   ],
+   "personalities": [
+    "homebody",
+    "social"
+   ],
+   "occasions": [
+    "housewarming",
+    "wedding",
+    "birthday",
+    "eid",
+    "anniversary"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "sibling",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "caffeine",
+    "electronics"
+   ],
+   "keywords": [
+    "espresso machine",
+    "espresso",
+    "coffee machine",
+    "barista",
+    "sage"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ]
+  }
+ }
+}

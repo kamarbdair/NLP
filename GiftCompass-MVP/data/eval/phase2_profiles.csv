@@ -1,0 +1,46 @@
+id,rel,occ,budget_sar,text,gold_dislikes,specific,broad
+P01,sister,birthday,200,"My sister is obsessed with Japanese matcha and green tea, she whisks a bowl every morning. She is not into coffee.",['coffee'],"['\\bgreen\\b', 'matcha']",['\\btea\\b']
+P02,father,eid,150,My dad can't start the day without strong coffee. He grinds his own beans and loves a good espresso.,[],"['whole bean', 'ground coffee', 'espresso', 'coffee beans?']",['\\bcoffee\\b']
+P03,friend,birthday,120,"My friend has a serious sweet tooth and loves dark chocolate and gourmet sweets, but she is allergic to peanuts.",['peanut'],['chocolate'],"['candy', 'sweets?', 'snack']"
+P04,colleague,farewell,150,"Our colleague is a home cook who loves experimenting with spices, seasonings and hot sauces from around the world.",[],"['spices?', 'seasoning', 'herbs']","['sauces?', 'condiments?', 'cooking']"
+P05,mother,mother's day,300,"My mom spends her weekends baking cakes, cookies and bread for the whole family. She avoids anything plastic.",['plastic'],"['bakeware', 'baking']","['kitchen', 'dining']"
+P06,wife,anniversary,200,"My wife loves cozy evenings at home with candles and calm, warm decorations, but she hates clutter.",['clutter'],['candles?'],"['home d[ée]cor', 'decorative']"
+P07,brother,housewarming,400,My brother just bought an espresso machine and wants to brew cafe-quality drinks at home.,[],"['espresso', 'coffee makers?', 'coffee, tea & espresso']",['\\bcoffee\\b']
+P08,uncle,eid,150,My uncle meal-preps his lunches for the whole week and loves an organised kitchen.,[],"['food storage', 'lunch', 'containers?']","['storage', 'organi[sz]ation', 'kitchen']"
+P09,son,graduation,300,"My son just started learning acoustic guitar, but he doesn't want anything electric.",['electric'],['guitar'],"['instrument accessories', 'strings']"
+P10,friend,birthday,400,He plays the drums in a rock band and practises every evening.,[],"['drums?', 'percussion']",['instrument']
+P11,cousin,birthday,500,My cousin produces music in his bedroom studio and records a weekly podcast.,[],"['studio', 'recording', 'microphones?']","['live sound', 'audio', '\\bpro\\b']"
+P12,daughter,success,600,My daughter is learning to play the piano and practises scales on a small keyboard.,[],"['keyboards?', 'piano']",['instrument']
+P13,grandfather,eid,250,Grandpa strums Hawaiian songs on his little four-string instrument every afternoon.,[],['ukuleles?'],"['mandolin', 'banjo', 'folk']"
+P14,nephew,birthday,250,My nephew is a huge Nintendo Switch fan and plays Mario every weekend.,[],"['nintendo switch', '\\bswitch\\b']",['nintendo']
+P15,brother,birthday,400,My brother plays online PlayStation 5 games every night with his friends and wants better audio for team chat.,[],['headsets?'],['playstation']
+P16,friend,birthday,500,She is a PC gamer and streamer who loves mechanical keyboards and colourful RGB desk setups.,[],['\\bpc\\b'],"['keyboards?', 'mice', 'gaming']"
+P17,husband,anniversary,300,My husband is nostalgic about the classic consoles and arcade games he played in the nineties.,[],"['legacy systems', 'retro', 'classic']",['video games']
+P18,son,success,300,He is a teenager who plays racing games on his Xbox.,[],['xbox'],['video games']
+P19,colleague,farewell,150,She relaxes by assembling 1000-piece jigsaw puzzles of landscapes.,[],"['jigsaw', 'puzzles?']",['games']
+P20,friends,housewarming,250,"They host board game nights and love long strategy board games, but they hate card games.",['card'],['board games?'],['\\bgames\\b']
+P21,niece,birthday,200,My six-year-old niece loves building towers and vehicles from interlocking bricks.,[],"['building', 'construction']",['\\btoys\\b']
+P22,nephew,new baby,120,My toddler nephew loves soft cuddly animals. Nothing that needs batteries.,['battery'],"['stuffed animals', 'plush']","['\\btoys\\b', 'baby']"
+P23,son,birthday,200,My son is curious about how things work and loves doing science experiments.,[],"['science', '\\bstem\\b', 'learning & education', 'educational']",['\\btoys\\b']
+P24,mother,eid,200,My mother knits scarves and crochets blankets for the grandchildren.,[],"['knitting', 'crochet', 'yarn']","['needlework', 'sewing']"
+P25,sister,birthday,250,My sister paints watercolour landscapes on weekends.,[],"['painting', 'paints?', 'watercolou?r']","['art supplies', 'drawing']"
+P26,friend,birthday,300,She sews her own clothes and loves pretty fabrics and patterns.,[],['sewing'],"['crafting', 'fabric']"
+P27,daughter,success,150,My teenage daughter sketches anime characters in her notebook all day.,[],"['drawing', 'sketch', 'pencils?', 'markers?']",['art supplies']
+P28,aunt,eid,150,My aunt makes her own beaded bracelets and earrings.,[],"['beading', 'jewelry making']",['crafting']
+P29,colleague,secret gift,100,"She keeps a bullet journal and loves colourful pens and stickers, but she's not into digital gadgets.",['gadget'],"['\\bpens?\\b', 'writing']","['office', 'stationery', 'planners?']"
+P30,manager,farewell,250,"My manager works from home and likes a tidy, well-organised desk.",[],"['desk accessories', 'organi[sz]ers?']",['office']
+P31,friend,graduation,100,He is starting university and needs to plan his schedule and take notes.,[],"['notebooks?', 'calendars?', 'planners?']","['paper', 'office']"
+P32,brother,birthday,400,My brother is happiest sleeping under the stars in a tent on a mountain trail.,[],"['camping', 'hiking']",['outdoor recreation']
+P33,wife,birthday,250,My wife practises yoga and meditation every morning.,[],['\\byoga\\b'],"['exercise', 'fitness']"
+P34,father,eid,400,Dad spends every weekend at the lake waiting for a bite on his line.,[],['fishing'],['outdoor recreation']
+P35,friend,birthday,400,"He rides his road bike for a hundred kilometres every weekend, but he doesn't like anything heavy.",['heavy'],"['cycling', '\\bbikes?\\b']",['sports']
+P36,son,success,250,My son plays football (soccer) for his school club.,[],['soccer'],['team sports']
+P37,uncle,retirement,500,My uncle has just retired and plays golf three times a week.,[],['\\bgolf\\b'],['sports']
+P38,sister,birthday,250,"My sister loves her skincare routine with serums and moisturisers, but no perfume or strong fragrance.","['perfume', 'fragrance']","['skin care', '\\bface\\b']","['beauty', 'personal care']"
+P39,mother,eid,500,"My mother adores rich perfumes, especially oud and amber scents.",[],"['fragrance', 'perfume']",['beauty']
+P40,friend,birthday,120,She loves doing nail art and manicures with bright colours.,[],['\\bnails?\\b'],"['makeup', 'beauty']"
+P41,brother,eid,200,My brother grooms his beard every day but he can't stand strong scents.,['scent'],"['shav', 'beard']","['personal care', 'grooming']"
+P42,friend,birthday,150,"She lives in worlds of dragons, wizards and space battles and reads every night.",[],"['fantasy', 'science fiction']","['literature', 'fiction']"
+P43,grandmother,eid,150,My grandmother loves trying new recipes from different cuisines.,[],"['cookbooks', 'cooking']","['food & wine', '\\bfood\\b']"
+P44,colleague,farewell,150,"He loves mystery and crime thriller novels, but he doesn't like romance.",['romance'],"['mystery', 'thriller']","['literature', 'fiction']"
+P45,fiancee,engagement,400,"My fiancée loves delicate handmade silver jewellery, especially necklaces.",[],['necklaces?'],['jewe?l(le)?ry']

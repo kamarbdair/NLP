@@ -1,0 +1,26 @@
+{
+  "name": "giftcompass-mvp",
+  "version": "0.3.0",
+  "description": "GiftCompass (NLP course, Phase 3): gift recommendations for Saudi online retail from a questionnaire or TikTok captions, using negation-aware parsing, Sentence-BERT, TF-IDF/BM25 and a constraint-first hybrid ranker over real retailer products.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/engine.test.js test/nlp.test.js test/recommender.test.js test/api.test.js",
+    "evaluate": "node scripts/evaluate.js",
+    "build:products": "node scripts/build-products.js",
+    "build:catalog": "node scripts/build-catalog.js",
+    "check:encoder": "node scripts/check-encoder.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "nodemailer": "^10.6.4",
+    "sql.js": "^1.17.0",
+    "wink-eng-lite-web-model": "^1.8.1",
+    "wink-nlp": "^2.4.0"
+  }
+}

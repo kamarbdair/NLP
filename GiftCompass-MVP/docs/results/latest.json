@@ -1,0 +1,1588 @@
+{
+ "generatedAt": "2026-12-07T19:34:01.590Z",
+ "runtimeSeconds": 4,
+ "environment": {
+  "node": "v22.23.5",
+  "platform": "linux x64"
+ },
+ "catalogue": {
+  "total": 79,
+  "retailer": 31,
+  "illustrative": 48
+ },
+ "encoder": {
+  "available": true,
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "source": "local files (models/Xenova/all-MiniLM-L6-v2)",
+  "synonym": {
+   "related": 0.315,
+   "unrelated": 0.034,
+   "phase2": [
+    0.315,
+    0.034
+   ]
+  },
+  "negation": [
+   {
+    "positive": "loves perfume",
+    "negated": "no perfume",
+    "product": "luxury eau de parfum perfume spray",
+    "node": [
+     0.586,
+     0.555
+    ],
+    "phase2": [
+     0.586,
+     0.555
+    ]
+   },
+   {
+    "positive": "likes coffee",
+    "negated": "is not into coffee",
+    "product": "dark roast whole bean coffee",
+    "node": [
+     0.521,
+     0.52
+    ],
+    "phase2": [
+     0.521,
+     0.52
+    ]
+   },
+   {
+    "positive": "wants electric guitar gear",
+    "negated": "doesn't want anything electric",
+    "product": "electric guitar effects pedal",
+    "node": [
+     0.562,
+     0.287
+    ],
+    "phase2": [
+     0.562,
+     0.287
+    ]
+   },
+   {
+    "positive": "loves romance novels",
+    "negated": "doesn't like romance",
+    "product": "historical romance novel paperback",
+    "node": [
+     0.684,
+     0.405
+    ],
+    "phase2": [
+     0.684,
+     0.405
+    ]
+   }
+  ],
+  "maxAbsDiff": 0.0004,
+  "matchesPhase2": true
+ },
+ "interests": {
+  "setup": {
+   "texts": 115,
+   "validation": 26,
+   "test": 89,
+   "labels": 18,
+   "sources": [
+    "authored social-media captions (synthetic)",
+    "Phase 2 recipient profile",
+    "Phase 3 ranking-benchmark description"
+   ]
+  },
+  "thresholds": {
+   "tfidfThreshold": 0.14,
+   "sbertThreshold": 0.38,
+   "hybridSbertThreshold": 0.5
+  },
+  "results": [
+   {
+    "id": "lexicon",
+    "label": "Lexicon (seed terms, EN + AR)",
+    "threshold": null,
+    "precision": 0.811,
+    "recall": 0.876,
+    "f1": 0.843,
+    "macroF1": 0.834,
+    "exactMatch": 0.663,
+    "tp": 99,
+    "fp": 23,
+    "fn": 14,
+    "f1BySource": {
+     "authored social-media captions (synthetic)": 0.819,
+     "Phase 2 recipient profile": 0.866,
+     "Phase 3 ranking-benchmark description": 0.847
+    },
+    "msPerText": 0.135,
+    "perLabel": {
+     "reading": {
+      "tp": 8,
+      "fp": 1,
+      "fn": 1
+     },
+     "gaming": {
+      "tp": 10,
+      "fp": 1,
+      "fn": 0
+     },
+     "coffee": {
+      "tp": 9,
+      "fp": 0,
+      "fn": 0
+     },
+     "cooking": {
+      "tp": 10,
+      "fp": 1,
+      "fn": 1
+     },
+     "tech": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 3
+     },
+     "fitness": {
+      "tp": 7,
+      "fp": 1,
+      "fn": 0
+     },
+     "sports": {
+      "tp": 4,
+      "fp": 2,
+      "fn": 1
+     },
+     "outdoors": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 2
+     },
+     "art": {
+      "tp": 7,
+      "fp": 1,
+      "fn": 1
+     },
+     "photography": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 0
+     },
+     "fragrance": {
+      "tp": 8,
+      "fp": 1,
+      "fn": 0
+     },
+     "beauty": {
+      "tp": 5,
+      "fp": 1,
+      "fn": 1
+     },
+     "fashion": {
+      "tp": 3,
+      "fp": 3,
+      "fn": 1
+     },
+     "plants": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0
+     },
+     "music": {
+      "tp": 5,
+      "fp": 5,
+      "fn": 1
+     },
+     "travel": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0
+     },
+     "jewelry": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0
+     },
+     "home_decor": {
+      "tp": 7,
+      "fp": 1,
+      "fn": 2
+     }
+    }
+   },
+   {
+    "id": "tfidf",
+    "label": "TF-IDF cosine to category documents",
+    "threshold": 0.14,
+    "precision": 0.909,
+    "recall": 0.708,
+    "f1": 0.796,
+    "macroF1": 0.791,
+    "exactMatch": 0.663,
+    "tp": 80,
+    "fp": 8,
+    "fn": 33,
+    "f1BySource": {
+     "authored social-media captions (synthetic)": 0.719,
+     "Phase 2 recipient profile": 0.857,
+     "Phase 3 ranking-benchmark description": 0.811
+    },
+    "msPerText": 0.056,
+    "perLabel": {
+     "reading": {
+      "tp": 6,
+      "fp": 1,
+      "fn": 3
+     },
+     "gaming": {
+      "tp": 10,
+      "fp": 1,
+      "fn": 0
+     },
+     "coffee": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 1
+     },
+     "cooking": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 3
+     },
+     "tech": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 5
+     },
+     "fitness": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 0
+     },
+     "sports": {
+      "tp": 3,
+      "fp": 2,
+      "fn": 2
+     },
+     "outdoors": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 2
+     },
+     "art": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 4
+     },
+     "photography": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1
+     },
+     "fragrance": {
+      "tp": 6,
+      "fp": 1,
+      "fn": 2
+     },
+     "beauty": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 3
+     },
+     "fashion": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 1
+     },
+     "plants": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0
+     },
+     "music": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 1
+     },
+     "travel": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0
+     },
+     "jewelry": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0
+     },
+     "home_decor": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 5
+     }
+    }
+   },
+   {
+    "id": "sbert",
+    "label": "Sentence-BERT zero-shot (prototype cosine)",
+    "threshold": 0.38,
+    "precision": 0.873,
+    "recall": 0.549,
+    "f1": 0.674,
+    "macroF1": 0.656,
+    "exactMatch": 0.506,
+    "tp": 62,
+    "fp": 9,
+    "fn": 51,
+    "f1BySource": {
+     "authored social-media captions (synthetic)": 0.632,
+     "Phase 2 recipient profile": 0.679,
+     "Phase 3 ranking-benchmark description": 0.704
+    },
+    "msPerText": 6.663,
+    "perLabel": {
+     "reading": {
+      "tp": 5,
+      "fp": 1,
+      "fn": 4
+     },
+     "gaming": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 4
+     },
+     "coffee": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 1
+     },
+     "cooking": {
+      "tp": 7,
+      "fp": 2,
+      "fn": 4
+     },
+     "tech": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 6
+     },
+     "fitness": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 2
+     },
+     "sports": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 4
+     },
+     "outdoors": {
+      "tp": 2,
+      "fp": 2,
+      "fn": 3
+     },
+     "art": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 6
+     },
+     "photography": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 2
+     },
+     "fragrance": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 4
+     },
+     "beauty": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 2
+     },
+     "fashion": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 1
+     },
+     "plants": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 2
+     },
+     "music": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 3
+     },
+     "travel": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0
+     },
+     "jewelry": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0
+     },
+     "home_decor": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 3
+     }
+    }
+   },
+   {
+    "id": "hybrid",
+    "label": "Hybrid: lexicon ∪ Sentence-BERT (selected)",
+    "threshold": 0.5,
+    "precision": 0.811,
+    "recall": 0.876,
+    "f1": 0.843,
+    "macroF1": 0.834,
+    "exactMatch": 0.663,
+    "tp": 99,
+    "fp": 23,
+    "fn": 14,
+    "f1BySource": {
+     "authored social-media captions (synthetic)": 0.819,
+     "Phase 2 recipient profile": 0.866,
+     "Phase 3 ranking-benchmark description": 0.847
+    },
+    "msPerText": 6.798,
+    "perLabel": {
+     "reading": {
+      "tp": 8,
+      "fp": 1,
+      "fn": 1
+     },
+     "gaming": {
+      "tp": 10,
+      "fp": 1,
+      "fn": 0
+     },
+     "coffee": {
+      "tp": 9,
+      "fp": 0,
+      "fn": 0
+     },
+     "cooking": {
+      "tp": 10,
+      "fp": 1,
+      "fn": 1
+     },
+     "tech": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 3
+     },
+     "fitness": {
+      "tp": 7,
+      "fp": 1,
+      "fn": 0
+     },
+     "sports": {
+      "tp": 4,
+      "fp": 2,
+      "fn": 1
+     },
+     "outdoors": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 2
+     },
+     "art": {
+      "tp": 7,
+      "fp": 1,
+      "fn": 1
+     },
+     "photography": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 0
+     },
+     "fragrance": {
+      "tp": 8,
+      "fp": 1,
+      "fn": 0
+     },
+     "beauty": {
+      "tp": 5,
+      "fp": 1,
+      "fn": 1
+     },
+     "fashion": {
+      "tp": 3,
+      "fp": 3,
+      "fn": 1
+     },
+     "plants": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0
+     },
+     "music": {
+      "tp": 5,
+      "fp": 5,
+      "fn": 1
+     },
+     "travel": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0
+     },
+     "jewelry": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0
+     },
+     "home_decor": {
+      "tp": 7,
+      "fp": 1,
+      "fn": 2
+     }
+    }
+   },
+   {
+    "id": "hybridNoNegation",
+    "label": "Hybrid without negation handling (ablation)",
+    "threshold": 0.5,
+    "precision": 0.777,
+    "recall": 0.894,
+    "f1": 0.831,
+    "macroF1": 0.828,
+    "exactMatch": 0.64,
+    "tp": 101,
+    "fp": 29,
+    "fn": 12,
+    "f1BySource": {
+     "authored social-media captions (synthetic)": 0.819,
+     "Phase 2 recipient profile": 0.817,
+     "Phase 3 ranking-benchmark description": 0.854
+    },
+    "msPerText": 6.798,
+    "perLabel": {
+     "reading": {
+      "tp": 8,
+      "fp": 1,
+      "fn": 1
+     },
+     "gaming": {
+      "tp": 10,
+      "fp": 1,
+      "fn": 0
+     },
+     "coffee": {
+      "tp": 9,
+      "fp": 1,
+      "fn": 0
+     },
+     "cooking": {
+      "tp": 10,
+      "fp": 1,
+      "fn": 1
+     },
+     "tech": {
+      "tp": 5,
+      "fp": 2,
+      "fn": 2
+     },
+     "fitness": {
+      "tp": 7,
+      "fp": 1,
+      "fn": 0
+     },
+     "sports": {
+      "tp": 4,
+      "fp": 2,
+      "fn": 1
+     },
+     "outdoors": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 2
+     },
+     "art": {
+      "tp": 7,
+      "fp": 1,
+      "fn": 1
+     },
+     "photography": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 0
+     },
+     "fragrance": {
+      "tp": 8,
+      "fp": 5,
+      "fn": 0
+     },
+     "beauty": {
+      "tp": 5,
+      "fp": 1,
+      "fn": 1
+     },
+     "fashion": {
+      "tp": 3,
+      "fp": 3,
+      "fn": 1
+     },
+     "plants": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0
+     },
+     "music": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 0
+     },
+     "travel": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 0
+     },
+     "jewelry": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0
+     },
+     "home_decor": {
+      "tp": 7,
+      "fp": 1,
+      "fn": 2
+     }
+    }
+   }
+  ],
+  "errors": [
+   {
+    "id": "C05",
+    "gold": [
+     "gaming",
+     "tech"
+    ],
+    "pred": [
+     "fashion",
+     "gaming",
+     "jewelry",
+     "sports"
+    ]
+   },
+   {
+    "id": "C06",
+    "gold": [
+     "outdoors"
+    ],
+    "pred": [
+     "cooking",
+     "outdoors"
+    ]
+   },
+   {
+    "id": "C10",
+    "gold": [
+     "fashion"
+    ],
+    "pred": [
+     "fashion",
+     "fitness"
+    ]
+   },
+   {
+    "id": "C14",
+    "gold": [
+     "music"
+    ],
+    "pred": [
+     "music",
+     "photography"
+    ]
+   },
+   {
+    "id": "C17",
+    "gold": [
+     "fragrance"
+    ],
+    "pred": [
+     "fragrance",
+     "music"
+    ]
+   },
+   {
+    "id": "C18",
+    "gold": [
+     "beauty",
+     "cooking",
+     "fitness"
+    ],
+    "pred": [
+     "beauty",
+     "fitness"
+    ]
+   },
+   {
+    "id": "C23",
+    "gold": [
+     "outdoors",
+     "photography"
+    ],
+    "pred": [
+     "outdoors",
+     "photography",
+     "travel"
+    ]
+   },
+   {
+    "id": "C27",
+    "gold": [
+     "cooking",
+     "sports"
+    ],
+    "pred": [
+     "cooking",
+     "fashion",
+     "gaming"
+    ]
+   },
+   {
+    "id": "C29",
+    "gold": [
+     "art",
+     "home_decor",
+     "plants"
+    ],
+    "pred": [
+     "art",
+     "plants"
+    ]
+   },
+   {
+    "id": "C30",
+    "gold": [
+     "beauty"
+    ],
+    "pred": [
+     "beauty",
+     "fragrance"
+    ]
+   },
+   {
+    "id": "P11",
+    "gold": [
+     "music",
+     "tech"
+    ],
+    "pred": [
+     "music"
+    ]
+   },
+   {
+    "id": "P15",
+    "gold": [
+     "gaming"
+    ],
+    "pred": [
+     "gaming",
+     "sports"
+    ]
+   },
+   {
+    "id": "P26",
+    "gold": [
+     "art",
+     "fashion"
+    ],
+    "pred": [
+     "fashion"
+    ]
+   },
+   {
+    "id": "P29",
+    "gold": [
+     "art"
+    ],
+    "pred": [
+     "art",
+     "reading"
+    ]
+   },
+   {
+    "id": "P34",
+    "gold": [
+     "outdoors"
+    ],
+    "pred": []
+   }
+  ]
+ },
+ "dislikes": {
+  "setup": {
+   "profiles": 45,
+   "profilesWithDislikes": 12,
+   "goldTerms": 13
+  },
+  "results": [
+   {
+    "id": "phase2_parser",
+    "label": "Phase 2 negation parser (Node port)",
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "exactProfiles": 45,
+    "tp": 13,
+    "fp": 0,
+    "fn": 0
+   },
+   {
+    "id": "naive",
+    "label": "Naive baseline: first word after a negation cue",
+    "precision": 0.667,
+    "recall": 0.308,
+    "f1": 0.421,
+    "exactProfiles": 36,
+    "tp": 4,
+    "fp": 2,
+    "fn": 9
+   }
+  ]
+ },
+ "ranking": {
+  "setup": {
+   "profiles": 40,
+   "usable": 40,
+   "droppedNoRelevantInBudget": [],
+   "validation": 8,
+   "test": 32,
+   "K": 4,
+   "catalogue": 79,
+   "relevantPerProfile": 4.475,
+   "candidatesPerProfile": 42.6,
+   "input": "questionnaire answers + giver free-text description"
+  },
+  "tuning": {
+   "grid": {
+    "alpha": [
+     0,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "beta": [
+     0,
+     0.25,
+     0.5,
+     0.75,
+     1
+    ],
+    "lambda": [
+     1,
+     0.9,
+     0.8,
+     0.7,
+     0.6
+    ]
+   },
+   "selected": {
+    "p1Alpha": 0,
+    "alpha": 0.5,
+    "beta": 0.5,
+    "lambda": 1
+   },
+   "validationNDCG": 0.861
+  },
+  "main": [
+   {
+    "id": "random",
+    "label": "B0 Random (in-budget, mean of 20 seeds)",
+    "P": 0.124,
+    "R": 0.121,
+    "F1": 0.117,
+    "NDCG": 0.116,
+    "HR": 0.403,
+    "MRR": 0.274,
+    "ILD": 0.812,
+    "violation": 0,
+    "coverage": 0.62,
+    "msPerQuery": 0.019,
+    "NDCG_CI": [
+     0.096,
+     0.142
+    ]
+   },
+   {
+    "id": "rule",
+    "label": "Rule-based questionnaire score (original MVP)",
+    "P": 0.711,
+    "R": 0.744,
+    "F1": 0.688,
+    "NDCG": 0.855,
+    "HR": 1,
+    "MRR": 0.953,
+    "ILD": 0.654,
+    "violation": 0,
+    "coverage": 0.797,
+    "msPerQuery": 0.313,
+    "NDCG_CI": [
+     0.792,
+     0.91
+    ]
+   },
+   {
+    "id": "overlap",
+    "label": "B2 Keyword overlap",
+    "P": 0.656,
+    "R": 0.688,
+    "F1": 0.632,
+    "NDCG": 0.843,
+    "HR": 0.969,
+    "MRR": 0.953,
+    "ILD": 0.671,
+    "violation": 0,
+    "coverage": 0.797,
+    "msPerQuery": 0.438,
+    "NDCG_CI": [
+     0.758,
+     0.909
+    ]
+   },
+   {
+    "id": "tfidf",
+    "label": "E2a TF-IDF + cosine",
+    "P": 0.617,
+    "R": 0.662,
+    "F1": 0.602,
+    "NDCG": 0.826,
+    "HR": 0.969,
+    "MRR": 0.922,
+    "ILD": 0.706,
+    "violation": 0,
+    "coverage": 0.747,
+    "msPerQuery": 0.375,
+    "NDCG_CI": [
+     0.739,
+     0.895
+    ]
+   },
+   {
+    "id": "bm25",
+    "label": "E2c BM25",
+    "P": 0.609,
+    "R": 0.654,
+    "F1": 0.594,
+    "NDCG": 0.821,
+    "HR": 0.969,
+    "MRR": 0.938,
+    "ILD": 0.708,
+    "violation": 0,
+    "coverage": 0.734,
+    "msPerQuery": 0.281,
+    "NDCG_CI": [
+     0.733,
+     0.892
+    ]
+   },
+   {
+    "id": "sbert",
+    "label": "E5 Sentence-BERT",
+    "P": 0.664,
+    "R": 0.704,
+    "F1": 0.647,
+    "NDCG": 0.872,
+    "HR": 1,
+    "MRR": 0.984,
+    "ILD": 0.637,
+    "violation": 0,
+    "coverage": 0.797,
+    "msPerQuery": 13.125,
+    "NDCG_CI": [
+     0.821,
+     0.918
+    ]
+   },
+   {
+    "id": "p1",
+    "label": "P1 SBERT + overlap (Phase 2), α=0",
+    "P": 0.695,
+    "R": 0.735,
+    "F1": 0.675,
+    "NDCG": 0.871,
+    "HR": 1,
+    "MRR": 0.961,
+    "ILD": 0.688,
+    "violation": 0,
+    "coverage": 0.873,
+    "msPerQuery": 10.813,
+    "NDCG_CI": [
+     0.801,
+     0.925
+    ]
+   },
+   {
+    "id": "hybrid",
+    "label": "GiftCompass hybrid (P1 + questionnaire context), α=0.5, β=0.5, λ=1",
+    "P": 0.719,
+    "R": 0.757,
+    "F1": 0.698,
+    "NDCG": 0.885,
+    "HR": 1,
+    "MRR": 0.984,
+    "ILD": 0.659,
+    "violation": 0,
+    "coverage": 0.873,
+    "msPerQuery": 10.719,
+    "NDCG_CI": [
+     0.831,
+     0.929
+    ]
+   }
+  ],
+  "significance": [
+   {
+    "comparison": "Hybrid vs B0 Random",
+    "meanDiffNDCG": 0.769,
+    "n": 32,
+    "pRaw": 0,
+    "pHolm": 0,
+    "significant": true
+   },
+   {
+    "comparison": "Hybrid vs Rule-based (original MVP)",
+    "meanDiffNDCG": 0.03,
+    "n": 14,
+    "pRaw": 0.187,
+    "pHolm": 0.595,
+    "significant": false
+   },
+   {
+    "comparison": "Hybrid vs B2 Keyword overlap",
+    "meanDiffNDCG": 0.042,
+    "n": 14,
+    "pRaw": 0.149,
+    "pHolm": 0.595,
+    "significant": false
+   },
+   {
+    "comparison": "Hybrid vs E2a TF-IDF",
+    "meanDiffNDCG": 0.059,
+    "n": 21,
+    "pRaw": 0.102,
+    "pHolm": 0.536,
+    "significant": false
+   },
+   {
+    "comparison": "Hybrid vs E2c BM25",
+    "meanDiffNDCG": 0.064,
+    "n": 20,
+    "pRaw": 0.089,
+    "pHolm": 0.536,
+    "significant": false
+   },
+   {
+    "comparison": "Hybrid vs E5 Sentence-BERT",
+    "meanDiffNDCG": 0.013,
+    "n": 18,
+    "pRaw": 0.557,
+    "pHolm": 1,
+    "significant": false
+   },
+   {
+    "comparison": "Hybrid vs P1 (Phase 2)",
+    "meanDiffNDCG": 0.014,
+    "n": 15,
+    "pRaw": 0.589,
+    "pHolm": 1,
+    "significant": false
+   }
+  ],
+  "ablation": [
+   {
+    "id": "full",
+    "label": "Hybrid (full)",
+    "NDCG": 0.885,
+    "HR": 1,
+    "P": 0.719,
+    "ILD": 0.659,
+    "coverage": 0.873,
+    "violation": 0
+   },
+   {
+    "id": "no_free_text",
+    "label": "− free-text description (questionnaire answers only)",
+    "NDCG": 0.85,
+    "HR": 1,
+    "P": 0.711,
+    "ILD": 0.659,
+    "coverage": 0.835,
+    "violation": 0.008
+   },
+   {
+    "id": "no_rule",
+    "label": "− questionnaire context (β = 1, P1 only)",
+    "NDCG": 0.891,
+    "HR": 1,
+    "P": 0.688,
+    "ILD": 0.656,
+    "coverage": 0.848,
+    "violation": 0
+   },
+   {
+    "id": "no_text",
+    "label": "− text matching (β = 0, rule score only, no relevance gate)",
+    "NDCG": 0.853,
+    "HR": 1,
+    "P": 0.703,
+    "ILD": 0.669,
+    "coverage": 0.823,
+    "violation": 0
+   },
+   {
+    "id": "no_sbert",
+    "label": "− Sentence-BERT (α = 0, keyword overlap as text score)",
+    "NDCG": 0.881,
+    "HR": 1,
+    "P": 0.703,
+    "ILD": 0.67,
+    "coverage": 0.835,
+    "violation": 0
+   },
+   {
+    "id": "no_dislike_filter",
+    "label": "− free-text dislike filter",
+    "NDCG": 0.885,
+    "HR": 1,
+    "P": 0.719,
+    "ILD": 0.659,
+    "coverage": 0.861,
+    "violation": 0.008
+   },
+   {
+    "id": "mmr_07",
+    "label": "with diversity re-rank λ = 0.7",
+    "NDCG": 0.88,
+    "HR": 1,
+    "P": 0.719,
+    "ILD": 0.716,
+    "coverage": 0.835,
+    "violation": 0
+   }
+  ],
+  "perProfile": [
+   {
+    "id": "R01",
+    "NDCG": 1,
+    "P": 1,
+    "HR": 1,
+    "top": [
+     "qava-v60-drip-kit",
+     "p08",
+     "p09",
+     "qava-v60-full-set"
+    ],
+    "relevant": 5
+   },
+   {
+    "id": "R02",
+    "NDCG": 0.914,
+    "P": 0.75,
+    "HR": 1,
+    "top": [
+     "p10",
+     "p29",
+     "rituals-precious-amber",
+     "qava-v60-full-set"
+    ],
+    "relevant": 4
+   },
+   {
+    "id": "R03",
+    "NDCG": 1,
+    "P": 1,
+    "HR": 1,
+    "top": [
+     "newtech-razer-ornata-v3",
+     "p07",
+     "zgames-gameon-monitor",
+     "zgames-battlefield-6"
+    ],
+    "relevant": 5
+   },
+   {
+    "id": "R04",
+    "NDCG": 0.689,
+    "P": 0.5,
+    "HR": 1,
+    "top": [
+     "p05",
+     "p06",
+     "zgames-joycon-dock",
+     "p39"
+    ],
+    "relevant": 2
+   },
+   {
+    "id": "R06",
+    "NDCG": 0.648,
+    "P": 1,
+    "HR": 1,
+    "top": [
+     "jarir-roco-booklight",
+     "jarir-energizer-booklight",
+     "jarir-mead-notebook",
+     "p01"
+    ],
+    "relevant": 6
+   },
+   {
+    "id": "R07",
+    "NDCG": 0.758,
+    "P": 1,
+    "HR": 1,
+    "top": [
+     "decathlon-resistance-band",
+     "decathlon-pilates-mat",
+     "decathlon-hex-dumbbell-5kg",
+     "decathlon-skipping-rope"
+    ],
+    "relevant": 8
+   },
+   {
+    "id": "R08",
+    "NDCG": 1,
+    "P": 1,
+    "HR": 1,
+    "top": [
+     "p42",
+     "rituals-amsterdam-400",
+     "rituals-seshen-candle",
+     "rituals-ayurveda-290"
+    ],
+    "relevant": 9
+   },
+   {
+    "id": "R09",
+    "NDCG": 0.556,
+    "P": 0.75,
+    "HR": 1,
+    "top": [
+     "p11",
+     "p08",
+     "p12",
+     "p13"
+    ],
+    "relevant": 5
+   },
+   {
+    "id": "R11",
+    "NDCG": 0.84,
+    "P": 0.5,
+    "HR": 1,
+    "top": [
+     "p45",
+     "p22",
+     "p21",
+     "zgames-battlefield-6"
+    ],
+    "relevant": 4
+   },
+   {
+    "id": "R12",
+    "NDCG": 0.987,
+    "P": 0.75,
+    "HR": 1,
+    "top": [
+     "p24",
+     "p23",
+     "p26",
+     "p25"
+    ],
+    "relevant": 3
+   },
+   {
+    "id": "R13",
+    "NDCG": 1,
+    "P": 1,
+    "HR": 1,
+    "top": [
+     "jarir-roco-booklight",
+     "jarir-energizer-booklight",
+     "p17",
+     "p01"
+    ],
+    "relevant": 4
+   },
+   {
+    "id": "R14",
+    "NDCG": 0.937,
+    "P": 0.75,
+    "HR": 1,
+    "top": [
+     "faces-givenchy-gentleman-set",
+     "faces-ysl-y-edp-set",
+     "p48",
+     "p36"
+    ],
+    "relevant": 4
+   },
+   {
+    "id": "R16",
+    "NDCG": 1,
+    "P": 0.5,
+    "HR": 1,
+    "top": [
+     "p34",
+     "p35",
+     "rituals-ayurveda-290",
+     "p30"
+    ],
+    "relevant": 2
+   },
+   {
+    "id": "R17",
+    "NDCG": 1,
+    "P": 0.75,
+    "HR": 1,
+    "top": [
+     "qava-roast-maestro-arabica",
+     "qava-bunista-huila",
+     "qava-zelebrity-chelchele",
+     "jarir-energizer-booklight"
+    ],
+    "relevant": 3
+   },
+   {
+    "id": "R18",
+    "NDCG": 0.79,
+    "P": 0.75,
+    "HR": 1,
+    "top": [
+     "p41",
+     "p45",
+     "p14",
+     "p25"
+    ],
+    "relevant": 5
+   },
+   {
+    "id": "R19",
+    "NDCG": 0.547,
+    "P": 0.5,
+    "HR": 1,
+    "top": [
+     "p18",
+     "p16",
+     "p07",
+     "p17"
+    ],
+    "relevant": 4
+   },
+   {
+    "id": "R21",
+    "NDCG": 0.879,
+    "P": 0.5,
+    "HR": 1,
+    "top": [
+     "zgames-funko-jordan",
+     "p21",
+     "p25",
+     "p44"
+    ],
+    "relevant": 3
+   },
+   {
+    "id": "R22",
+    "NDCG": 1,
+    "P": 1,
+    "HR": 1,
+    "top": [
+     "p29",
+     "rituals-precious-amber",
+     "rituals-ayurveda-290",
+     "rituals-amsterdam-400"
+    ],
+    "relevant": 8
+   },
+   {
+    "id": "R23",
+    "NDCG": 0.845,
+    "P": 0.75,
+    "HR": 1,
+    "top": [
+     "p17",
+     "jarir-energizer-booklight",
+     "p42",
+     "jarir-mead-notebook"
+    ],
+    "relevant": 6
+   },
+   {
+    "id": "R24",
+    "NDCG": 1,
+    "P": 0.25,
+    "HR": 1,
+    "top": [
+     "faces-mufe-artist-to-go",
+     "p33",
+     "p18",
+     "p28"
+    ],
+    "relevant": 1
+   },
+   {
+    "id": "R26",
+    "NDCG": 1,
+    "P": 0.75,
+    "HR": 1,
+    "top": [
+     "p02",
+     "p01",
+     "p03",
+     "p24"
+    ],
+    "relevant": 3
+   },
+   {
+    "id": "R27",
+    "NDCG": 0.89,
+    "P": 0.75,
+    "HR": 1,
+    "top": [
+     "decathlon-hex-dumbbell-5kg",
+     "decathlon-skipping-rope",
+     "p19",
+     "p18"
+    ],
+    "relevant": 6
+   },
+   {
+    "id": "R28",
+    "NDCG": 1,
+    "P": 0.75,
+    "HR": 1,
+    "top": [
+     "p04",
+     "p05",
+     "p06",
+     "p44"
+    ],
+    "relevant": 3
+   },
+   {
+    "id": "R29",
+    "NDCG": 1,
+    "P": 0.5,
+    "HR": 1,
+    "top": [
+     "p34",
+     "p35",
+     "rituals-amsterdam-400",
+     "rituals-ayurveda-290"
+    ],
+    "relevant": 2
+   },
+   {
+    "id": "R31",
+    "NDCG": 0.834,
+    "P": 0.5,
+    "HR": 1,
+    "top": [
+     "p38",
+     "p13",
+     "p16",
+     "p22"
+    ],
+    "relevant": 3
+   },
+   {
+    "id": "R32",
+    "NDCG": 0.879,
+    "P": 0.5,
+    "HR": 1,
+    "top": [
+     "p15",
+     "p36",
+     "p17",
+     "newtech-razer-ornata-v3"
+    ],
+    "relevant": 3
+   },
+   {
+    "id": "R33",
+    "NDCG": 1,
+    "P": 0.25,
+    "HR": 1,
+    "top": [
+     "p28",
+     "p47",
+     "p03",
+     "p40"
+    ],
+    "relevant": 1
+   },
+   {
+    "id": "R34",
+    "NDCG": 0.906,
+    "P": 0.75,
+    "HR": 1,
+    "top": [
+     "newtech-razer-ornata-v3",
+     "p07",
+     "zgames-gameon-monitor",
+     "p43"
+    ],
+    "relevant": 4
+   },
+   {
+    "id": "R36",
+    "NDCG": 1,
+    "P": 1,
+    "HR": 1,
+    "top": [
+     "rituals-precious-amber",
+     "rituals-ayurveda-290",
+     "rituals-amsterdam-400",
+     "rituals-karma-840"
+    ],
+    "relevant": 7
+   },
+   {
+    "id": "R37",
+    "NDCG": 0.589,
+    "P": 0.5,
+    "HR": 1,
+    "top": [
+     "sss-nb-1080v15",
+     "p21",
+     "decathlon-hex-dumbbell-5kg",
+     "decathlon-skipping-rope"
+    ],
+    "relevant": 4
+   },
+   {
+    "id": "R38",
+    "NDCG": 1,
+    "P": 0.75,
+    "HR": 1,
+    "top": [
+     "p41",
+     "p14",
+     "qava-sage-barista-express",
+     "p36"
+    ],
+    "relevant": 3
+   },
+   {
+    "id": "R39",
+    "NDCG": 0.828,
+    "P": 1,
+    "HR": 1,
+    "top": [
+     "p24",
+     "jarir-mead-notebook",
+     "p23",
+     "p03"
+    ],
+    "relevant": 4
+   }
+  ]
+ }
+}

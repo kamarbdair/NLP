@@ -1,0 +1,8 @@
+node_modules
+models
+data/giftcompass.db*
+.env
+.env.*
+docs/screenshots
+*.log
+.git

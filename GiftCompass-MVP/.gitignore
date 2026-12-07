@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# downloaded sentence-encoder weights (fetched automatically on first start)
+models/
+
+# local database with user data
+data/giftcompass.db
+data/giftcompass.db.tmp
+*.db-journal
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

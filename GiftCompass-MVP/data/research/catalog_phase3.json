@@ -1,0 +1,5162 @@
+{
+ "notice": "Products marked \"Real listing\" are real items from Saudi-serving retailers; name, SAR price, image and link were read from the retailer page on the date shown (prices change, so confirm with the retailer). Items marked \"Illustrative idea\" are example gift ideas written for the prototype: not live listings, no retailer and no link. GiftCompass has no live retailer API integration and no partnership with these retailers.",
+ "builtAt": "2026-12-07",
+ "sources": {
+  "retailer": "Repository hackathon prototype src/lib/products.ts (31 listings read from retailer pages, prices checked 2026-09-16)",
+  "illustrative": "GiftCompass MVP demo catalogue (48 example gift ideas, prototype-authored)"
+ },
+ "products": [
+  {
+   "id": "jarir-roco-booklight",
+   "source": "retailer",
+   "name": "Roco Booklight",
+   "category": "Books & reading",
+   "priceSAR": 9,
+   "retailer": "Jarir Bookstore",
+   "url": "https://www.jarir.com/sa-en/non-branded-book-reading-lights-466671.html",
+   "image": "https://www.jarir.com/cdn-cgi/image/fit=contain,width=800,height=800,quality=85,metadata=none,format=auto/https://ak-asset.jarir.com/akeneo-prod/asset/m1images/4/6/466671.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "They read late — a clip-on light means they can keep going without lighting up the whole room.",
+   "retailerTags": [
+    "Books",
+    "Cozy",
+    "Minimal"
+   ],
+   "emoji": "💡",
+   "interests": [
+    "reading"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget",
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "book light",
+    "booklight",
+    "reading light",
+    "clip light"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "child",
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "jarir-roco-booklight",
+    "name": "Roco Booklight",
+    "price": 9,
+    "store": "Jarir Bookstore",
+    "image": "https://www.jarir.com/cdn-cgi/image/fit=contain,width=800,height=800,quality=85,metadata=none,format=auto/https://ak-asset.jarir.com/akeneo-prod/asset/m1images/4/6/466671.jpg",
+    "url": "https://www.jarir.com/sa-en/non-branded-book-reading-lights-466671.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Books",
+     "Cozy",
+     "Minimal"
+    ],
+    "archetype": "cozy-creative",
+    "why": "They read late — a clip-on light means they can keep going without lighting up the whole room.",
+    "prefs": [
+     "practical"
+    ]
+   }
+  },
+  {
+   "id": "jarir-mead-notebook",
+   "source": "retailer",
+   "name": "Mead Composition Notebook, 7.5 × 9.75 in",
+   "category": "Stationery",
+   "priceSAR": 19,
+   "retailer": "Jarir Bookstore",
+   "url": "https://www.jarir.com/sa-en/mead-composition-notebook-298326.html",
+   "image": "https://www.jarir.com/cdn-cgi/image/fit=contain,width=800,height=800,quality=85,metadata=none,format=auto/https://ak-asset.jarir.com/akeneo-prod/asset/m1images/2/9/298326.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "A simple, well-made notebook for someone who is always writing or journalling.",
+   "retailerTags": [
+    "Books",
+    "Minimal",
+    "Creative"
+   ],
+   "emoji": "📓",
+   "interests": [
+    "reading",
+    "art"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "artistic"
+   ],
+   "occasions": [
+    "graduation",
+    "thank_you",
+    "birthday"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "notebook",
+    "composition notebook",
+    "journal"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "child",
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "jarir-mead-notebook",
+    "name": "Mead Composition Notebook, 7.5 × 9.75 in",
+    "price": 19,
+    "store": "Jarir Bookstore",
+    "image": "https://www.jarir.com/cdn-cgi/image/fit=contain,width=800,height=800,quality=85,metadata=none,format=auto/https://ak-asset.jarir.com/akeneo-prod/asset/m1images/2/9/298326.jpg",
+    "url": "https://www.jarir.com/sa-en/mead-composition-notebook-298326.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Books",
+     "Minimal",
+     "Creative"
+    ],
+    "archetype": "cozy-creative",
+    "why": "A simple, well-made notebook for someone who is always writing or journalling.",
+    "prefs": [
+     "practical"
+    ]
+   }
+  },
+  {
+   "id": "jarir-energizer-booklight",
+   "source": "retailer",
+   "name": "Energizer Flexible Booklight",
+   "category": "Books & reading",
+   "priceSAR": 40.25,
+   "retailer": "Jarir Bookstore",
+   "url": "https://www.jarir.com/sa-en/energizer-book-reading-lights-380418.html",
+   "image": "https://www.jarir.com/cdn-cgi/image/fit=contain,width=800,height=800,quality=85,metadata=none,format=auto/https://ak-asset.jarir.com/akeneo-prod/asset/m1images/3/8/380418.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Bends to whatever angle they read at — a small upgrade to the reading habit they already have.",
+   "retailerTags": [
+    "Books",
+    "Cozy",
+    "Minimal"
+   ],
+   "emoji": "💡",
+   "interests": [
+    "reading"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget",
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "book light",
+    "booklight",
+    "reading light",
+    "flexible light"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "child",
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "jarir-energizer-booklight",
+    "name": "Energizer Flexible Booklight",
+    "price": 40.25,
+    "store": "Jarir Bookstore",
+    "image": "https://www.jarir.com/cdn-cgi/image/fit=contain,width=800,height=800,quality=85,metadata=none,format=auto/https://ak-asset.jarir.com/akeneo-prod/asset/m1images/3/8/380418.jpg",
+    "url": "https://www.jarir.com/sa-en/energizer-book-reading-lights-380418.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Books",
+     "Cozy",
+     "Minimal"
+    ],
+    "archetype": "cozy-creative",
+    "why": "Bends to whatever angle they read at — a small upgrade to the reading habit they already have.",
+    "prefs": [
+     "practical"
+    ]
+   }
+  },
+  {
+   "id": "rituals-ayurveda-290",
+   "source": "retailer",
+   "name": "Rituals The Ritual of Ayurveda Scented Candle, 290g",
+   "category": "Home fragrance",
+   "priceSAR": 130,
+   "retailer": "Rituals KSA",
+   "url": "https://en-sa.rituals.com/products/at-home/home-fragrance/scented-candles/the-ritual-of-ayurveda-scented-candle-290g-8719134212020.html",
+   "image": "https://en-kw.rituals.com/media/catalog/product/cache/09b1bfd32a9cac79553ac0dafdb76307/8/7/8719134212020_1.png",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Warm, soft and understated — it suits the calm, minimal corner they like to wind down in.",
+   "retailerTags": [
+    "Cozy",
+    "Minimal",
+    "Self-care"
+   ],
+   "emoji": "🕯️",
+   "interests": [
+    "fragrance",
+    "home_decor",
+    "beauty"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home",
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "thank_you",
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "candle",
+    "scented candle",
+    "ayurveda"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "rituals-ayurveda-290",
+    "name": "Rituals The Ritual of Ayurveda Scented Candle, 290g",
+    "price": 130,
+    "store": "Rituals KSA",
+    "image": "https://en-kw.rituals.com/media/catalog/product/cache/09b1bfd32a9cac79553ac0dafdb76307/8/7/8719134212020_1.png",
+    "url": "https://en-sa.rituals.com/products/at-home/home-fragrance/scented-candles/the-ritual-of-ayurveda-scented-candle-290g-8719134212020.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Cozy",
+     "Minimal",
+     "Self-care"
+    ],
+    "archetype": "cozy-creative",
+    "why": "Warm, soft and understated — it suits the calm, minimal corner they like to wind down in.",
+    "prefs": [
+     "home",
+     "personal"
+    ]
+   }
+  },
+  {
+   "id": "rituals-seshen-candle",
+   "source": "retailer",
+   "name": "Rituals The Ritual of Seshen Scented Candle",
+   "category": "Home fragrance",
+   "priceSAR": 160,
+   "retailer": "Rituals KSA",
+   "url": "https://en-sa.rituals.com/products/at-home/home-fragrance/scented-candles/8719134205763-the-ritual-of-seshen-scented-candle.html",
+   "image": "https://en-kw.rituals.com/media/catalog/product/cache/09b1bfd32a9cac79553ac0dafdb76307/8/7/8719134205763_1.png",
+   "priceCheckedOn": "2026-09-16",
+   "description": "A cosy-lifestyle gift that feels considered without being over the top.",
+   "retailerTags": [
+    "Cozy",
+    "Minimal",
+    "Self-care"
+   ],
+   "emoji": "🕯️",
+   "interests": [
+    "fragrance",
+    "home_decor",
+    "beauty"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home",
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "thank_you",
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "candle",
+    "scented candle",
+    "seshen"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "rituals-seshen-candle",
+    "name": "Rituals The Ritual of Seshen Scented Candle",
+    "price": 160,
+    "store": "Rituals KSA",
+    "image": "https://en-kw.rituals.com/media/catalog/product/cache/09b1bfd32a9cac79553ac0dafdb76307/8/7/8719134205763_1.png",
+    "url": "https://en-sa.rituals.com/products/at-home/home-fragrance/scented-candles/8719134205763-the-ritual-of-seshen-scented-candle.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Cozy",
+     "Minimal",
+     "Self-care"
+    ],
+    "archetype": "cozy-creative",
+    "why": "A cosy-lifestyle gift that feels considered without being over the top.",
+    "prefs": [
+     "home",
+     "personal"
+    ]
+   }
+  },
+  {
+   "id": "rituals-amsterdam-400",
+   "source": "retailer",
+   "name": "Rituals Amsterdam Collection Candle, 400g",
+   "category": "Home fragrance",
+   "priceSAR": 200,
+   "retailer": "Rituals KSA",
+   "url": "https://en-sa.rituals.com/products/at-home/home-fragrance/scented-candles/8719134185966-amsterdam-collection-candle-400g.html",
+   "image": "https://en-kw.rituals.com/media/catalog/product/cache/09b1bfd32a9cac79553ac0dafdb76307/8/7/8719134185966_1.png",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Big enough to be the centrepiece of the room they spend most of their time in.",
+   "retailerTags": [
+    "Cozy",
+    "Minimal"
+   ],
+   "emoji": "🕯️",
+   "interests": [
+    "fragrance",
+    "home_decor"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "thank_you",
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "candle",
+    "scented candle",
+    "amsterdam"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "rituals-amsterdam-400",
+    "name": "Rituals Amsterdam Collection Candle, 400g",
+    "price": 200,
+    "store": "Rituals KSA",
+    "image": "https://en-kw.rituals.com/media/catalog/product/cache/09b1bfd32a9cac79553ac0dafdb76307/8/7/8719134185966_1.png",
+    "url": "https://en-sa.rituals.com/products/at-home/home-fragrance/scented-candles/8719134185966-amsterdam-collection-candle-400g.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Cozy",
+     "Minimal"
+    ],
+    "archetype": "cozy-creative",
+    "why": "Big enough to be the centrepiece of the room they spend most of their time in.",
+    "prefs": [
+     "home"
+    ]
+   }
+  },
+  {
+   "id": "rituals-seshen-floating",
+   "source": "retailer",
+   "name": "Rituals The Ritual of Seshen Floating Candle",
+   "category": "Home fragrance",
+   "priceSAR": 275,
+   "retailer": "Rituals KSA",
+   "url": "https://en-sa.rituals.com/products/at-home/home-fragrance/scented-candles/8719134205770-the-ritual-of-seshen-floating-candle.html",
+   "image": "https://en-kw.rituals.com/media/catalog/product/cache/09b1bfd32a9cac79553ac0dafdb76307/8/7/8719134205770_1.png",
+   "priceCheckedOn": "2026-09-16",
+   "description": "More of an object than a candle — the kind of detail someone with a careful eye notices.",
+   "retailerTags": [
+    "Cozy",
+    "Art",
+    "Minimal"
+   ],
+   "emoji": "🕯️",
+   "interests": [
+    "home_decor",
+    "fragrance",
+    "art"
+   ],
+   "styles": [
+    "luxurious",
+    "creative"
+   ],
+   "giftTypes": [
+    "home",
+    "keepsake"
+   ],
+   "personalities": [
+    "artistic",
+    "calm"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "thank_you",
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "floating candle",
+    "candle"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "rituals-seshen-floating",
+    "name": "Rituals The Ritual of Seshen Floating Candle",
+    "price": 275,
+    "store": "Rituals KSA",
+    "image": "https://en-kw.rituals.com/media/catalog/product/cache/09b1bfd32a9cac79553ac0dafdb76307/8/7/8719134205770_1.png",
+    "url": "https://en-sa.rituals.com/products/at-home/home-fragrance/scented-candles/8719134205770-the-ritual-of-seshen-floating-candle.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Cozy",
+     "Art",
+     "Minimal"
+    ],
+    "archetype": "cozy-creative",
+    "why": "More of an object than a candle — the kind of detail someone with a careful eye notices.",
+    "prefs": [
+     "home",
+     "unique"
+    ]
+   }
+  },
+  {
+   "id": "zgames-joycon-dock",
+   "source": "retailer",
+   "name": "K Gaming SW LITE / OLED 4-in-1 Joy-Con Charging Dock, Black",
+   "category": "Gaming accessories",
+   "priceSAR": 29,
+   "retailer": "ZGames",
+   "url": "https://zgames.sa/k-gaming-sw-lite-oled-4-in1-joy-con-charging-dock-black",
+   "image": "https://zgames.sa/media/catalog/product/cache/cbf5418df84a48f9eaf7f899d2e6bea6/k/_/k_gamings_87.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Unglamorous but genuinely useful — it solves the dead-controller problem every Switch player has.",
+   "retailerTags": [
+    "Gaming",
+    "Setup",
+    "Technology"
+   ],
+   "emoji": "🎮",
+   "interests": [
+    "gaming",
+    "tech"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget",
+    "hobby"
+   ],
+   "personalities": [
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "nintendo switch",
+    "switch",
+    "joy-con",
+    "joycon",
+    "charging dock",
+    "controller charger"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "child",
+    "teen",
+    "young_adult",
+    "adult"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "zgames-joycon-dock",
+    "name": "K Gaming SW LITE / OLED 4-in-1 Joy-Con Charging Dock, Black",
+    "price": 29,
+    "store": "ZGames",
+    "image": "https://zgames.sa/media/catalog/product/cache/cbf5418df84a48f9eaf7f899d2e6bea6/k/_/k_gamings_87.jpg",
+    "url": "https://zgames.sa/k-gaming-sw-lite-oled-4-in1-joy-con-charging-dock-black",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Gaming",
+     "Setup",
+     "Technology"
+    ],
+    "archetype": "tech-play",
+    "why": "Unglamorous but genuinely useful — it solves the dead-controller problem every Switch player has.",
+    "prefs": [
+     "practical"
+    ]
+   }
+  },
+  {
+   "id": "zgames-funko-jordan",
+   "source": "retailer",
+   "name": "Funko Pop NBA Bulls: Michael Jordan",
+   "category": "Collectibles",
+   "priceSAR": 89,
+   "retailer": "ZGames",
+   "url": "https://zgames.sa/funko-pop-nba-bulls-michael-16847690332861",
+   "image": "https://zgames.sa/media/catalog/product/cache/cbf5418df84a48f9eaf7f899d2e6bea6/uploads/uploads/Funko_NBA_3.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "A collectible for their desk — specific enough to show you know what they are into.",
+   "retailerTags": [
+    "Gaming",
+    "Creative",
+    "Setup"
+   ],
+   "emoji": "🏀",
+   "interests": [
+    "sports",
+    "home_decor"
+   ],
+   "styles": [
+    "fun"
+   ],
+   "giftTypes": [
+    "keepsake"
+   ],
+   "personalities": [
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "decor"
+   ],
+   "keywords": [
+    "funko",
+    "funko pop",
+    "michael jordan",
+    "nba",
+    "basketball",
+    "collectible",
+    "figure"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "child",
+    "teen",
+    "young_adult",
+    "adult"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "zgames-funko-jordan",
+    "name": "Funko Pop NBA Bulls: Michael Jordan",
+    "price": 89,
+    "store": "ZGames",
+    "image": "https://zgames.sa/media/catalog/product/cache/cbf5418df84a48f9eaf7f899d2e6bea6/uploads/uploads/Funko_NBA_3.jpg",
+    "url": "https://zgames.sa/funko-pop-nba-bulls-michael-16847690332861",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Gaming",
+     "Creative",
+     "Setup"
+    ],
+    "archetype": "tech-play",
+    "why": "A collectible for their desk — specific enough to show you know what they are into.",
+    "prefs": [
+     "personal",
+     "unique"
+    ]
+   }
+  },
+  {
+   "id": "zgames-battlefield-6",
+   "source": "retailer",
+   "name": "Battlefield 6 Standard Edition — PS5",
+   "category": "Video games",
+   "priceSAR": 299,
+   "retailer": "ZGames",
+   "url": "https://zgames.sa/battlefield-6-standard-edition-ps5",
+   "image": "https://zgames.sa/media/catalog/product/cache/cbf5418df84a48f9eaf7f899d2e6bea6/b/a/battlefield_6_gcam_2.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "A new release they can actually play this weekend — straightforward and well judged for a gamer.",
+   "retailerTags": [
+    "Gaming",
+    "Technology",
+    "Social"
+   ],
+   "emoji": "🎮",
+   "interests": [
+    "gaming"
+   ],
+   "styles": [
+    "fun"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "social",
+    "adventurous"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "battlefield",
+    "ps5",
+    "playstation",
+    "video game",
+    "shooter game"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "zgames-battlefield-6",
+    "name": "Battlefield 6 Standard Edition — PS5",
+    "price": 299,
+    "store": "ZGames",
+    "image": "https://zgames.sa/media/catalog/product/cache/cbf5418df84a48f9eaf7f899d2e6bea6/b/a/battlefield_6_gcam_2.jpg",
+    "url": "https://zgames.sa/battlefield-6-standard-edition-ps5",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Gaming",
+     "Technology",
+     "Social"
+    ],
+    "archetype": "tech-play",
+    "why": "A new release they can actually play this weekend — straightforward and well judged for a gamer.",
+    "prefs": [
+     "experiential"
+    ]
+   }
+  },
+  {
+   "id": "newtech-razer-ornata-v3",
+   "source": "retailer",
+   "name": "Razer Ornata V3 Low-profile Mecha-membrane RGB Keyboard, UK Layout",
+   "category": "Gaming accessories",
+   "priceSAR": 449,
+   "retailer": "Newtech Store",
+   "url": "https://sa.newtechstore.com/products/razer-ornata-v3-rgb-keyboard",
+   "image": "https://cdn.shopify.com/s/files/1/0419/5500/0480/products/razer-ornata-v3-low-profile-mecha-membrane-rgb-keyboard-uk-layout-keyboards-razer-202489.jpg?v=1665189653",
+   "priceCheckedOn": "2026-09-16",
+   "description": "A real desk upgrade they will touch every day, and it fits a clean RGB setup.",
+   "retailerTags": [
+    "Gaming",
+    "Setup",
+    "Technology"
+   ],
+   "emoji": "⌨️",
+   "interests": [
+    "gaming",
+    "tech"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget"
+   ],
+   "personalities": [
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "colleague"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "keyboard",
+    "gaming keyboard",
+    "rgb keyboard",
+    "razer",
+    "desk setup"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "newtech-razer-ornata-v3",
+    "name": "Razer Ornata V3 Low-profile Mecha-membrane RGB Keyboard, UK Layout",
+    "price": 449,
+    "store": "Newtech Store",
+    "image": "https://cdn.shopify.com/s/files/1/0419/5500/0480/products/razer-ornata-v3-low-profile-mecha-membrane-rgb-keyboard-uk-layout-keyboards-razer-202489.jpg?v=1665189653",
+    "url": "https://sa.newtechstore.com/products/razer-ornata-v3-rgb-keyboard",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Gaming",
+     "Setup",
+     "Technology"
+    ],
+    "archetype": "tech-play",
+    "why": "A real desk upgrade they will touch every day, and it fits a clean RGB setup.",
+    "prefs": [
+     "practical"
+    ]
+   }
+  },
+  {
+   "id": "zgames-gameon-monitor",
+   "source": "retailer",
+   "name": "GAMEON GOAM24FHD200IPS Marksman Series 24\" FHD 200Hz Gaming Monitor",
+   "category": "Gaming accessories",
+   "priceSAR": 499,
+   "retailer": "ZGames",
+   "url": "https://zgames.sa/gameon-goam24fhd200ips-marksman-series-24-fhd-200hz-mprt-0-5ms-hdmi-2-1-fast-ips-gaming-monitor-supports-ps5-white",
+   "image": "https://zgames.sa/media/catalog/product/cache/cbf5418df84a48f9eaf7f899d2e6bea6/6/2/6275000580904-1.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "200Hz makes everything feel smoother — the upgrade a setup-focused gamer notices immediately.",
+   "retailerTags": [
+    "Gaming",
+    "Setup",
+    "Technology"
+   ],
+   "emoji": "🖥️",
+   "interests": [
+    "gaming",
+    "tech"
+   ],
+   "styles": [
+    "practical",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "gadget"
+   ],
+   "personalities": [
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "monitor",
+    "gaming monitor",
+    "screen",
+    "200hz"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "zgames-gameon-monitor",
+    "name": "GAMEON GOAM24FHD200IPS Marksman Series 24\" FHD 200Hz Gaming Monitor",
+    "price": 499,
+    "store": "ZGames",
+    "image": "https://zgames.sa/media/catalog/product/cache/cbf5418df84a48f9eaf7f899d2e6bea6/6/2/6275000580904-1.jpg",
+    "url": "https://zgames.sa/gameon-goam24fhd200ips-marksman-series-24-fhd-200hz-mprt-0-5ms-hdmi-2-1-fast-ips-gaming-monitor-supports-ps5-white",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Gaming",
+     "Setup",
+     "Technology"
+    ],
+    "archetype": "tech-play",
+    "why": "200Hz makes everything feel smoother — the upgrade a setup-focused gamer notices immediately.",
+    "prefs": [
+     "practical",
+     "luxe"
+    ]
+   }
+  },
+  {
+   "id": "zgames-asus-gaming-pc",
+   "source": "retailer",
+   "name": "Asus B760M Plus Core i5 14th Gen 16GB 1TB SSD RTX 5060 8GB Gaming PC",
+   "category": "Computers",
+   "priceSAR": 6000,
+   "retailer": "ZGames",
+   "url": "https://zgames.sa/asus-760m-core-i5-14th-gen16gb-1tb-ssd-5060-8gb-with-spear-dost60-240-mm-gaming-pc-zgames-exclusive",
+   "image": "https://zgames.sa/media/catalog/product/cache/cbf5418df84a48f9eaf7f899d2e6bea6/z/g/zgames-bundle_70.jpeg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "The big-gesture gift for someone whose whole hobby lives on their PC.",
+   "retailerTags": [
+    "Gaming",
+    "Technology",
+    "Setup"
+   ],
+   "emoji": "🖥️",
+   "interests": [
+    "gaming",
+    "tech"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "gadget"
+   ],
+   "personalities": [
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "partner",
+    "sibling",
+    "parent"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "gaming pc",
+    "pc",
+    "computer",
+    "desktop computer",
+    "rtx"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "zgames-asus-gaming-pc",
+    "name": "Asus B760M Plus Core i5 14th Gen 16GB 1TB SSD RTX 5060 8GB Gaming PC",
+    "price": 6000,
+    "store": "ZGames",
+    "image": "https://zgames.sa/media/catalog/product/cache/cbf5418df84a48f9eaf7f899d2e6bea6/z/g/zgames-bundle_70.jpeg",
+    "url": "https://zgames.sa/asus-760m-core-i5-14th-gen16gb-1tb-ssd-5060-8gb-with-spear-dost60-240-mm-gaming-pc-zgames-exclusive",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Gaming",
+     "Technology",
+     "Setup"
+    ],
+    "archetype": "tech-play",
+    "why": "The big-gesture gift for someone whose whole hobby lives on their PC.",
+    "prefs": [
+     "luxe"
+    ]
+   }
+  },
+  {
+   "id": "faces-mufe-artist-to-go",
+   "source": "retailer",
+   "name": "Make Up For Ever Artist to Go Eyeshadow Palette",
+   "category": "Beauty",
+   "priceSAR": 75,
+   "retailer": "FACES KSA",
+   "url": "https://www.faces.sa/en/p/make-up-for-ever-artist-to-go-eyeshadow-palette-021716624692.html",
+   "image": "https://www.faces.sa/dw/image/v2/BJSM_PRD/on/demandware.static/-/Sites-faces-master-catalog/default/dwd1ca0669/images/021716624692_1.jpg?sw=800&sh=800",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Small, pretty and genuinely usable — an easy win for someone who likes doing their makeup.",
+   "retailerTags": [
+    "Beauty",
+    "Self-care",
+    "Minimal"
+   ],
+   "emoji": "💄",
+   "interests": [
+    "beauty",
+    "fashion"
+   ],
+   "styles": [
+    "practical",
+    "creative"
+   ],
+   "giftTypes": [
+    "treat"
+   ],
+   "personalities": [
+    "trendy",
+    "artistic"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "graduation",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "family_friend"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "eyeshadow",
+    "eyeshadow palette",
+    "palette",
+    "makeup"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "faces-mufe-artist-to-go",
+    "name": "Make Up For Ever Artist to Go Eyeshadow Palette",
+    "price": 75,
+    "store": "FACES KSA",
+    "image": "https://www.faces.sa/dw/image/v2/BJSM_PRD/on/demandware.static/-/Sites-faces-master-catalog/default/dwd1ca0669/images/021716624692_1.jpg?sw=800&sh=800",
+    "url": "https://www.faces.sa/en/p/make-up-for-ever-artist-to-go-eyeshadow-palette-021716624692.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Beauty",
+     "Self-care",
+     "Minimal"
+    ],
+    "archetype": "style-glow",
+    "why": "Small, pretty and genuinely usable — an easy win for someone who likes doing their makeup.",
+    "prefs": [
+     "practical"
+    ]
+   }
+  },
+  {
+   "id": "rituals-precious-amber",
+   "source": "retailer",
+   "name": "Rituals Precious Amber Scented Candle",
+   "category": "Home fragrance",
+   "priceSAR": 200,
+   "retailer": "Rituals KSA",
+   "url": "https://en-sa.rituals.com/products/at-home/home-fragrance/scented-candles/8719134157390-preciousamberscentedcandle.html",
+   "image": "https://en-kw.rituals.com/media/catalog/product/cache/09b1bfd32a9cac79553ac0dafdb76307/8/7/8719134157390_1.png",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Warm amber, quietly luxurious — a self-care gift that feels more expensive than it is.",
+   "retailerTags": [
+    "Luxury",
+    "Self-care",
+    "Cozy"
+   ],
+   "emoji": "🕯️",
+   "interests": [
+    "fragrance",
+    "home_decor",
+    "beauty"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home",
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "thank_you",
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "candle",
+    "scented candle",
+    "amber"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "rituals-precious-amber",
+    "name": "Rituals Precious Amber Scented Candle",
+    "price": 200,
+    "store": "Rituals KSA",
+    "image": "https://en-kw.rituals.com/media/catalog/product/cache/09b1bfd32a9cac79553ac0dafdb76307/8/7/8719134157390_1.png",
+    "url": "https://en-sa.rituals.com/products/at-home/home-fragrance/scented-candles/8719134157390-preciousamberscentedcandle.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Luxury",
+     "Self-care",
+     "Cozy"
+    ],
+    "archetype": "style-glow",
+    "why": "Warm amber, quietly luxurious — a self-care gift that feels more expensive than it is.",
+    "prefs": [
+     "home",
+     "personal"
+    ]
+   }
+  },
+  {
+   "id": "rituals-karma-840",
+   "source": "retailer",
+   "name": "Rituals The Ritual of Karma Scented Candle, 840g",
+   "category": "Home fragrance",
+   "priceSAR": 260,
+   "retailer": "Rituals KSA",
+   "url": "https://en-sa.rituals.com/products/at-home/home-fragrance/scented-candles/8719134178371-the-ritual-of-karma-scented-candle-840g.html",
+   "image": "https://en-kw.rituals.com/media/catalog/product/cache/09b1bfd32a9cac79553ac0dafdb76307/8/7/8719134178371_1.png",
+   "priceCheckedOn": "2026-09-16",
+   "description": "The large three-wick version — a proper treat for someone who takes self-care seriously.",
+   "retailerTags": [
+    "Luxury",
+    "Self-care",
+    "Cozy"
+   ],
+   "emoji": "🕯️",
+   "interests": [
+    "fragrance",
+    "home_decor",
+    "beauty"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home",
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "thank_you",
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "candle",
+    "scented candle",
+    "karma",
+    "three-wick candle"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "rituals-karma-840",
+    "name": "Rituals The Ritual of Karma Scented Candle, 840g",
+    "price": 260,
+    "store": "Rituals KSA",
+    "image": "https://en-kw.rituals.com/media/catalog/product/cache/09b1bfd32a9cac79553ac0dafdb76307/8/7/8719134178371_1.png",
+    "url": "https://en-sa.rituals.com/products/at-home/home-fragrance/scented-candles/8719134178371-the-ritual-of-karma-scented-candle-840g.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Luxury",
+     "Self-care",
+     "Cozy"
+    ],
+    "archetype": "style-glow",
+    "why": "The large three-wick version — a proper treat for someone who takes self-care seriously.",
+    "prefs": [
+     "luxe",
+     "home"
+    ]
+   }
+  },
+  {
+   "id": "faces-givenchy-gentleman-set",
+   "source": "retailer",
+   "name": "Givenchy Gentleman Eau De Parfum Gift Set",
+   "category": "Fragrance",
+   "priceSAR": 600,
+   "retailer": "FACES KSA",
+   "url": "https://www.faces.sa/en/p/givenchy-gentleman-gift-set-eau-de-parfum-013115715933.html",
+   "image": "https://www.faces.sa/dw/image/v2/BJSM_PRD/on/demandware.static/-/Sites-faces-master-catalog/default/dw7b6f7587/images/013115715933_1.jpg?sw=800&sh=800",
+   "priceCheckedOn": "2026-09-16",
+   "description": "A complete set rather than a single bottle — it lands as a real occasion gift.",
+   "retailerTags": [
+    "Beauty",
+    "Luxury",
+    "Fashion"
+   ],
+   "emoji": "🧴",
+   "interests": [
+    "fragrance",
+    "fashion"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "treat",
+    "keepsake"
+   ],
+   "personalities": [
+    "trendy",
+    "traditional"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "wedding",
+    "anniversary",
+    "graduation"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "sibling",
+    "friend"
+   ],
+   "avoidTags": [
+    "scent"
+   ],
+   "keywords": [
+    "perfume",
+    "eau de parfum",
+    "fragrance",
+    "cologne",
+    "givenchy",
+    "gift set"
+   ],
+   "gender": "male",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "faces-givenchy-gentleman-set",
+    "name": "Givenchy Gentleman Eau De Parfum Gift Set",
+    "price": 600,
+    "store": "FACES KSA",
+    "image": "https://www.faces.sa/dw/image/v2/BJSM_PRD/on/demandware.static/-/Sites-faces-master-catalog/default/dw7b6f7587/images/013115715933_1.jpg?sw=800&sh=800",
+    "url": "https://www.faces.sa/en/p/givenchy-gentleman-gift-set-eau-de-parfum-013115715933.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Beauty",
+     "Luxury",
+     "Fashion"
+    ],
+    "archetype": "style-glow",
+    "why": "A complete set rather than a single bottle — it lands as a real occasion gift.",
+    "prefs": [
+     "personal",
+     "luxe"
+    ]
+   }
+  },
+  {
+   "id": "faces-ysl-y-edp-set",
+   "source": "retailer",
+   "name": "Yves Saint Laurent Y EDP Set",
+   "category": "Fragrance",
+   "priceSAR": 620,
+   "retailer": "FACES KSA",
+   "url": "https://www.faces.sa/en/p/ysl-y-edp-set-034817467285.html",
+   "image": "https://www.faces.sa/dw/image/v2/BJSM_PRD/on/demandware.static/-/Sites-faces-master-catalog/default/dwcae77074/images/034817467285_1.jpg?sw=800&sh=800",
+   "priceCheckedOn": "2026-09-16",
+   "description": "A signature-scent set for someone who cares about how they turn up.",
+   "retailerTags": [
+    "Beauty",
+    "Luxury",
+    "Fashion"
+   ],
+   "emoji": "🧴",
+   "interests": [
+    "fragrance",
+    "fashion"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "treat",
+    "keepsake"
+   ],
+   "personalities": [
+    "trendy"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "wedding",
+    "anniversary",
+    "graduation"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "sibling",
+    "friend"
+   ],
+   "avoidTags": [
+    "scent"
+   ],
+   "keywords": [
+    "perfume",
+    "eau de parfum",
+    "fragrance",
+    "cologne",
+    "ysl",
+    "gift set"
+   ],
+   "gender": "male",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "faces-ysl-y-edp-set",
+    "name": "Yves Saint Laurent Y EDP Set",
+    "price": 620,
+    "store": "FACES KSA",
+    "image": "https://www.faces.sa/dw/image/v2/BJSM_PRD/on/demandware.static/-/Sites-faces-master-catalog/default/dwcae77074/images/034817467285_1.jpg?sw=800&sh=800",
+    "url": "https://www.faces.sa/en/p/ysl-y-edp-set-034817467285.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Beauty",
+     "Luxury",
+     "Fashion"
+    ],
+    "archetype": "style-glow",
+    "why": "A signature-scent set for someone who cares about how they turn up.",
+    "prefs": [
+     "personal",
+     "luxe"
+    ]
+   }
+  },
+  {
+   "id": "faces-hermes-barenia",
+   "source": "retailer",
+   "name": "Hermès Barenia Eau De Parfum",
+   "category": "Fragrance",
+   "priceSAR": 835,
+   "retailer": "FACES KSA",
+   "url": "https://www.faces.sa/en/p/hermes-barenia-014517796533.html",
+   "image": "https://www.faces.sa/dw/image/v2/BJSM_PRD/on/demandware.static/-/Sites-faces-master-catalog/default/dw928f661b/images/014517796533_1.jpg?sw=800&sh=800",
+   "priceCheckedOn": "2026-09-16",
+   "description": "The kind of fragrance they would love but would never buy for themselves.",
+   "retailerTags": [
+    "Beauty",
+    "Luxury",
+    "Fashion"
+   ],
+   "emoji": "🧴",
+   "interests": [
+    "fragrance",
+    "fashion",
+    "beauty"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "treat",
+    "keepsake"
+   ],
+   "personalities": [
+    "trendy",
+    "traditional"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "wedding",
+    "anniversary"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "sibling",
+    "friend"
+   ],
+   "avoidTags": [
+    "scent"
+   ],
+   "keywords": [
+    "perfume",
+    "eau de parfum",
+    "fragrance",
+    "hermes"
+   ],
+   "gender": "female",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "faces-hermes-barenia",
+    "name": "Hermès Barenia Eau De Parfum",
+    "price": 835,
+    "store": "FACES KSA",
+    "image": "https://www.faces.sa/dw/image/v2/BJSM_PRD/on/demandware.static/-/Sites-faces-master-catalog/default/dw928f661b/images/014517796533_1.jpg?sw=800&sh=800",
+    "url": "https://www.faces.sa/en/p/hermes-barenia-014517796533.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Beauty",
+     "Luxury",
+     "Fashion"
+    ],
+    "archetype": "style-glow",
+    "why": "The kind of fragrance they would love but would never buy for themselves.",
+    "prefs": [
+     "luxe",
+     "unique"
+    ]
+   }
+  },
+  {
+   "id": "decathlon-resistance-band",
+   "source": "retailer",
+   "name": "Pilates Resistance Band 3 kg, Burgundy",
+   "category": "Fitness",
+   "priceSAR": 55,
+   "retailer": "Decathlon Saudi",
+   "url": "https://decathlon.sa/products/pilates-resistance-band-3-kg-burgundy",
+   "image": "https://cdn.shopify.com/s/files/1/0553/5707/9704/files/pic_4e72a887-13c6-40d6-8e17-7995842312b8.jpg?v=1789523473",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Packs into any bag — good for someone who trains wherever they happen to be.",
+   "retailerTags": [
+    "Fitness",
+    "Energy"
+   ],
+   "emoji": "🏋️",
+   "interests": [
+    "fitness"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "active"
+   ],
+   "occasions": [
+    "birthday",
+    "thank_you",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "resistance band",
+    "pilates",
+    "band",
+    "workout"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "decathlon-resistance-band",
+    "name": "Pilates Resistance Band 3 kg, Burgundy",
+    "price": 55,
+    "store": "Decathlon Saudi",
+    "image": "https://cdn.shopify.com/s/files/1/0553/5707/9704/files/pic_4e72a887-13c6-40d6-8e17-7995842312b8.jpg?v=1789523473",
+    "url": "https://decathlon.sa/products/pilates-resistance-band-3-kg-burgundy",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Fitness",
+     "Energy"
+    ],
+    "archetype": "active-outdoors",
+    "why": "Packs into any bag — good for someone who trains wherever they happen to be.",
+    "prefs": [
+     "practical"
+    ]
+   }
+  },
+  {
+   "id": "decathlon-skipping-rope",
+   "source": "retailer",
+   "name": "Weighted Skipping Rope 700",
+   "category": "Fitness",
+   "priceSAR": 110,
+   "retailer": "Decathlon Saudi",
+   "url": "https://decathlon.sa/products/weighted-skipping-rope-700",
+   "image": "https://cdn.shopify.com/s/files/1/0553/5707/9704/files/pic_b3cd70a0-df4f-405f-80c1-70616e388c0a.jpg?v=1789525330",
+   "priceCheckedOn": "2026-09-16",
+   "description": "A serious bit of cardio kit that costs very little and gets used constantly.",
+   "retailerTags": [
+    "Fitness",
+    "Energy"
+   ],
+   "emoji": "🏋️",
+   "interests": [
+    "fitness"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "active"
+   ],
+   "occasions": [
+    "birthday",
+    "thank_you",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "skipping rope",
+    "jump rope",
+    "cardio"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "decathlon-skipping-rope",
+    "name": "Weighted Skipping Rope 700",
+    "price": 110,
+    "store": "Decathlon Saudi",
+    "image": "https://cdn.shopify.com/s/files/1/0553/5707/9704/files/pic_b3cd70a0-df4f-405f-80c1-70616e388c0a.jpg?v=1789525330",
+    "url": "https://decathlon.sa/products/weighted-skipping-rope-700",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Fitness",
+     "Energy"
+    ],
+    "archetype": "active-outdoors",
+    "why": "A serious bit of cardio kit that costs very little and gets used constantly.",
+    "prefs": [
+     "practical"
+    ]
+   }
+  },
+  {
+   "id": "decathlon-hex-dumbbell-5kg",
+   "source": "retailer",
+   "name": "Hex Dumbbell Cross Training and Weight Training 5 kg, Black",
+   "category": "Fitness",
+   "priceSAR": 165,
+   "retailer": "Decathlon Saudi",
+   "url": "https://decathlon.sa/products/hex-dumbbell-cross-training-and-weight-training-5kg-black",
+   "image": "https://cdn.shopify.com/s/files/1/0553/5707/9704/files/pic_377a7d3f-8878-4d4b-a5e1-ac4a7065591e.jpg?v=1789524964",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Solid, no-nonsense kit for someone building a home setup.",
+   "retailerTags": [
+    "Fitness",
+    "Energy"
+   ],
+   "emoji": "🏋️",
+   "interests": [
+    "fitness"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby",
+    "home"
+   ],
+   "personalities": [
+    "active"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "family_friend"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "dumbbell",
+    "weights",
+    "weight training",
+    "gym"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "decathlon-hex-dumbbell-5kg",
+    "name": "Hex Dumbbell Cross Training and Weight Training 5 kg, Black",
+    "price": 165,
+    "store": "Decathlon Saudi",
+    "image": "https://cdn.shopify.com/s/files/1/0553/5707/9704/files/pic_377a7d3f-8878-4d4b-a5e1-ac4a7065591e.jpg?v=1789524964",
+    "url": "https://decathlon.sa/products/hex-dumbbell-cross-training-and-weight-training-5kg-black",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Fitness",
+     "Energy"
+    ],
+    "archetype": "active-outdoors",
+    "why": "Solid, no-nonsense kit for someone building a home setup.",
+    "prefs": [
+     "practical"
+    ]
+   }
+  },
+  {
+   "id": "decathlon-pilates-mat",
+   "source": "retailer",
+   "name": "20 mm Thick Ultra-Comfortable Wide Pilates Mat, Black",
+   "category": "Fitness",
+   "priceSAR": 365,
+   "retailer": "Decathlon Saudi",
+   "url": "https://decathlon.sa/products/20-mm-thick-ultra-comfortable-and-wide-pilates-mat-black",
+   "image": "https://cdn.shopify.com/s/files/1/0553/5707/9704/files/pic_c114480c-d9e6-4e94-80a9-b0f4c1cdec43.jpg?v=1789524015",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Thick and wide enough to actually be comfortable — a clear upgrade on a basic mat.",
+   "retailerTags": [
+    "Fitness",
+    "Energy",
+    "Outdoors"
+   ],
+   "emoji": "🧘",
+   "interests": [
+    "fitness"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby",
+    "home"
+   ],
+   "personalities": [
+    "active",
+    "calm"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "parent",
+    "family_friend"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "pilates mat",
+    "yoga mat",
+    "exercise mat",
+    "mat"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "decathlon-pilates-mat",
+    "name": "20 mm Thick Ultra-Comfortable Wide Pilates Mat, Black",
+    "price": 365,
+    "store": "Decathlon Saudi",
+    "image": "https://cdn.shopify.com/s/files/1/0553/5707/9704/files/pic_c114480c-d9e6-4e94-80a9-b0f4c1cdec43.jpg?v=1789524015",
+    "url": "https://decathlon.sa/products/20-mm-thick-ultra-comfortable-and-wide-pilates-mat-black",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Fitness",
+     "Energy",
+     "Outdoors"
+    ],
+    "archetype": "active-outdoors",
+    "why": "Thick and wide enough to actually be comfortable — a clear upgrade on a basic mat.",
+    "prefs": [
+     "practical",
+     "home"
+    ]
+   }
+  },
+  {
+   "id": "sss-nb-1080v15",
+   "source": "retailer",
+   "name": "New Balance Men's 1080v15 Running Shoes",
+   "category": "Sportswear",
+   "priceSAR": 990,
+   "retailer": "Sun & Sand Sports",
+   "url": "https://en-sa.sssports.com/new-balance-mens-1080v15-running-shoes/NBM10804O2-2E.html",
+   "image": "https://en-sa.sssports.com/dw/image/v2/BDVB_PRD/on/demandware.static/-/Sites-akeneo-master-catalog/default/dweb8fc13e/sss/SSS2/N/B/M/1/0/SSS2_NBM10804O2_2E_199063064316_1.jpg?sw=800&sh=800",
+   "priceCheckedOn": "2026-09-16",
+   "description": "A proper daily trainer for someone putting real distance in — the gift a runner would pick themselves.",
+   "retailerTags": [
+    "Fitness",
+    "Outdoors",
+    "Energy"
+   ],
+   "emoji": "👟",
+   "interests": [
+    "fitness",
+    "fashion",
+    "outdoors"
+   ],
+   "styles": [
+    "practical",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "active"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "partner",
+    "sibling",
+    "friend",
+    "parent"
+   ],
+   "avoidTags": [
+    "wearable"
+   ],
+   "keywords": [
+    "running shoes",
+    "trainers",
+    "sneakers",
+    "new balance",
+    "running"
+   ],
+   "gender": "male",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "sss-nb-1080v15",
+    "name": "New Balance Men's 1080v15 Running Shoes",
+    "price": 990,
+    "store": "Sun & Sand Sports",
+    "image": "https://en-sa.sssports.com/dw/image/v2/BDVB_PRD/on/demandware.static/-/Sites-akeneo-master-catalog/default/dweb8fc13e/sss/SSS2/N/B/M/1/0/SSS2_NBM10804O2_2E_199063064316_1.jpg?sw=800&sh=800",
+    "url": "https://en-sa.sssports.com/new-balance-mens-1080v15-running-shoes/NBM10804O2-2E.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Fitness",
+     "Outdoors",
+     "Energy"
+    ],
+    "archetype": "active-outdoors",
+    "why": "A proper daily trainer for someone putting real distance in — the gift a runner would pick themselves.",
+    "prefs": [
+     "luxe",
+     "practical"
+    ]
+   }
+  },
+  {
+   "id": "decathlon-trampoline",
+   "source": "retailer",
+   "name": "Round Trampoline with Safety Net 365",
+   "category": "Outdoor play",
+   "priceSAR": 1725,
+   "retailer": "Decathlon Saudi",
+   "url": "https://decathlon.sa/products/round-trampoline-with-safety-net-365",
+   "image": "https://cdn.shopify.com/s/files/1/0553/5707/9704/files/pic_ffba7849-e1a1-42fd-8178-f685e12791a6.jpg?v=1789523372",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Turns the garden into the thing everyone uses — an experience rather than an object.",
+   "retailerTags": [
+    "Outdoors",
+    "Energy",
+    "Fitness"
+   ],
+   "emoji": "🤸",
+   "interests": [
+    "outdoors",
+    "fitness"
+   ],
+   "styles": [
+    "fun",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home",
+    "hobby"
+   ],
+   "personalities": [
+    "active",
+    "adventurous",
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming"
+   ],
+   "relationships": [
+    "parent",
+    "family_friend",
+    "sibling"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "trampoline",
+    "garden",
+    "safety net"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "child",
+    "teen"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "decathlon-trampoline",
+    "name": "Round Trampoline with Safety Net 365",
+    "price": 1725,
+    "store": "Decathlon Saudi",
+    "image": "https://cdn.shopify.com/s/files/1/0553/5707/9704/files/pic_ffba7849-e1a1-42fd-8178-f685e12791a6.jpg?v=1789523372",
+    "url": "https://decathlon.sa/products/round-trampoline-with-safety-net-365",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Outdoors",
+     "Energy",
+     "Fitness"
+    ],
+    "archetype": "active-outdoors",
+    "why": "Turns the garden into the thing everyone uses — an experience rather than an object.",
+    "prefs": [
+     "experiential",
+     "luxe"
+    ]
+   }
+  },
+  {
+   "id": "qava-roast-maestro-arabica",
+   "source": "retailer",
+   "name": "Roast Maestro Filter Coffee Arabica Blend, 250g",
+   "category": "Coffee",
+   "priceSAR": 33.23,
+   "retailer": "Qavashop",
+   "url": "https://qavashop.com/en/coffee/coffee-beans-deals/Roast-Maestro-Filter-Coffee-Arabica-Blend-250g-4974.html",
+   "image": "https://cdn.qavashop.com/24325-large_default/Roast-Maestro-Filter-Coffee-Arabica-Blend-250g-4974.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Freshly roasted filter beans from a Saudi roaster — an easy yes for someone who brews at home.",
+   "retailerTags": [
+    "Coffee",
+    "Creative"
+   ],
+   "emoji": "☕",
+   "interests": [
+    "coffee"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "thank_you",
+    "housewarming"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "food",
+    "caffeine"
+   ],
+   "keywords": [
+    "coffee",
+    "coffee beans",
+    "filter coffee",
+    "arabica"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "qava-roast-maestro-arabica",
+    "name": "Roast Maestro Filter Coffee Arabica Blend, 250g",
+    "price": 33.23,
+    "store": "Qavashop",
+    "image": "https://cdn.qavashop.com/24325-large_default/Roast-Maestro-Filter-Coffee-Arabica-Blend-250g-4974.jpg",
+    "url": "https://qavashop.com/en/coffee/coffee-beans-deals/Roast-Maestro-Filter-Coffee-Arabica-Blend-250g-4974.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Coffee",
+     "Creative"
+    ],
+    "archetype": "cafe-culture",
+    "why": "Freshly roasted filter beans from a Saudi roaster — an easy yes for someone who brews at home.",
+    "prefs": [
+     "practical",
+     "experiential"
+    ]
+   }
+  },
+  {
+   "id": "qava-bunista-huila",
+   "source": "retailer",
+   "name": "Bunista Colombia Huila, 250g",
+   "category": "Coffee",
+   "priceSAR": 39.95,
+   "retailer": "Qavashop",
+   "url": "https://qavashop.com/en/coffee/coffee-beans-deals/Bunista-Colombia-Huila-250g-1978.html",
+   "image": "https://cdn.qavashop.com/22368-large_default/Bunista-Colombia-Huila-250g-1978.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "A single-origin from a named Saudi roastery — the sort of thing a coffee person actually notices.",
+   "retailerTags": [
+    "Coffee",
+    "Creative"
+   ],
+   "emoji": "☕",
+   "interests": [
+    "coffee"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "thank_you",
+    "housewarming"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "food",
+    "caffeine"
+   ],
+   "keywords": [
+    "coffee",
+    "coffee beans",
+    "single origin",
+    "colombia"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "qava-bunista-huila",
+    "name": "Bunista Colombia Huila, 250g",
+    "price": 39.95,
+    "store": "Qavashop",
+    "image": "https://cdn.qavashop.com/22368-large_default/Bunista-Colombia-Huila-250g-1978.jpg",
+    "url": "https://qavashop.com/en/coffee/coffee-beans-deals/Bunista-Colombia-Huila-250g-1978.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Coffee",
+     "Creative"
+    ],
+    "archetype": "cafe-culture",
+    "why": "A single-origin from a named Saudi roastery — the sort of thing a coffee person actually notices.",
+    "prefs": [
+     "unique",
+     "experiential"
+    ]
+   }
+  },
+  {
+   "id": "qava-zelebrity-chelchele",
+   "source": "retailer",
+   "name": "Zelebrity Coffee Roaster Ethiopia Chelchele Coffee Beans, 250g",
+   "category": "Coffee",
+   "priceSAR": 47.2,
+   "retailer": "Qavashop",
+   "url": "https://qavashop.com/en/coffee/filter/Zelebrity-Coffee-Roaster-Ethiopia-Chelchele-Coffee-Beans-250g-5884.html",
+   "image": "https://cdn.qavashop.com/39852-large_default/Zelebrity-Coffee-Roaster-Ethiopia-Chelchele-Coffee-Beans-250g-5884.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "A washed Ethiopian for someone who likes their coffee bright and talks about where it came from.",
+   "retailerTags": [
+    "Coffee",
+    "Creative",
+    "Art"
+   ],
+   "emoji": "☕",
+   "interests": [
+    "coffee"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "thank_you",
+    "housewarming"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "food",
+    "caffeine"
+   ],
+   "keywords": [
+    "coffee",
+    "coffee beans",
+    "single origin",
+    "ethiopia"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "qava-zelebrity-chelchele",
+    "name": "Zelebrity Coffee Roaster Ethiopia Chelchele Coffee Beans, 250g",
+    "price": 47.2,
+    "store": "Qavashop",
+    "image": "https://cdn.qavashop.com/39852-large_default/Zelebrity-Coffee-Roaster-Ethiopia-Chelchele-Coffee-Beans-250g-5884.jpg",
+    "url": "https://qavashop.com/en/coffee/filter/Zelebrity-Coffee-Roaster-Ethiopia-Chelchele-Coffee-Beans-250g-5884.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Coffee",
+     "Creative",
+     "Art"
+    ],
+    "archetype": "cafe-culture",
+    "why": "A washed Ethiopian for someone who likes their coffee bright and talks about where it came from.",
+    "prefs": [
+     "unique",
+     "experiential"
+    ]
+   }
+  },
+  {
+   "id": "qava-v60-drip-kit",
+   "source": "retailer",
+   "name": "V60 Coffee Drip Kit, 9-Piece Specialty Coffee Set",
+   "category": "Coffee gear",
+   "priceSAR": 149.73,
+   "retailer": "Qavashop",
+   "url": "https://qavashop.com/en/brewing-bar/coffee-makers/V60-coffee-drip-kit-drip-set-6-pieces-specialty-coffee-set-professional-coffee-maker-tools-barista-drip-coffee-kit-9590.html",
+   "image": "https://cdn.qavashop.com/40704-large_default/V60-coffee-drip-kit-drip-set-6-pieces-specialty-coffee-set-professional-coffee-maker-tools-barista-drip-coffee-kit-9590.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Everything they need to start brewing pour-over properly — a hobby in a box.",
+   "retailerTags": [
+    "Coffee",
+    "Creative",
+    "Social"
+   ],
+   "emoji": "☕",
+   "interests": [
+    "coffee"
+   ],
+   "styles": [
+    "practical",
+    "creative"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "homebody",
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "thank_you",
+    "housewarming",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "caffeine"
+   ],
+   "keywords": [
+    "v60",
+    "pour-over",
+    "pour over",
+    "drip kit",
+    "coffee kit",
+    "dripper"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "qava-v60-drip-kit",
+    "name": "V60 Coffee Drip Kit, 9-Piece Specialty Coffee Set",
+    "price": 149.73,
+    "store": "Qavashop",
+    "image": "https://cdn.qavashop.com/40704-large_default/V60-coffee-drip-kit-drip-set-6-pieces-specialty-coffee-set-professional-coffee-maker-tools-barista-drip-coffee-kit-9590.jpg",
+    "url": "https://qavashop.com/en/brewing-bar/coffee-makers/V60-coffee-drip-kit-drip-set-6-pieces-specialty-coffee-set-professional-coffee-maker-tools-barista-drip-coffee-kit-9590.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Coffee",
+     "Creative",
+     "Social"
+    ],
+    "archetype": "cafe-culture",
+    "why": "Everything they need to start brewing pour-over properly — a hobby in a box.",
+    "prefs": [
+     "experiential",
+     "personal"
+    ]
+   }
+  },
+  {
+   "id": "qava-v60-full-set",
+   "source": "retailer",
+   "name": "V60 Set — Server, Dripper, Scale, Kettle, Grinder & Tools Kit",
+   "category": "Coffee gear",
+   "priceSAR": 240.69,
+   "retailer": "Qavashop",
+   "url": "https://qavashop.com/en/brewing-bar/brewing-kits/v60-set-drip-coffee-maker-server-dripper-scale-kettle-grinder-dosing-cup-and-v60-tools-kit-11706.html",
+   "image": "https://cdn.qavashop.com/34325-large_default/v60-set-drip-coffee-maker-server-dripper-scale-kettle-grinder-dosing-cup-and-v60-tools-kit-11706.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "The full café-at-home setup, down to the scale and grinder — a serious gift for a coffee obsessive.",
+   "retailerTags": [
+    "Coffee",
+    "Creative",
+    "Social"
+   ],
+   "emoji": "☕",
+   "interests": [
+    "coffee"
+   ],
+   "styles": [
+    "creative",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "homebody",
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "caffeine"
+   ],
+   "keywords": [
+    "v60",
+    "pour-over",
+    "pour over",
+    "coffee grinder",
+    "grinder",
+    "kettle",
+    "coffee scale",
+    "dripper"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "qava-v60-full-set",
+    "name": "V60 Set — Server, Dripper, Scale, Kettle, Grinder & Tools Kit",
+    "price": 240.69,
+    "store": "Qavashop",
+    "image": "https://cdn.qavashop.com/34325-large_default/v60-set-drip-coffee-maker-server-dripper-scale-kettle-grinder-dosing-cup-and-v60-tools-kit-11706.jpg",
+    "url": "https://qavashop.com/en/brewing-bar/brewing-kits/v60-set-drip-coffee-maker-server-dripper-scale-kettle-grinder-dosing-cup-and-v60-tools-kit-11706.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Coffee",
+     "Creative",
+     "Social"
+    ],
+    "archetype": "cafe-culture",
+    "why": "The full café-at-home setup, down to the scale and grinder — a serious gift for a coffee obsessive.",
+    "prefs": [
+     "experiential",
+     "unique"
+    ]
+   }
+  },
+  {
+   "id": "qava-sage-barista-express",
+   "source": "retailer",
+   "name": "Sage The Barista Express Coffee Machine SES875",
+   "category": "Coffee gear",
+   "priceSAR": 2879.37,
+   "retailer": "Qavashop",
+   "url": "https://qavashop.com/en/espresso-machines/thermoblock/Sage-SES875UK-The-Barista-Express-Coffee-Machine-3996.html",
+   "image": "https://cdn.qavashop.com/37791-large_default/Sage-SES875UK-The-Barista-Express-Coffee-Machine-3996.jpg",
+   "priceCheckedOn": "2026-09-16",
+   "description": "Grinder and espresso machine in one — their café habit, moved into the kitchen.",
+   "retailerTags": [
+    "Coffee",
+    "Social",
+    "Setup"
+   ],
+   "emoji": "☕",
+   "interests": [
+    "coffee",
+    "tech",
+    "cooking"
+   ],
+   "styles": [
+    "luxurious",
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget",
+    "home"
+   ],
+   "personalities": [
+    "homebody",
+    "social"
+   ],
+   "occasions": [
+    "housewarming",
+    "wedding",
+    "birthday",
+    "eid",
+    "anniversary"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "sibling",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "caffeine",
+    "electronics"
+   ],
+   "keywords": [
+    "espresso machine",
+    "espresso",
+    "coffee machine",
+    "barista",
+    "sage"
+   ],
+   "gender": "any",
+   "ageGroups": [
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null,
+   "raw": {
+    "id": "qava-sage-barista-express",
+    "name": "Sage The Barista Express Coffee Machine SES875",
+    "price": 2879.37,
+    "store": "Qavashop",
+    "image": "https://cdn.qavashop.com/37791-large_default/Sage-SES875UK-The-Barista-Express-Coffee-Machine-3996.jpg",
+    "url": "https://qavashop.com/en/espresso-machines/thermoblock/Sage-SES875UK-The-Barista-Express-Coffee-Machine-3996.html",
+    "priceCheckedOn": "2026-09-16",
+    "tags": [
+     "Coffee",
+     "Social",
+     "Setup"
+    ],
+    "archetype": "cafe-culture",
+    "why": "Grinder and espresso machine in one — their café habit, moved into the kitchen.",
+    "prefs": [
+     "luxe",
+     "experiential"
+    ]
+   }
+  },
+  {
+   "id": "p01",
+   "name": "Bestselling novel, hardcover edition",
+   "category": "Books",
+   "priceSAR": 85,
+   "emoji": "📖",
+   "interests": [
+    "reading"
+   ],
+   "styles": [
+    "sentimental",
+    "practical"
+   ],
+   "giftTypes": [
+    "keepsake",
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "parent",
+    "partner",
+    "colleague"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "novel",
+    "book",
+    "hardcover"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p02",
+   "name": "Classic literature box set (5 books)",
+   "category": "Books",
+   "priceSAR": 240,
+   "emoji": "📚",
+   "interests": [
+    "reading"
+   ],
+   "styles": [
+    "luxurious",
+    "sentimental"
+   ],
+   "giftTypes": [
+    "keepsake",
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "homebody",
+    "traditional"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "anniversary"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "book set",
+    "books",
+    "box set",
+    "classics"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p03",
+   "name": "Personalised leather bookmark and reading journal",
+   "category": "Books",
+   "priceSAR": 120,
+   "emoji": "🔖",
+   "interests": [
+    "reading",
+    "art"
+   ],
+   "styles": [
+    "sentimental",
+    "creative"
+   ],
+   "giftTypes": [
+    "personalised",
+    "keepsake"
+   ],
+   "personalities": [
+    "calm",
+    "artistic"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "sibling",
+    "colleague"
+   ],
+   "avoidTags": [
+    "personalised"
+   ],
+   "keywords": [
+    "bookmark",
+    "journal",
+    "notebook"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p04",
+   "name": "Strategy board game (family edition)",
+   "category": "Games",
+   "priceSAR": 180,
+   "emoji": "🎲",
+   "interests": [
+    "gaming"
+   ],
+   "styles": [
+    "fun"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "social",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "board game",
+    "strategy game"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p05",
+   "name": "Puzzle and riddle book collection",
+   "category": "Games",
+   "priceSAR": 95,
+   "emoji": "🧩",
+   "interests": [
+    "reading",
+    "gaming"
+   ],
+   "styles": [
+    "fun",
+    "creative"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "colleague"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "puzzle book",
+    "riddles"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p06",
+   "name": "1000-piece jigsaw puzzle (landmarks of Saudi Arabia)",
+   "category": "Games",
+   "priceSAR": 110,
+   "emoji": "🧩",
+   "interests": [
+    "gaming",
+    "travel"
+   ],
+   "styles": [
+    "fun",
+    "sentimental"
+   ],
+   "giftTypes": [
+    "hobby",
+    "home"
+   ],
+   "personalities": [
+    "calm",
+    "homebody",
+    "traditional"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "housewarming"
+   ],
+   "relationships": [
+    "friend",
+    "parent",
+    "sibling"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "jigsaw",
+    "jigsaw puzzle"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p07",
+   "name": "Wireless gaming controller",
+   "category": "Tech",
+   "priceSAR": 260,
+   "emoji": "🎮",
+   "interests": [
+    "gaming",
+    "tech"
+   ],
+   "styles": [
+    "practical",
+    "fun"
+   ],
+   "giftTypes": [
+    "gadget",
+    "hobby"
+   ],
+   "personalities": [
+    "homebody",
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "controller",
+    "gamepad",
+    "gaming controller"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p08",
+   "name": "Specialty coffee sampler (Saudi Khawlani beans)",
+   "category": "Coffee",
+   "priceSAR": 140,
+   "emoji": "☕",
+   "interests": [
+    "coffee",
+    "cooking"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "treat"
+   ],
+   "personalities": [
+    "social",
+    "traditional"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "thank_you",
+    "housewarming"
+   ],
+   "relationships": [
+    "friend",
+    "parent",
+    "colleague",
+    "sibling",
+    "partner"
+   ],
+   "avoidTags": [
+    "food",
+    "caffeine"
+   ],
+   "keywords": [
+    "coffee beans",
+    "coffee sampler"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p09",
+   "name": "Manual pour-over coffee kit",
+   "category": "Coffee",
+   "priceSAR": 210,
+   "emoji": "☕",
+   "interests": [
+    "coffee"
+   ],
+   "styles": [
+    "practical",
+    "creative"
+   ],
+   "giftTypes": [
+    "hobby",
+    "home"
+   ],
+   "personalities": [
+    "calm",
+    "artistic"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "housewarming"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "sibling",
+    "colleague"
+   ],
+   "avoidTags": [
+    "caffeine"
+   ],
+   "keywords": [
+    "pour over",
+    "dripper",
+    "coffee kit",
+    "coffee maker"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p10",
+   "name": "Arabic coffee dallah and finjan set",
+   "category": "Home",
+   "priceSAR": 290,
+   "emoji": "🫖",
+   "interests": [
+    "coffee",
+    "home_decor"
+   ],
+   "styles": [
+    "sentimental",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "home",
+    "keepsake"
+   ],
+   "personalities": [
+    "traditional",
+    "social"
+   ],
+   "occasions": [
+    "wedding",
+    "eid",
+    "housewarming"
+   ],
+   "relationships": [
+    "parent",
+    "family_friend",
+    "partner",
+    "sibling"
+   ],
+   "avoidTags": [
+    "caffeine",
+    "decor"
+   ],
+   "keywords": [
+    "dallah",
+    "finjan",
+    "arabic coffee set",
+    "coffee set"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p11",
+   "name": "Premium dates gift box",
+   "category": "Food",
+   "priceSAR": 160,
+   "emoji": "🌴",
+   "interests": [
+    "cooking"
+   ],
+   "styles": [
+    "sentimental",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "treat"
+   ],
+   "personalities": [
+    "traditional",
+    "social"
+   ],
+   "occasions": [
+    "eid",
+    "wedding",
+    "thank_you",
+    "housewarming"
+   ],
+   "relationships": [
+    "parent",
+    "colleague",
+    "family_friend",
+    "sibling"
+   ],
+   "avoidTags": [
+    "food"
+   ],
+   "keywords": [
+    "dates",
+    "date box"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p12",
+   "name": "Home baking starter set",
+   "category": "Cooking",
+   "priceSAR": 175,
+   "emoji": "🧁",
+   "interests": [
+    "cooking"
+   ],
+   "styles": [
+    "practical",
+    "creative"
+   ],
+   "giftTypes": [
+    "hobby",
+    "home"
+   ],
+   "personalities": [
+    "homebody",
+    "artistic"
+   ],
+   "occasions": [
+    "birthday",
+    "housewarming",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "parent"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "baking set",
+    "bakeware",
+    "baking"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p13",
+   "name": "Spice collection with recipe cards",
+   "category": "Cooking",
+   "priceSAR": 130,
+   "emoji": "🌶️",
+   "interests": [
+    "cooking",
+    "travel"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "treat",
+    "hobby"
+   ],
+   "personalities": [
+    "adventurous",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "housewarming",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "parent",
+    "colleague",
+    "sibling"
+   ],
+   "avoidTags": [
+    "food"
+   ],
+   "keywords": [
+    "spices",
+    "spice set",
+    "recipe cards"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p14",
+   "name": "Cooking class voucher (one session)",
+   "category": "Experience",
+   "priceSAR": 350,
+   "emoji": "👩‍🍳",
+   "interests": [
+    "cooking"
+   ],
+   "styles": [
+    "fun"
+   ],
+   "giftTypes": [
+    "experience"
+   ],
+   "personalities": [
+    "social",
+    "adventurous"
+   ],
+   "occasions": [
+    "birthday",
+    "anniversary",
+    "graduation"
+   ],
+   "relationships": [
+    "partner",
+    "friend",
+    "sibling"
+   ],
+   "avoidTags": [
+    "scheduled"
+   ],
+   "keywords": [
+    "cooking class"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p15",
+   "name": "Wireless noise-cancelling earbuds",
+   "category": "Tech",
+   "priceSAR": 399,
+   "emoji": "🎧",
+   "interests": [
+    "tech",
+    "music",
+    "fitness"
+   ],
+   "styles": [
+    "practical",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "gadget"
+   ],
+   "personalities": [
+    "active",
+    "trendy"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "sibling",
+    "parent"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "earbuds",
+    "headphones",
+    "earphones"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p16",
+   "name": "Portable power bank with fast charging",
+   "category": "Tech",
+   "priceSAR": 120,
+   "emoji": "🔋",
+   "interests": [
+    "tech",
+    "travel"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget"
+   ],
+   "personalities": [
+    "adventurous"
+   ],
+   "occasions": [
+    "graduation",
+    "birthday",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "colleague",
+    "sibling",
+    "parent"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "power bank",
+    "powerbank",
+    "portable charger"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p17",
+   "name": "Smart LED desk lamp",
+   "category": "Tech",
+   "priceSAR": 190,
+   "emoji": "💡",
+   "interests": [
+    "tech",
+    "home_decor",
+    "reading"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget",
+    "home"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "graduation",
+    "housewarming",
+    "birthday"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "colleague",
+    "partner"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "desk lamp",
+    "lamp",
+    "reading light"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p18",
+   "name": "Fitness smart band",
+   "category": "Tech",
+   "priceSAR": 230,
+   "emoji": "⌚",
+   "interests": [
+    "fitness",
+    "tech"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "gadget"
+   ],
+   "personalities": [
+    "active"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "parent",
+    "sibling"
+   ],
+   "avoidTags": [
+    "electronics",
+    "wearable"
+   ],
+   "keywords": [
+    "smart band",
+    "fitness tracker",
+    "smartwatch",
+    "smart watch"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p19",
+   "name": "Yoga mat and resistance band set",
+   "category": "Fitness",
+   "priceSAR": 150,
+   "emoji": "🧘",
+   "interests": [
+    "fitness"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "active",
+    "calm"
+   ],
+   "occasions": [
+    "birthday",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "yoga mat",
+    "resistance bands",
+    "yoga"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p20",
+   "name": "Insulated sports water bottle",
+   "category": "Fitness",
+   "priceSAR": 70,
+   "emoji": "🥤",
+   "interests": [
+    "fitness",
+    "outdoors"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "active",
+    "adventurous"
+   ],
+   "occasions": [
+    "birthday",
+    "thank_you",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "colleague",
+    "sibling"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "water bottle",
+    "sports bottle",
+    "flask"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p21",
+   "name": "Padel racket (beginner)",
+   "category": "Sports",
+   "priceSAR": 280,
+   "emoji": "🎾",
+   "interests": [
+    "fitness",
+    "outdoors",
+    "sports"
+   ],
+   "styles": [
+    "fun",
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "active",
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "sibling"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "padel",
+    "padel racket",
+    "racket"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p22",
+   "name": "Desert camping lantern and mug set",
+   "category": "Outdoors",
+   "priceSAR": 165,
+   "emoji": "🏕️",
+   "interests": [
+    "outdoors",
+    "travel"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "adventurous"
+   ],
+   "occasions": [
+    "birthday",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "parent"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "lantern",
+    "camping lantern",
+    "camping gear"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p23",
+   "name": "Watercolour painting set",
+   "category": "Art",
+   "priceSAR": 125,
+   "emoji": "🎨",
+   "interests": [
+    "art"
+   ],
+   "styles": [
+    "creative"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "artistic",
+    "calm"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "watercolour",
+    "watercolor",
+    "paint set",
+    "paints"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p24",
+   "name": "Arabic calligraphy starter kit",
+   "category": "Art",
+   "priceSAR": 145,
+   "emoji": "🖋️",
+   "interests": [
+    "art",
+    "reading"
+   ],
+   "styles": [
+    "creative",
+    "sentimental"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "artistic",
+    "traditional",
+    "calm"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "parent",
+    "colleague"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "calligraphy",
+    "calligraphy set"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p25",
+   "name": "Pottery workshop voucher",
+   "category": "Experience",
+   "priceSAR": 300,
+   "emoji": "🏺",
+   "interests": [
+    "art"
+   ],
+   "styles": [
+    "creative",
+    "fun"
+   ],
+   "giftTypes": [
+    "experience"
+   ],
+   "personalities": [
+    "artistic",
+    "social",
+    "adventurous"
+   ],
+   "occasions": [
+    "birthday",
+    "anniversary"
+   ],
+   "relationships": [
+    "partner",
+    "friend",
+    "sibling"
+   ],
+   "avoidTags": [
+    "scheduled"
+   ],
+   "keywords": [
+    "pottery",
+    "pottery class",
+    "ceramics"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p26",
+   "name": "Custom illustrated portrait (digital print)",
+   "category": "Art",
+   "priceSAR": 220,
+   "emoji": "🖼️",
+   "interests": [
+    "art",
+    "photography"
+   ],
+   "styles": [
+    "sentimental",
+    "creative"
+   ],
+   "giftTypes": [
+    "personalised",
+    "keepsake"
+   ],
+   "personalities": [
+    "artistic",
+    "traditional"
+   ],
+   "occasions": [
+    "anniversary",
+    "wedding",
+    "birthday",
+    "graduation"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "friend",
+    "sibling"
+   ],
+   "avoidTags": [
+    "personalised",
+    "decor"
+   ],
+   "keywords": [
+    "portrait",
+    "custom portrait"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p27",
+   "name": "Instant camera with film pack",
+   "category": "Photography",
+   "priceSAR": 330,
+   "emoji": "📷",
+   "interests": [
+    "photography",
+    "travel"
+   ],
+   "styles": [
+    "fun",
+    "sentimental"
+   ],
+   "giftTypes": [
+    "gadget",
+    "keepsake"
+   ],
+   "personalities": [
+    "adventurous",
+    "social",
+    "trendy"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "camera",
+    "instant camera"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p28",
+   "name": "Personalised photo album",
+   "category": "Photography",
+   "priceSAR": 135,
+   "emoji": "📔",
+   "interests": [
+    "photography"
+   ],
+   "styles": [
+    "sentimental"
+   ],
+   "giftTypes": [
+    "personalised",
+    "keepsake"
+   ],
+   "personalities": [
+    "traditional",
+    "homebody"
+   ],
+   "occasions": [
+    "anniversary",
+    "wedding",
+    "graduation",
+    "birthday"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "friend",
+    "sibling"
+   ],
+   "avoidTags": [
+    "personalised"
+   ],
+   "keywords": [
+    "photo album",
+    "album"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p29",
+   "name": "Oud fragrance sampler set",
+   "category": "Fragrance",
+   "priceSAR": 250,
+   "emoji": "🧴",
+   "interests": [
+    "fragrance"
+   ],
+   "styles": [
+    "luxurious",
+    "sentimental"
+   ],
+   "giftTypes": [
+    "keepsake"
+   ],
+   "personalities": [
+    "traditional",
+    "trendy"
+   ],
+   "occasions": [
+    "eid",
+    "wedding",
+    "birthday",
+    "anniversary"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "friend",
+    "sibling",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent"
+   ],
+   "keywords": [
+    "oud",
+    "bakhoor",
+    "oud sampler"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p30",
+   "name": "Scented candle trio",
+   "category": "Home",
+   "priceSAR": 95,
+   "emoji": "🕯️",
+   "interests": [
+    "fragrance",
+    "home_decor"
+   ],
+   "styles": [
+    "sentimental"
+   ],
+   "giftTypes": [
+    "home"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "housewarming",
+    "thank_you",
+    "birthday",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "colleague",
+    "sibling",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "scent",
+    "decor"
+   ],
+   "keywords": [
+    "candle",
+    "candles",
+    "scented candle"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p31",
+   "name": "Skincare gift set",
+   "category": "Beauty",
+   "priceSAR": 210,
+   "emoji": "🧖",
+   "interests": [
+    "beauty"
+   ],
+   "styles": [
+    "luxurious",
+    "practical"
+   ],
+   "giftTypes": [
+    "treat"
+   ],
+   "personalities": [
+    "calm",
+    "trendy"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "anniversary"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner",
+    "parent"
+   ],
+   "avoidTags": [
+    "scent"
+   ],
+   "keywords": [
+    "skincare",
+    "skin care",
+    "skincare set"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p32",
+   "name": "Silk scarf",
+   "category": "Fashion",
+   "priceSAR": 270,
+   "emoji": "🧣",
+   "interests": [
+    "fashion"
+   ],
+   "styles": [
+    "luxurious",
+    "sentimental"
+   ],
+   "giftTypes": [
+    "keepsake"
+   ],
+   "personalities": [
+    "trendy",
+    "traditional"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "anniversary"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "sibling",
+    "friend"
+   ],
+   "avoidTags": [
+    "wearable"
+   ],
+   "keywords": [
+    "scarf",
+    "silk scarf",
+    "shawl"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p33",
+   "name": "Minimalist leather wallet",
+   "category": "Fashion",
+   "priceSAR": 180,
+   "emoji": "👛",
+   "interests": [
+    "fashion"
+   ],
+   "styles": [
+    "practical",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "keepsake"
+   ],
+   "personalities": [
+    "trendy"
+   ],
+   "occasions": [
+    "graduation",
+    "birthday",
+    "eid"
+   ],
+   "relationships": [
+    "partner",
+    "sibling",
+    "parent",
+    "friend",
+    "colleague"
+   ],
+   "avoidTags": [
+    "wearable"
+   ],
+   "keywords": [
+    "wallet",
+    "cardholder",
+    "card holder"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p34",
+   "name": "Indoor plant in a ceramic pot",
+   "category": "Plants",
+   "priceSAR": 115,
+   "emoji": "🪴",
+   "interests": [
+    "plants",
+    "home_decor"
+   ],
+   "styles": [
+    "sentimental",
+    "practical"
+   ],
+   "giftTypes": [
+    "home"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "housewarming",
+    "thank_you",
+    "birthday"
+   ],
+   "relationships": [
+    "friend",
+    "colleague",
+    "parent",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "upkeep",
+    "decor"
+   ],
+   "keywords": [
+    "plant",
+    "houseplant",
+    "indoor plant"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p35",
+   "name": "Herb garden grow kit",
+   "category": "Plants",
+   "priceSAR": 90,
+   "emoji": "🌿",
+   "interests": [
+    "plants",
+    "cooking"
+   ],
+   "styles": [
+    "creative",
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby",
+    "home"
+   ],
+   "personalities": [
+    "homebody",
+    "artistic"
+   ],
+   "occasions": [
+    "housewarming",
+    "birthday",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "parent",
+    "sibling",
+    "colleague"
+   ],
+   "avoidTags": [
+    "upkeep"
+   ],
+   "keywords": [
+    "herb kit",
+    "herbs",
+    "grow kit"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p36",
+   "name": "Bluetooth vinyl-style speaker",
+   "category": "Music",
+   "priceSAR": 320,
+   "emoji": "🔊",
+   "interests": [
+    "music",
+    "home_decor",
+    "tech"
+   ],
+   "styles": [
+    "fun",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "gadget",
+    "home"
+   ],
+   "personalities": [
+    "social",
+    "trendy"
+   ],
+   "occasions": [
+    "birthday",
+    "housewarming",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "sibling"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "speaker",
+    "bluetooth speaker"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p37",
+   "name": "Beginner oud (instrument) lesson voucher",
+   "category": "Experience",
+   "priceSAR": 280,
+   "emoji": "🎶",
+   "interests": [
+    "music"
+   ],
+   "styles": [
+    "creative"
+   ],
+   "giftTypes": [
+    "experience"
+   ],
+   "personalities": [
+    "artistic",
+    "traditional"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "partner"
+   ],
+   "avoidTags": [
+    "scheduled"
+   ],
+   "keywords": [
+    "oud lessons",
+    "music lessons",
+    "oud lesson",
+    "music lesson"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p38",
+   "name": "Travel organiser set",
+   "category": "Travel",
+   "priceSAR": 140,
+   "emoji": "🧳",
+   "interests": [
+    "travel"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "hobby"
+   ],
+   "personalities": [
+    "adventurous"
+   ],
+   "occasions": [
+    "graduation",
+    "birthday",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "colleague",
+    "partner"
+   ],
+   "avoidTags": [],
+   "keywords": [
+    "travel organiser",
+    "travel organizer",
+    "packing cubes"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p39",
+   "name": "Scratch-off world travel map",
+   "category": "Travel",
+   "priceSAR": 105,
+   "emoji": "🗺️",
+   "interests": [
+    "travel",
+    "home_decor"
+   ],
+   "styles": [
+    "fun",
+    "sentimental"
+   ],
+   "giftTypes": [
+    "home",
+    "keepsake"
+   ],
+   "personalities": [
+    "adventurous"
+   ],
+   "occasions": [
+    "graduation",
+    "birthday",
+    "anniversary"
+   ],
+   "relationships": [
+    "partner",
+    "friend",
+    "sibling"
+   ],
+   "avoidTags": [
+    "decor"
+   ],
+   "keywords": [
+    "scratch map",
+    "world map",
+    "travel map"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p40",
+   "name": "Engraved graduation pen set",
+   "category": "Stationery",
+   "priceSAR": 155,
+   "emoji": "🖊️",
+   "interests": [
+    "art"
+   ],
+   "styles": [
+    "sentimental",
+    "practical"
+   ],
+   "giftTypes": [
+    "personalised",
+    "keepsake"
+   ],
+   "personalities": [
+    "traditional"
+   ],
+   "occasions": [
+    "graduation",
+    "thank_you"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "colleague",
+    "family_friend"
+   ],
+   "avoidTags": [
+    "personalised"
+   ],
+   "keywords": [
+    "pen",
+    "pen set",
+    "engraved pen"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p41",
+   "name": "Couples' dinner cruise voucher",
+   "category": "Experience",
+   "priceSAR": 600,
+   "emoji": "🛥️",
+   "interests": [
+    "travel",
+    "cooking"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "experience"
+   ],
+   "personalities": [
+    "adventurous",
+    "social"
+   ],
+   "occasions": [
+    "anniversary",
+    "wedding"
+   ],
+   "relationships": [
+    "partner"
+   ],
+   "avoidTags": [
+    "scheduled",
+    "food"
+   ],
+   "keywords": [
+    "cruise",
+    "dinner cruise"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p42",
+   "name": "Home decor cushion set",
+   "category": "Home",
+   "priceSAR": 130,
+   "emoji": "🛋️",
+   "interests": [
+    "home_decor"
+   ],
+   "styles": [
+    "practical"
+   ],
+   "giftTypes": [
+    "home"
+   ],
+   "personalities": [
+    "homebody"
+   ],
+   "occasions": [
+    "housewarming",
+    "wedding"
+   ],
+   "relationships": [
+    "friend",
+    "sibling",
+    "family_friend",
+    "colleague"
+   ],
+   "avoidTags": [
+    "decor"
+   ],
+   "keywords": [
+    "cushions",
+    "cushion",
+    "throw pillows"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p43",
+   "name": "E-reader with glare-free screen",
+   "category": "Tech",
+   "priceSAR": 450,
+   "emoji": "📱",
+   "interests": [
+    "reading",
+    "tech"
+   ],
+   "styles": [
+    "practical",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "gadget"
+   ],
+   "personalities": [
+    "calm",
+    "homebody"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "eid"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "sibling",
+    "parent"
+   ],
+   "avoidTags": [
+    "electronics"
+   ],
+   "keywords": [
+    "e-reader",
+    "ereader",
+    "e-book reader"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p44",
+   "name": "Chocolate and sweets hamper",
+   "category": "Food",
+   "priceSAR": 180,
+   "emoji": "🍫",
+   "interests": [
+    "cooking"
+   ],
+   "styles": [
+    "fun",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "treat"
+   ],
+   "personalities": [
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "thank_you",
+    "wedding",
+    "housewarming"
+   ],
+   "relationships": [
+    "friend",
+    "colleague",
+    "family_friend",
+    "sibling",
+    "parent"
+   ],
+   "avoidTags": [
+    "food"
+   ],
+   "keywords": [
+    "chocolate",
+    "chocolates",
+    "sweets",
+    "hamper"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p45",
+   "name": "Desert dune and stargazing trip voucher",
+   "category": "Experience",
+   "priceSAR": 450,
+   "emoji": "🏜️",
+   "interests": [
+    "outdoors",
+    "travel",
+    "photography"
+   ],
+   "styles": [
+    "fun"
+   ],
+   "giftTypes": [
+    "experience"
+   ],
+   "personalities": [
+    "adventurous",
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "anniversary"
+   ],
+   "relationships": [
+    "friend",
+    "partner",
+    "sibling"
+   ],
+   "avoidTags": [
+    "scheduled"
+   ],
+   "keywords": [
+    "desert trip",
+    "stargazing",
+    "dune",
+    "camping trip"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p46",
+   "name": "Spa day voucher",
+   "category": "Experience",
+   "priceSAR": 380,
+   "emoji": "💆",
+   "interests": [
+    "beauty"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "experience"
+   ],
+   "personalities": [
+    "calm"
+   ],
+   "occasions": [
+    "birthday",
+    "anniversary",
+    "eid",
+    "thank_you"
+   ],
+   "relationships": [
+    "partner",
+    "parent",
+    "friend",
+    "sibling"
+   ],
+   "avoidTags": [
+    "scheduled",
+    "scent"
+   ],
+   "keywords": [
+    "spa",
+    "massage",
+    "spa day"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p47",
+   "name": "Personalised name necklace",
+   "category": "Jewellery",
+   "priceSAR": 260,
+   "emoji": "📿",
+   "interests": [
+    "fashion"
+   ],
+   "styles": [
+    "sentimental",
+    "luxurious"
+   ],
+   "giftTypes": [
+    "personalised",
+    "keepsake"
+   ],
+   "personalities": [
+    "trendy",
+    "traditional"
+   ],
+   "occasions": [
+    "birthday",
+    "graduation",
+    "anniversary",
+    "eid"
+   ],
+   "relationships": [
+    "partner",
+    "sibling",
+    "friend",
+    "parent"
+   ],
+   "avoidTags": [
+    "wearable",
+    "personalised"
+   ],
+   "keywords": [
+    "necklace",
+    "jewellery",
+    "jewelry",
+    "pendant"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  },
+  {
+   "id": "p48",
+   "name": "Eau de parfum, 50 ml (unisex)",
+   "category": "Fragrance",
+   "priceSAR": 320,
+   "emoji": "🌸",
+   "interests": [
+    "fragrance",
+    "beauty"
+   ],
+   "styles": [
+    "luxurious"
+   ],
+   "giftTypes": [
+    "keepsake"
+   ],
+   "personalities": [
+    "trendy",
+    "social"
+   ],
+   "occasions": [
+    "birthday",
+    "eid",
+    "anniversary",
+    "wedding",
+    "graduation"
+   ],
+   "relationships": [
+    "partner",
+    "friend",
+    "sibling",
+    "parent"
+   ],
+   "avoidTags": [
+    "scent"
+   ],
+   "keywords": [
+    "perfume",
+    "parfum",
+    "cologne",
+    "fragrance"
+   ],
+   "source": "illustrative",
+   "retailer": null,
+   "url": null,
+   "image": null,
+   "priceCheckedOn": null,
+   "description": null,
+   "retailerTags": [],
+   "gender": "any",
+   "ageGroups": [
+    "teen",
+    "young_adult",
+    "adult",
+    "senior"
+   ],
+   "delivery": null
+  }
+ ]
+}

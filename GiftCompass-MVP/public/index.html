@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2B1F2A">
+  <!--HEAD-->
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#app">Skip to content</a>
+  <header class="site-header" id="siteHeader">
+    <div class="wrap header-row">
+      <a class="brand" href="/" data-link aria-label="GiftCompass home"><img src="/logo.png" alt="" width="36" height="36"><span>GiftCompass</span></a>
+      <nav class="main-nav" id="mainNav" aria-label="Main">
+        <a href="/" data-link data-nav="home">Home</a>
+        <a href="/discover-gifts" data-link data-nav="discover-gifts">Discover Gifts</a>
+        <a href="/how-it-works" data-link data-nav="how-it-works">How It Works</a>
+        <a href="/about" data-link data-nav="about">About</a>
+      </nav>
+      <div class="header-actions" id="headerActions"></div>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">☰</button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu" hidden></div>
+  </header>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <main id="app" tabindex="-1"><div class="wrap ssr"><!--SSR--></div></main>
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand brand-light" href="/" data-link><img src="/logo.png" alt="" width="32" height="32"><span>GiftCompass</span></a>
+        <p class="footer-note">Thoughtful gift ideas from trusted brands and Saudi retailers. GiftCompass recommends products; purchases are completed on the retailer's website.</p>
+      </div>
+      <div><h4>Explore</h4><a href="/discover-gifts" data-link>Discover Gifts</a><a href="/how-it-works" data-link>How It Works</a><a href="/about" data-link>About</a></div>
+      <div><h4>Account</h4><a href="/sign-in" data-link>Sign In</a><a href="/register" data-link>Create Account</a><a href="/app/wishlist" data-link>Wishlist</a></div>
+      <div><h4>Legal</h4><a href="/privacy" data-link>Privacy</a><a href="/terms" data-link>Terms</a></div>
+    </div>
+    <div class="wrap footer-bottom">© <span id="year">2026</span> GiftCompass · Prices are in SAR and set by each retailer; confirm the final price and delivery on the retailer's site.</div>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>
