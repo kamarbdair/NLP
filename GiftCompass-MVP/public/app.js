@@ -339,12 +339,13 @@ function pageAbout(app) {
 function pagePrivacy(app) {
   setTitle('Privacy Policy');
   app.append(h('section', { class: 'section' }, h('div', { class: 'wrap narrow' }, h('h1', null, 'Privacy policy'), h('p', { class: 'muted' }, 'Last updated: December 2026'),
-    ...[['What we collect', 'Your name, email address and a securely hashed password; the recipient profiles, recommendations, wishlist and cart items you create; and the interests extracted from TikTok content you analyse.'],
+    ...[['What we collect', 'Your name, email address and a securely hashed password; the recipient profiles, recommendations, wishlist and cart items you create; the interests extracted from TikTok content you analyse; and, if you connect one, basic details of a TikTok account (see below).'],
       ['What we do not collect', 'We never store the TikTok captions, links or data files you submit: they are analysed and discarded. We never ask for payment details. We do not use third-party advertising or analytics scripts.'],
       ['How we use it', 'Only to provide GiftCompass: generating recommendations, saving your lists and signing you in. We do not sell or share personal data.'],
-      ['Cookies', 'One essential cookie keeps you signed in. It is HttpOnly and secure on HTTPS.'],
+      ['Sign in with TikTok', 'If you choose to connect a TikTok account, TikTok asks that account’s owner to approve access. GiftCompass then receives the account’s display name and profile photo and, if approved, the titles and descriptions of its public videos (and the bio, if that permission is enabled). We cannot see likes, reposts, favourites, watch history, follows, private videos or messages. We store the display name, profile photo link, the permissions granted and TikTok’s access tokens; the tokens are encrypted and are never sent to your browser. Captions are read only when you run an analysis and are not stored. Disconnecting, deleting your data or deleting your account revokes our access at TikTok and deletes the tokens; you can also remove GiftCompass from the connected apps in TikTok’s settings.'],
+      ['Cookies', 'One essential cookie keeps you signed in. During Sign in with TikTok, a second short-lived cookie (10 minutes) protects the sign-in from forgery. Both are HttpOnly and secure on HTTPS.'],
       ['Other people’s information', 'Only analyse content you are allowed to use, such as public posts or content the person shared with you. Do not enter sensitive personal details about others.'],
-      ['Your choices', 'From Account settings you can delete your recommendations, analyses, wishlist and cart, or delete your account entirely.'],
+      ['Your choices', 'From Account settings you can delete your recommendations, analyses, wishlist, cart and TikTok connection, or delete your account entirely.'],
       ['Retailers', 'When you click “Buy from retailer” you leave GiftCompass. The retailer’s own privacy policy applies to your purchase.']]
       .map(([t, d]) => [h('h3', { style: { marginTop: '24px' } }, t), h('p', null, d)]))));
 }
@@ -617,17 +618,35 @@ async function runRecommendation(profile, source) {
 
 /* ---------------- TikTok analyzer ---------------- */
 let TT_STATUS = null;
+// Result codes from /auth/tiktok/callback -> [message, success?]
+const TT_MESSAGES = {
+  connected: ['TikTok connected. Captions of public videos will be included when you analyse.', true],
+  denied: ['TikTok sign-in was cancelled. Nothing was shared.', false],
+  not_configured: ['Sign in with TikTok is not switched on for this site yet. Please use another option.', false],
+  state_mismatch: ['That TikTok sign-in could not be verified. Please try again from this page.', false],
+  state_unknown: ['That TikTok sign-in expired or was already used. Please try again.', false],
+  state_expired: ['That TikTok sign-in expired. Please try again.', false],
+  state_wrong_account: ['That TikTok sign-in was started from a different GiftCompass account.', false],
+  scope_missing: ['TikTok did not grant access to the basic profile, so the account was not connected.', false],
+  no_code: ['TikTok did not return an authorisation code. Please try again.', false],
+  token_exchange_failed: ['TikTok sign-in could not be completed. Please try again later.', false],
+  tiktok_error: ['TikTok sign-in could not be completed. Please try again later.', false]
+};
 function pageTikTok(app, q) {
   setTitle('TikTok Interest Analyzer');
-  const T = Object.assign({ step: 1, tab: 'paste', captions: '', urls: '', exportJson: '', exportName: '', consent: false, sessionTexts: [], analysis: null, edit: null,
+  const T = Object.assign({ step: 1, tab: 'paste', captions: '', urls: '', exportJson: '', exportName: '', consent: false, useAccount: true, analysis: null, edit: null,
     gift: { recipientName: '', saveRecipient: true, relationship: null, occasion: null, ageGroup: null, gender: 'unspecified', minBudget: null, maxBudget: null, practical: null, price: null } }, ss.get('gc_tt', {}));
   const save = () => { const { exportJson, ...rest } = T; ss.set('gc_tt', { ...rest, exportJson: exportJson.length < 800000 ? exportJson : '' }); };
   const host = h('div', { class: 'wrap', style: { maxWidth: '900px' } }); app.append(h('section', { class: 'section', style: { paddingTop: '36px' } }, host));
-  if (q.get('loginkit') === 'not_configured') toast('Sign in with TikTok is not available yet. Please use another option.', true);
-  if (q.get('session')) api(`/api/tiktok/session/${encodeURIComponent(q.get('session'))}`).then((s) => { T.sessionTexts = s.texts; T.tab = 'login'; save(); draw(); toast(`${s.texts.length} captions received from TikTok.`); }).catch((e) => toast(e.message, true));
-  if (!TT_STATUS) api('/api/tiktok/status').then((s) => { TT_STATUS = s; if (T.step === 1 && T.tab === 'login') draw(); }).catch(() => {});
+  const ttResult = q.get('tiktok');
+  if (ttResult) {
+    const msg = TT_MESSAGES[ttResult] || TT_MESSAGES.tiktok_error;
+    toast(msg[0], !msg[1]); T.tab = 'login'; T.step = 1; save();
+    history.replaceState(null, '', '/app/tiktok');   // keep the status out of the address bar and history
+  }
+  api('/api/tiktok/status').then((s) => { TT_STATUS = s; if (T.step === 1 && T.tab === 'login') draw(); }).catch(() => {});
   const err = h('p', { class: 'error', role: 'alert' });
-  const head = () => [h('div', { class: 'stepper-head' }, h('span', null, `Step ${T.step} of 3`), h('button', { class: 'btn-link', onclick: () => { Object.assign(T, { step: 1, captions: '', urls: '', exportJson: '', exportName: '', analysis: null, edit: null, sessionTexts: [] }); save(); draw(); } }, 'Start over')),
+  const head = () => [h('div', { class: 'stepper-head' }, h('span', null, `Step ${T.step} of 3`), h('button', { class: 'btn-link', onclick: () => { Object.assign(T, { step: 1, captions: '', urls: '', exportJson: '', exportName: '', analysis: null, edit: null }); save(); draw(); } }, 'Start over')),
     h('div', { class: 'progress' }, h('div', { style: { width: `${(T.step / 3) * 100}%` } }))];
   function draw() {
     err.textContent = '';
@@ -638,6 +657,7 @@ function pageTikTok(app, q) {
   function drawInput() {
     const tabBody = h('div');
     const tabs = [['paste', 'Paste captions'], ['links', 'Video links'], ['export', 'TikTok data file'], ['login', 'Sign in with TikTok']];
+    const account = TT_STATUS && TT_STATUS.account;
     const bar = h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([k, l]) => h('button', { class: 'tab', role: 'tab', 'aria-selected': String(T.tab === k), onclick: () => { T.tab = k; save(); draw(); } }, l)));
     if (T.tab === 'paste') {
       const ta = h('textarea', { class: 'input', style: { minHeight: '200px' }, id: 'captions', maxlength: 20000, placeholder: 'Paste captions, video descriptions, hashtags or their bio. One per line, for example:\nMorning V60 with Ethiopian beans ☕ #coffeetok\nGRWM for Eid 💄 my skincare routine\nNot into perfume, it gives me headaches' });
@@ -654,18 +674,42 @@ function pageTikTok(app, q) {
         const rd = new FileReader(); rd.onload = () => { T.exportJson = String(rd.result); T.exportName = `${f.name} (${Math.round(f.size / 1024)} KB)`; info.textContent = `Loaded: ${T.exportName}`; save(); }; rd.readAsText(f); });
       tabBody.append(file, info, h('p', { class: 'tiny' }, 'We read post descriptions, captions, the bio and hashtag names. Messages, comments, login, device, location and search history are skipped.'));
     } else {
-      const ok = TT_STATUS && TT_STATUS.loginKit.configured;
-      tabBody.append(h('p', null, 'The person signs in with their own TikTok account and agrees to share captions of their public videos. GiftCompass only reads them once.'),
-        ok ? h('a', { class: 'btn btn-primary', href: '/auth/tiktok/login' }, 'Sign in with TikTok') : h('button', { class: 'btn btn-primary', disabled: true }, 'Sign in with TikTok'),
-        ok ? null : h('p', { class: 'hint' }, 'This option is coming soon. Please use one of the other options for now.'),
-        T.sessionTexts.length ? h('p', { class: 'ok' }, `${T.sessionTexts.length} captions received and ready to analyse.`) : null);
+      const configured = TT_STATUS && TT_STATUS.loginKit.configured;
+      const limits = h('p', { class: 'tiny' }, 'TikTok only shares the account’s display name, profile photo and the captions of its own public videos (and the bio, if the site has that permission). Likes, reposts, favourites, watch history, follows, private videos and messages are not available to any app.');
+      if (!TT_STATUS) tabBody.append(h('p', { class: 'hint' }, 'Checking TikTok connection…'));
+      else if (account) {
+        const disc = h('button', { class: 'btn btn-ghost btn-sm', id: 'ttDisconnect' }, 'Disconnect');
+        disc.addEventListener('click', async () => {
+          busy(disc, true, 'Disconnecting');
+          try { await api('/api/tiktok/disconnect', { method: 'POST', body: {} }); TT_STATUS = { ...TT_STATUS, account: null }; toast('TikTok disconnected. GiftCompass no longer has access.'); draw(); }
+          catch (ex) { toast(ex.message, true); busy(disc, false); }
+        });
+        const use = h('input', { type: 'checkbox', id: 'useAccount' }); use.checked = T.useAccount; use.addEventListener('change', () => { T.useAccount = use.checked; save(); });
+        tabBody.append(
+          h('div', { class: 'tt-account' },
+            account.avatarUrl ? h('img', { class: 'tt-avatar', src: account.avatarUrl, alt: '', width: 48, height: 48, referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() }) : h('span', { class: 'tt-avatar tt-avatar-empty', 'aria-hidden': 'true' }, '♪'),
+            h('div', { style: { flex: 1, minWidth: 0 } }, h('strong', null, `Connected as ${account.displayName || 'your TikTok account'}`),
+              h('div', { class: 'small muted' }, account.canReadVideos ? 'Public video captions will be read when you analyse.' : 'This account did not allow access to its public videos. Disconnect and connect again to grant it.')),
+            disc),
+          account.canReadVideos ? h('label', { class: 'check', for: 'useAccount', style: { marginTop: '14px' } }, use, h('span', null, 'Use this account’s public video captions in the analysis')) : null,
+          limits);
+      } else if (configured) {
+        tabBody.append(h('p', null, 'The person who owns the TikTok account signs in and agrees to share their profile and the captions of their public videos. You can disconnect at any time, here or in TikTok’s settings.'),
+          h('a', { class: 'tt-login', href: '/auth/tiktok/login', id: 'ttLogin' }, h('img', { src: '/brand/tiktok-continue-black.svg', alt: 'Continue with TikTok', width: 315, height: 44 })),
+          limits);
+      } else {
+        tabBody.append(h('p', null, 'The person who owns the TikTok account signs in and agrees to share the captions of their public videos.'),
+          h('button', { class: 'btn btn-primary', disabled: true }, 'Continue with TikTok'),
+          h('p', { class: 'hint' }, 'Sign in with TikTok is not switched on for this site yet. Please use one of the other options for now.'));
+      }
     }
     const consent = h('input', { type: 'checkbox', id: 'consent' }); consent.checked = T.consent; consent.addEventListener('change', () => { T.consent = consent.checked; save(); });
     const go = h('button', { class: 'btn btn-primary btn-lg', id: 'analyzeBtn' }, 'Analyze Interests');
     go.addEventListener('click', async () => {
       err.textContent = '';
-      const body = { consent: T.consent, captions: T.captions, urls: T.urls.split(/\s+/).filter(Boolean), exportJson: T.exportJson, sessionTexts: T.sessionTexts };
-      if (!body.captions.trim() && !body.urls.length && !body.exportJson && !body.sessionTexts.length) { err.textContent = 'Please add some captions, a video link or a TikTok data file first.'; return; }
+      const acct = TT_STATUS && TT_STATUS.account;
+      const body = { consent: T.consent, captions: T.captions, urls: T.urls.split(/\s+/).filter(Boolean), exportJson: T.exportJson, tiktokAccount: !!(acct && acct.canReadVideos && T.useAccount) };
+      if (!body.captions.trim() && !body.urls.length && !body.exportJson && !body.tiktokAccount) { err.textContent = 'Please add some captions, a video link, a TikTok data file, or connect a TikTok account first.'; return; }
       if (!T.consent) { err.textContent = 'Please confirm you have permission to use this content.'; return; }
       busy(go, true, 'Analyzing');
       try {

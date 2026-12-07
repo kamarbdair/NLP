@@ -16,12 +16,15 @@
  *    Profile URLs and usernames are NOT supported: there is no authorised way to read someone's
  *    account from a username.
  *
- * 4. TikTok Login Kit + Display API (optional, needs credentials). The RECIPIENT signs in with their
- *    own TikTok account and consents to scopes user.info.basic,video.list; we then read the
- *    title/video_description of their own public videos (POST /v2/video/list/). Requires
- *    TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET and an HTTPS TIKTOK_REDIRECT_URI registered in the TikTok
- *    developer portal (TikTok rejects http://localhost redirect URIs). Without them the button is
- *    disabled and the UI says why. Liked, watched or followed content is not exposed by these scopes.
+ * 4. TikTok Login Kit + Display API (optional, needs an app approved by TikTok, or a TikTok Sandbox).
+ *    The TikTok account holder signs in with TikTok (OAuth 2.0, web flow) and consents to the scopes the
+ *    site requests (TIKTOK_SCOPES, by default user.info.basic,video.list). We then read:
+ *      - GET  /v2/user/info/   display name and avatar (user.info.basic); bio only if user.info.profile
+ *      - POST /v2/video/list/  title and description of their own PUBLIC video posts (video.list)
+ *    Tokens are kept server-side only, encrypted with AES-256-GCM (TIKTOK_TOKEN_KEY), and refreshed
+ *    before expiry (access token 2 h, refresh token 180 days, rotated on every refresh). None of these
+ *    scopes expose likes, reposts, favourites, watch history, follows, private videos or messages.
+ *    TikTok's Data Portability API (activity data) only covers users in the EEA/UK, so it is not used.
  */
 const crypto = require('crypto');
 
@@ -88,57 +91,255 @@ function parseExport(jsonText) {
   return { ok: true, texts: unique, fieldsUsed: [...fieldsUsed] };
 }
 
-/* ---------- Login Kit (optional) ---------- */
-const sessions = new Map();   // state -> { createdAt, texts, error }; in memory only, 10-minute lifetime
-function loginKitConfig() {
-  const { TIKTOK_CLIENT_KEY: key, TIKTOK_CLIENT_SECRET: secret, TIKTOK_REDIRECT_URI: redirect } = process.env;
-  const configured = !!(key && secret && redirect);
-  return { configured, key, secret, redirect, reason: configured ? null : 'Sign in with TikTok needs TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET and an HTTPS TIKTOK_REDIRECT_URI from an approved TikTok developer app (see .env.example).' };
-}
-function gc() { const now = Date.now(); for (const [k, v] of sessions) if (now - v.createdAt > 10 * 60 * 1000) sessions.delete(k); }
+/* ---------- Login Kit + Display API ---------- */
+const AUTHORIZE_URL = 'https://www.tiktok.com/v2/auth/authorize/';
+const API = 'https://open.tiktokapis.com';
+const SUPPORTED_SCOPES = ['user.info.basic', 'user.info.profile', 'video.list'];
+const STATE_TTL_MS = 10 * 60 * 1000;
+const REFRESH_MARGIN_MS = 5 * 60 * 1000;   // refresh access tokens that expire within 5 minutes
+const MAX_VIDEO_PAGES = 3;                 // 3 x 20 = the 60 most recent public posts
 
-function authorizeUrl() {
+let http = (...a) => globalThis.fetch(...a);
+/** Test seam only: lets the automated tests point the client at a local stand-in for TikTok. */
+function __setFetch(fn) { http = fn || ((...a) => globalThis.fetch(...a)); }
+
+let store = null;   // { get(owner), save(owner, row), remove(owner) } supplied by server.js (SQLite)
+function useStore(s) { store = s; }
+
+class TikTokError extends Error {
+  constructor(message, { code = 'tiktok_error', reconnect = false, logId = null } = {}) { super(message); this.code = code; this.reconnect = reconnect; this.logId = logId; }
+}
+
+function parseScopes(str) { return String(str || '').split(',').map((s) => s.trim()).filter(Boolean); }
+
+function loginKitConfig() {
+  const env = process.env;
+  const key = (env.TIKTOK_CLIENT_KEY || '').trim();
+  const secret = (env.TIKTOK_CLIENT_SECRET || '').trim();
+  const base = (env.BASE_URL || '').trim().replace(/\/$/, '');
+  const redirect = (env.TIKTOK_REDIRECT_URI || (base ? `${base}/auth/tiktok/callback` : '')).trim();
+  const requested = parseScopes(env.TIKTOK_SCOPES || 'user.info.basic,video.list');
+  const scopes = requested.filter((s) => SUPPORTED_SCOPES.includes(s));
+  let tokenKey = null;
+  try { const b = Buffer.from((env.TIKTOK_TOKEN_KEY || '').trim(), 'base64'); if (b.length === 32) tokenKey = b; } catch { /* invalid */ }
+  const problems = [];
+  if (!key) problems.push('TIKTOK_CLIENT_KEY is not set');
+  if (!secret) problems.push('TIKTOK_CLIENT_SECRET is not set');
+  if (!redirect) problems.push('TIKTOK_REDIRECT_URI (or BASE_URL) is not set');
+  else if (!/^https:\/\/[^/?#]+\/[^?#]*$/.test(redirect)) problems.push('TIKTOK_REDIRECT_URI must be an absolute https:// URL with no query string or fragment');
+  if (!tokenKey) problems.push('TIKTOK_TOKEN_KEY must be 32 random bytes, base64-encoded (openssl rand -base64 32)');
+  if (!scopes.includes('user.info.basic')) problems.push('TIKTOK_SCOPES must include user.info.basic');
+  const unsupported = requested.filter((s) => !SUPPORTED_SCOPES.includes(s));
+  if (unsupported.length) problems.push(`TIKTOK_SCOPES contains scopes GiftCompass does not use: ${unsupported.join(', ')}`);
+  const configured = problems.length === 0 && !!store;
+  return { configured, key, secret, redirect, scopes, tokenKey, problems,
+    reason: configured ? null : 'Sign in with TikTok is not switched on for this site yet.' };
+}
+
+/* ---- token encryption (AES-256-GCM, bound to the owning GiftCompass account) ---- */
+function seal(plain, owner, key) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', key, iv); c.setAAD(Buffer.from(owner));
+  const ct = Buffer.concat([c.update(String(plain), 'utf8'), c.final()]);
+  return ['v1', iv.toString('base64'), c.getAuthTag().toString('base64'), ct.toString('base64')].join('.');
+}
+function unseal(box, owner, key) {
+  const [v, iv, tag, ct] = String(box).split('.');
+  if (v !== 'v1') throw new Error('unknown token format');
+  const d = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64')); d.setAAD(Buffer.from(owner)); d.setAuthTag(Buffer.from(tag, 'base64'));
+  return Buffer.concat([d.update(Buffer.from(ct, 'base64')), d.final()]).toString('utf8');
+}
+
+/* ---- anti-forgery state: random, single use, 10 minutes, tied to the browser cookie AND the account ---- */
+const pendingStates = new Map();   // state -> { owner, createdAt }
+function gcStates() { const t = Date.now(); for (const [k, v] of pendingStates) if (t - v.createdAt > STATE_TTL_MS) pendingStates.delete(k); }
+function safeEqual(a, b) { const x = Buffer.from(String(a)); const y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); }
+
+/** Start the flow for a signed-in GiftCompass account. Returns the TikTok URL and the state for the cookie. */
+function startAuthorization(owner) {
   const c = loginKitConfig();
   if (!c.configured) return null;
-  gc();
-  const state = crypto.randomBytes(16).toString('hex');
-  sessions.set(state, { createdAt: Date.now(), texts: null, error: null });
-  const q = new URLSearchParams({ client_key: c.key, response_type: 'code', scope: 'user.info.basic,video.list', redirect_uri: c.redirect, state });
-  return { url: `https://www.tiktok.com/v2/auth/authorize/?${q}`, state };
+  gcStates();
+  const state = crypto.randomBytes(24).toString('base64url');
+  pendingStates.set(state, { owner, createdAt: Date.now() });
+  const q = new URLSearchParams({ client_key: c.key, response_type: 'code', scope: c.scopes.join(','), redirect_uri: c.redirect, state, disable_auto_auth: '1' });
+  return { url: `${AUTHORIZE_URL}?${q}`, state };
 }
 
-async function handleCallback({ code, state, error }, { fetchImpl = globalThis.fetch } = {}) {
-  const c = loginKitConfig();
-  const s = sessions.get(state);
-  if (!s) return { ok: false, error: 'This sign-in link expired or was not started here. Please try again.' };
-  if (error) { s.error = `TikTok sign-in was cancelled or refused (${error}).`; return { ok: false, state, error: s.error }; }
+function checkState({ state, cookieState, owner }) {
+  if (!state || !cookieState || !safeEqual(state, cookieState)) return 'state_mismatch';
+  const p = pendingStates.get(state);
+  pendingStates.delete(state);          // single use, whatever happens next
+  if (!p) return 'state_unknown';
+  if (Date.now() - p.createdAt > STATE_TTL_MS) return 'state_expired';
+  if (p.owner !== owner) return 'state_wrong_account';
+  return null;
+}
+
+async function tokenRequest(c, params) {
+  let res, j;
   try {
-    const tok = await fetchImpl('https://open.tiktokapis.com/v2/oauth/token/', {
-      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ client_key: c.key, client_secret: c.secret, code, grant_type: 'authorization_code', redirect_uri: c.redirect })
-    }).then((r) => r.json());
-    if (!tok.access_token) throw new Error(tok.error_description || tok.error || 'no access token');
-    const list = await fetchImpl('https://open.tiktokapis.com/v2/video/list/?fields=id,title,video_description', {
-      method: 'POST', headers: { Authorization: `Bearer ${tok.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ max_count: 20 })
-    }).then((r) => r.json());
-    if (list.error && list.error.code && list.error.code !== 'ok') throw new Error(list.error.message || list.error.code);
-    const videos = (list.data && list.data.videos) || [];
-    s.texts = videos.map((v) => [v.title, v.video_description].filter(Boolean).join(' ').trim()).filter(Boolean);
-    // The access token is used once and discarded; it is never stored.
-    await fetchImpl('https://open.tiktokapis.com/v2/oauth/revoke/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ client_key: c.key, client_secret: c.secret, token: tok.access_token }) }).catch(() => {});
-    return { ok: true, state, count: s.texts.length };
-  } catch (e) {
-    s.error = `Could not read videos from TikTok: ${String(e.message || e).slice(0, 120)}`;
-    return { ok: false, state, error: s.error };
+    res = await http(`${API}/v2/oauth/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Cache-Control': 'no-cache' },
+      body: new URLSearchParams({ client_key: c.key, client_secret: c.secret, ...params }) });
+    j = await res.json();
+  } catch (e) { throw new TikTokError(`Could not reach TikTok (${String(e.message || e).slice(0, 80)}).`, { code: 'network' }); }
+  if (!j || !j.access_token) {
+    const err = (j && j.error) || `http_${res.status}`;
+    throw new TikTokError((j && j.error_description) || 'TikTok did not return an access token.', { code: err, logId: j && j.log_id, reconnect: err === 'invalid_grant' });
+  }
+  if (j.token_type && String(j.token_type).toLowerCase() !== 'bearer') throw new TikTokError('Unexpected token type from TikTok.', { code: 'bad_token_type' });
+  return j;
+}
+
+function rowFromToken(owner, tok, c, extra = {}) {
+  const now = Date.now();
+  return { openId: tok.open_id, scope: parseScopes(tok.scope).join(','),
+    accessTokenEnc: seal(tok.access_token, owner, c.tokenKey), accessExpiresAt: now + Number(tok.expires_in || 0) * 1000,
+    refreshTokenEnc: seal(tok.refresh_token, owner, c.tokenKey), refreshExpiresAt: now + Number(tok.refresh_expires_in || 0) * 1000, ...extra };
+}
+
+/**
+ * Handle TikTok's redirect: validate state, exchange the code, store tokens, read the profile.
+ * Returns { ok, status } where status is a short code the page turns into a message. Never returns tokens.
+ */
+async function completeAuthorization({ owner, code, state, cookieState, error, errorDescription }) {
+  const c = loginKitConfig();
+  if (!c.configured) return { ok: false, status: 'not_configured' };
+  const bad = checkState({ state, cookieState, owner });
+  if (bad) return { ok: false, status: bad };
+  if (error) return { ok: false, status: error === 'access_denied' ? 'denied' : 'tiktok_error', detail: `${error}${errorDescription ? `: ${errorDescription}` : ''}` };
+  if (!code) return { ok: false, status: 'no_code' };
+  let tok;
+  try { tok = await tokenRequest(c, { code, grant_type: 'authorization_code', redirect_uri: c.redirect }); }
+  catch (e) { return { ok: false, status: 'token_exchange_failed', detail: `${e.code}${e.logId ? ` (log_id ${e.logId})` : ''}` }; }
+  const granted = parseScopes(tok.scope);
+  if (!granted.includes('user.info.basic')) return { ok: false, status: 'scope_missing' };
+  const previous = store.get(owner);
+  if (previous && previous.openId !== tok.open_id) await revokeRow(owner, previous, c).catch(() => {});
+  const nowIso = new Date().toISOString();
+  store.save(owner, rowFromToken(owner, tok, c, { displayName: null, avatarUrl: null, connectedAt: previous && previous.openId === tok.open_id ? previous.connectedAt : nowIso, updatedAt: nowIso }));
+  try { await refreshProfileCache(owner); } catch { /* the connection works even if the first profile read fails */ }
+  return { ok: true, status: 'connected', scopes: granted };
+}
+
+/** Decrypt a stored token; if it cannot be decrypted (e.g. TIKTOK_TOKEN_KEY changed) drop the connection. */
+function openToken(owner, box, key) {
+  try { return unseal(box, owner, key); } catch {
+    store.remove(owner);
+    throw new TikTokError('The stored TikTok connection could not be read. Please connect again.', { code: 'token_unreadable', reconnect: true });
   }
 }
 
-function takeSession(state) {
-  const s = sessions.get(state);
-  if (!s) return null;
-  if (s.texts || s.error) sessions.delete(state);
-  return s;
+const inflightRefresh = new Map();   // owner -> Promise, so concurrent requests never reuse a rotated refresh token
+async function accessToken(owner, { force = false } = {}) {
+  const c = loginKitConfig();
+  const row = store.get(owner);
+  if (!row) throw new TikTokError('No TikTok account is connected.', { code: 'not_connected', reconnect: true });
+  if (!force && row.accessExpiresAt - Date.now() > REFRESH_MARGIN_MS) return openToken(owner, row.accessTokenEnc, c.tokenKey);
+  if (row.refreshExpiresAt <= Date.now()) { store.remove(owner); throw new TikTokError('The TikTok connection has expired. Please connect again.', { code: 'refresh_expired', reconnect: true }); }
+  if (!inflightRefresh.has(owner)) {
+    inflightRefresh.set(owner, (async () => {
+      try {
+        const tok = await tokenRequest(c, { grant_type: 'refresh_token', refresh_token: openToken(owner, row.refreshTokenEnc, c.tokenKey) });
+        store.save(owner, { ...row, ...rowFromToken(owner, tok, c), updatedAt: new Date().toISOString() });
+        return tok.access_token;
+      } catch (e) {
+        if (e.reconnect) store.remove(owner);
+        throw e;
+      } finally { inflightRefresh.delete(owner); }
+    })());
+  }
+  return inflightRefresh.get(owner);
 }
 
-module.exports = { fetchOEmbed, parseExport, classifyUrl, loginKitConfig, authorizeUrl, handleCallback, takeSession };
+/** Call a Display API endpoint with automatic refresh-and-retry on access_token_invalid. */
+async function apiCall(owner, path, init = {}) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const token = await accessToken(owner, { force: attempt > 0 });
+    let res, j;
+    try {
+      res = await http(`${API}${path}`, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${token}` } });
+      j = await res.json();
+    } catch (e) { throw new TikTokError(`Could not reach TikTok (${String(e.message || e).slice(0, 80)}).`, { code: 'network' }); }
+    const code = j && j.error && j.error.code;
+    if (code === 'access_token_invalid' && attempt === 0) continue;
+    if (code && code !== 'ok') {
+      const message = code === 'rate_limit_exceeded' ? 'TikTok is busy right now. Please try again in a minute.'
+        : code === 'scope_not_authorized' ? 'This TikTok account did not grant the permission needed. Disconnect and connect again to grant it.'
+          : (j.error.message || code);
+      throw new TikTokError(message, { code, logId: j.error.log_id, reconnect: code === 'access_token_invalid' });
+    }
+    if (!res.ok) throw new TikTokError(`TikTok answered HTTP ${res.status}.`, { code: `http_${res.status}` });
+    return j.data || {};
+  }
+  throw new TikTokError('TikTok rejected the access token.', { code: 'access_token_invalid' });
+}
+
+function grantedScopes(owner) { const r = store.get(owner); return r ? parseScopes(r.scope) : []; }
+
+async function fetchProfile(owner) {
+  const g = grantedScopes(owner);
+  const fields = ['open_id', 'avatar_url', 'display_name', ...(g.includes('user.info.profile') ? ['bio_description', 'username'] : [])];
+  const d = await apiCall(owner, `/v2/user/info/?fields=${fields.join(',')}`, { method: 'GET' });
+  const u = d.user || {};
+  return { openId: u.open_id || null, displayName: u.display_name || null, avatarUrl: u.avatar_url || null, username: u.username || null, bio: u.bio_description || null };
+}
+async function refreshProfileCache(owner) {
+  const p = await fetchProfile(owner);
+  const row = store.get(owner);
+  if (row) store.save(owner, { ...row, displayName: p.displayName, avatarUrl: p.avatarUrl, updatedAt: new Date().toISOString() });
+  return p;
+}
+
+/** Title + description of the user's most recent public posts (newest first), if video.list was granted. */
+async function fetchPublicVideoTexts(owner) {
+  if (!grantedScopes(owner).includes('video.list')) return { granted: false, videos: 0, texts: [] };
+  const texts = []; let cursor; let videos = 0;
+  for (let page = 0; page < MAX_VIDEO_PAGES; page++) {
+    const d = await apiCall(owner, '/v2/video/list/?fields=id,title,video_description,create_time', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cursor ? { max_count: 20, cursor } : { max_count: 20 }) });
+    for (const v of d.videos || []) {
+      videos++;
+      const t = [...new Set([v.title, v.video_description].filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim()))].join(' — ');
+      if (t) texts.push(t.slice(0, 400));
+    }
+    if (!d.has_more || !d.cursor) break;
+    cursor = d.cursor;
+  }
+  return { granted: true, videos, texts };
+}
+
+/** Everything the analyzer may use from the connected account: public post captions, plus the bio if granted. */
+async function accountTexts(owner) {
+  const profile = await refreshProfileCache(owner);
+  const v = await fetchPublicVideoTexts(owner);
+  const texts = [...(profile.bio ? [profile.bio] : []), ...v.texts];
+  return { texts, videosRead: v.videos, videoScope: v.granted, bioUsed: !!profile.bio };
+}
+
+function accountStatus(owner) {
+  const r = store && store.get(owner);
+  if (!r) return null;
+  const g = parseScopes(r.scope);
+  return { displayName: r.displayName, avatarUrl: /^https:\/\//.test(r.avatarUrl || '') ? r.avatarUrl : null, connectedAt: r.connectedAt, scopes: g, canReadVideos: g.includes('video.list'), canReadBio: g.includes('user.info.profile') };
+}
+
+async function revokeRow(owner, row, c) {
+  let token; try { token = unseal(row.accessTokenEnc, owner, c.tokenKey); } catch { return false; }
+  const res = await http(`${API}/v2/oauth/revoke/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Cache-Control': 'no-cache' },
+    body: new URLSearchParams({ client_key: c.key, client_secret: c.secret, token }) });
+  return res.ok;
+}
+/** Revoke at TikTok (best effort) and always delete the stored tokens. */
+async function disconnect(owner) {
+  const row = store && store.get(owner);
+  if (!row) return { ok: true, revoked: false };
+  const c = loginKitConfig();
+  let revoked = false;
+  if (c.key && c.secret && c.tokenKey) { try { revoked = await revokeRow(owner, row, c); } catch { revoked = false; } }
+  store.remove(owner);
+  return { ok: true, revoked };
+}
+
+module.exports = { fetchOEmbed, parseExport, classifyUrl,
+  loginKitConfig, useStore, startAuthorization, completeAuthorization, accountStatus, accountTexts, fetchProfile, disconnect,
+  TikTokError, STATE_TTL_MS, __setFetch, _internal: { seal, unseal, accessToken, pendingStates } };

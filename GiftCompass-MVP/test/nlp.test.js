@@ -93,7 +93,7 @@ test('TikTok links: profiles refused, oEmbed caption used only if TikTok returns
 test('Login Kit is disabled without credentials', () => {
   delete process.env.TIKTOK_CLIENT_KEY;
   assert.equal(tiktok.loginKitConfig().configured, false);
-  assert.equal(tiktok.authorizeUrl(), null);
+  assert.equal(tiktok.startAuthorization('u:test'), null);
 });
 
 test('Sentence-BERT encoder (when available) separates related from unrelated text', async (t) => {

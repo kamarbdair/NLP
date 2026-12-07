@@ -37,7 +37,7 @@ test('public pages are server-rendered with SEO metadata', async () => {
   const robots = await (await fetch(`${url}/robots.txt`)).text(); assert.match(robots, /Disallow: \/app/); assert.match(robots, /Sitemap: /);
   const sm = await (await fetch(`${url}/sitemap.xml`)).text(); assert.match(sm, /<urlset/); assert.match(sm, /\/gifts\/jarir-619064/); assert.doesNotMatch(sm, /\/app/);
   for (const f of ['/app.js', '/styles.css', '/logo.png', '/og-image.png']) assert.equal((await fetch(url + f)).status, 200, f);
-  const h = await (await fetch(`${url}/api/health`)).json(); assert.equal(h.ok, true); assert.equal(h.database.schemaVersion, 2);
+  const h = await (await fetch(`${url}/api/health`)).json(); assert.equal(h.ok, true); assert.equal(h.database.schemaVersion, 3);
 });
 
 test('product catalogue: real retailer products, filters and facets', async () => {
@@ -126,7 +126,9 @@ test('TikTok analyzer: consent, English and Arabic negation, raw text not stored
   assert.equal(prof.status, 422); assert.match(prof.data.sources[0].error, /Profile links cannot be read/);
   const ex = (await c.post('/api/tiktok/analyze', { consent: true, exportJson: JSON.stringify({ Video: { Videos: { VideoList: [{ Desc: 'pilates and matcha every morning' }] } } }) })).data;
   assert.ok(ex.ok && ex.profile.interests.includes('fitness'));
-  const login = await fetch(`${url}/auth/tiktok/login`, { redirect: 'manual' }); assert.equal(login.status, 302); assert.match(login.headers.get('location'), /not_configured/);
+  const anonLogin = await fetch(`${url}/auth/tiktok/login`, { redirect: 'manual' }); assert.equal(anonLogin.status, 302); assert.match(anonLogin.headers.get('location'), /^\/sign-in/);
+  const login = await c.get('/auth/tiktok/login'); assert.equal(login.status, 302); assert.match(login.res.headers.get('location'), /tiktok=not_configured/);
+  const st = (await c.get('/api/tiktok/status')).data; assert.equal(st.loginKit.configured, false); assert.equal(st.account, null);
 });
 
 test('research area is admin-only', async () => {

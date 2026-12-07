@@ -20,6 +20,7 @@ const { analyze } = require('./src/analyzer');
 const tiktok = require('./src/tiktok');
 const db = require('./src/db');
 const auth = require('./src/auth');
+tiktok.useStore({ get: db.tiktokGet, save: db.tiktokSave, remove: db.tiktokRemove });
 const emb = require('./src/nlp/embeddings');
 const { INTERESTS } = require('./src/nlp/taxonomy');
 
@@ -191,6 +192,7 @@ route('POST', /^\/api\/account\/profile$/, async (req, res) => { const u = needU
   const name = String(b.name || '').trim(); if (name.length < 2 || name.length > 60 || /[<>]/.test(name)) return fail(req, res, 422, 'Please enter a name of 2–60 characters.');
   sendJSON(req, res, 200, { ok: true, user: pub(db.updateUser(u.id, { name })) }); });
 route('DELETE', /^\/api\/account$/, async (req, res) => { const u = needUser(req, res); if (!u) return;
+  await tiktok.disconnect(owner(u)).catch(() => {});   // revoke at TikTok before the stored tokens are deleted
   const deleted = db.deleteUser(u.id); sendJSON(req, res, 200, { ok: true, deleted }, { 'Set-Cookie': auth.clearCookie(req) }); });
 
 // ---- options & catalogue (public)
@@ -236,7 +238,10 @@ route('GET', /^\/api\/searches\/([\w-]{8,64})$/, async (req, res, m) => { const 
   const s = db.getSearch(owner(u), m[1]); if (!s) return fail(req, res, 404, 'Not found.'); sendJSON(req, res, 200, { ok: true, search: s }); });
 
 // ---- TikTok (signed in)
-route('GET', /^\/api\/tiktok\/status$/, async (req, res) => { const lk = tiktok.loginKitConfig(); sendJSON(req, res, 200, { ok: true, loginKit: { configured: lk.configured, reason: lk.reason } }); });
+route('GET', /^\/api\/tiktok\/status$/, async (req, res) => { const lk = tiktok.loginKitConfig(); const u = auth.currentUser(req);
+  sendJSON(req, res, 200, { ok: true, loginKit: { configured: lk.configured, reason: lk.reason, scopes: lk.configured ? lk.scopes : [] }, account: u ? tiktok.accountStatus(owner(u)) : null }); });
+route('POST', /^\/api\/tiktok\/disconnect$/, async (req, res) => { const u = needUser(req, res); if (!u) return; await readJSON(req, res);
+  const r = await tiktok.disconnect(owner(u)); log('info', 'tiktok disconnected', { revoked: r.revoked }); sendJSON(req, res, 200, { ok: true, revoked: r.revoked }); });
 route('POST', /^\/api\/tiktok\/analyze$/, async (req, res) => {
   const u = needUser(req, res); if (!u) return;
   const body = await readJSON(req, res, 3_000_000); if (!body) return;
@@ -247,7 +252,19 @@ route('POST', /^\/api\/tiktok\/analyze$/, async (req, res) => {
     const ex = tiktok.parseExport(body.exportJson);
     if (ex.ok) { items.push({ source: 'export', text: ex.texts.join('\n') }); sources.push({ type: 'export', ok: true, segments: ex.texts.length, fields: ex.fieldsUsed }); } else sources.push({ type: 'export', ok: false, error: ex.error });
   }
-  if (Array.isArray(body.sessionTexts) && body.sessionTexts.length) { const t = body.sessionTexts.filter((x) => typeof x === 'string').slice(0, 50); items.push({ source: 'loginkit', text: t.join('\n') }); sources.push({ type: 'loginkit', ok: true, segments: t.length }); }
+  if (body.tiktokAccount === true) {
+    if (!tiktok.accountStatus(owner(u))) sources.push({ type: 'tiktok_account', ok: false, error: 'No TikTok account is connected. Use Continue with TikTok first.' });
+    else {
+      try {
+        const a = await tiktok.accountTexts(owner(u));
+        if (a.texts.length) { items.push({ source: 'loginkit', text: a.texts.join('\n') }); sources.push({ type: 'tiktok_account', ok: true, segments: a.texts.length, videosRead: a.videosRead, bioUsed: a.bioUsed }); }
+        else sources.push({ type: 'tiktok_account', ok: false, error: a.videoScope ? `TikTok returned ${a.videosRead} public video${a.videosRead === 1 ? '' : 's'} with no caption text to analyse.` : 'Permission to read public videos was not granted, so there is nothing to analyse from this account.' });
+      } catch (e) {
+        log('error', 'tiktok read failed', { code: e.code, logId: e.logId || null });
+        sources.push({ type: 'tiktok_account', ok: false, reconnect: !!e.reconnect, error: e.reconnect ? 'The TikTok connection has expired or was removed. Please connect again.' : `Could not read from TikTok: ${String(e.message).slice(0, 140)}` });
+      }
+    }
+  }
   if (Array.isArray(body.urls) && body.urls.length) {
     for (const f of await tiktok.fetchOEmbed(body.urls.filter((x) => typeof x === 'string' && x.trim()))) { sources.push({ type: 'video_link', url: f.url, ok: f.ok, error: f.error || null }); if (f.ok) items.push({ source: 'oembed', text: f.text }); }
   }
@@ -257,12 +274,24 @@ route('POST', /^\/api\/tiktok\/analyze$/, async (req, res) => {
   out.analysisId = db.addAnalysis({ clientId: owner(u), inputMethods: [...new Set(items.map((i) => i.source))], characters: out.stats.characters, profile: { ...out.profile, freeText: '' } });  // the submitted text itself is never stored
   sendJSON(req, res, 200, { ...out, sources, rawTextStored: false });
 });
-route('GET', /^\/auth\/tiktok\/login$/, async (req, res) => { const a = tiktok.authorizeUrl(); res.writeHead(302, { Location: a ? a.url : '/app/tiktok?loginkit=not_configured' }); res.end(); });
-route('GET', /^\/auth\/tiktok\/callback$/, async (req, res) => { const q = new URL(req.url, 'http://x').searchParams;
-  const r = await tiktok.handleCallback({ code: q.get('code'), state: q.get('state'), error: q.get('error') });
-  res.writeHead(302, { Location: `/app/tiktok?session=${encodeURIComponent(r.state || '')}${r.ok ? '' : '&loginkit=error'}` }); res.end(); });
-route('GET', /^\/api\/tiktok\/session\/([a-f0-9]{32})$/, async (req, res, m) => { const s = tiktok.takeSession(m[1]); if (!s) return fail(req, res, 404, 'This TikTok sign-in has expired.');
-  sendJSON(req, res, 200, { ok: !s.error, texts: s.texts || [], errors: s.error ? [s.error] : [] }); });
+const TT_STATE_COOKIE = 'gc_tt_state';
+const ttStateCookie = (req, value, maxAge) => `${TT_STATE_COOKIE}=${value}; Path=/auth/tiktok; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${auth.isHttps(req) ? '; Secure' : ''}`;
+const redirect = (req, res, location, headers = {}) => { res.writeHead(302, { Location: location, 'Cache-Control': 'no-store', ...secHeaders(req), ...headers }); res.end(); };
+route('GET', /^\/auth\/tiktok\/login$/, async (req, res) => {
+  const u = auth.currentUser(req); if (!u) return redirect(req, res, '/sign-in?next=%2Fapp%2Ftiktok');
+  const a = tiktok.startAuthorization(owner(u));
+  if (!a) return redirect(req, res, '/app/tiktok?tiktok=not_configured');
+  redirect(req, res, a.url, { 'Set-Cookie': ttStateCookie(req, a.state, Math.round(tiktok.STATE_TTL_MS / 1000)) });
+});
+route('GET', /^\/auth\/tiktok\/callback$/, async (req, res) => {
+  const q = new URL(req.url, 'http://x').searchParams;
+  const clear = { 'Set-Cookie': ttStateCookie(req, '', 0) };
+  const u = auth.currentUser(req); if (!u) return redirect(req, res, '/sign-in?next=%2Fapp%2Ftiktok', clear);
+  const r = await tiktok.completeAuthorization({ owner: owner(u), code: q.get('code'), state: q.get('state'), cookieState: auth.parseCookies(req)[TT_STATE_COOKIE],
+    error: q.get('error'), errorDescription: q.get('error_description') });
+  log(r.ok ? 'info' : 'error', 'tiktok callback', { status: r.status, detail: r.detail || null, scopes: r.scopes || null });
+  redirect(req, res, `/app/tiktok?tiktok=${encodeURIComponent(r.status)}`, clear);   // the code and tokens never reach the page
+});
 
 // ---- dashboard data, recipients, wishlist, cart, history (signed in)
 route('GET', /^\/api\/dashboard$/, async (req, res) => { const u = needUser(req, res); if (!u) return; const o = owner(u);
@@ -289,7 +318,7 @@ route('GET', /^\/api\/history$/, async (req, res) => { const u = needUser(req, r
   sendJSON(req, res, 200, { ok: true, searches: db.listSearches(o), analyses: db.listAnalyses(o), feedback: db.listFeedback(o) }); });
 route('DELETE', /^\/api\/history\/searches\/([\w-]{8,64})$/, async (req, res, m) => { const u = needUser(req, res); if (!u) return; db.deleteSearch(owner(u), m[1]); sendJSON(req, res, 200, { ok: true }); });
 route('DELETE', /^\/api\/history\/analyses\/([\w-]{8,64})$/, async (req, res, m) => { const u = needUser(req, res); if (!u) return; db.deleteAnalysis(owner(u), m[1]); sendJSON(req, res, 200, { ok: true }); });
-route('DELETE', /^\/api\/my-data$/, async (req, res) => { const u = needUser(req, res); if (!u) return; sendJSON(req, res, 200, { ok: true, deleted: db.deleteAll(owner(u)) }); });
+route('DELETE', /^\/api\/my-data$/, async (req, res) => { const u = needUser(req, res); if (!u) return; await tiktok.disconnect(owner(u)).catch(() => {}); sendJSON(req, res, 200, { ok: true, deleted: db.deleteAll(owner(u)) }); });
 route('POST', /^\/api\/feedback$/, async (req, res) => { const u = needUser(req, res); if (!u) return; const b = await readJSON(req, res); if (!b) return;
   if (!catalog.byId.has(b.productId) || ![1, -1, 0].includes(b.vote)) return fail(req, res, 422, 'Unknown product or invalid vote.');
   db.setFeedback({ clientId: owner(u), searchId: typeof b.searchId === 'string' ? b.searchId.slice(0, 64) : null, productId: b.productId, vote: b.vote }); sendJSON(req, res, 200, { ok: true }); });
@@ -329,6 +358,12 @@ const server = http.createServer(async (req, res) => {
       return fail(req, res, known ? 405 : 404, known ? 'Method not allowed.' : 'Unknown endpoint.');
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+    // TikTok for Developers "URL prefix" verification: serve the signature file TikTok issues, configured by env.
+    const ttFile = (process.env.TIKTOK_VERIFICATION_FILE || '').trim();
+    if (ttFile && /^[\w.-]{1,120}\.txt$/.test(ttFile) && pathname === `/${ttFile}`) {
+      res.writeHead(200, { 'Content-Type': MIME['.txt'], 'Cache-Control': 'no-cache', ...secHeaders(req) });
+      return res.end(process.env.TIKTOK_VERIFICATION_CONTENT || '');
+    }
     if (pathname === '/robots.txt') {
       res.writeHead(200, { 'Content-Type': MIME['.txt'], ...secHeaders(req) });
       return res.end(`User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /api/\nDisallow: /research\nDisallow: /auth/\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`);

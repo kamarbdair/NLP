@@ -54,11 +54,39 @@ Google decides whether and when to index a site. Indexing usually takes days to 
 - `robots.txt` keeps private pages (`/app`, `/api`, `/research`) out of the index.
 - Pages are responsive and the fonts are self-hosted.
 
-## 4. Optional: Sign in with TikTok
+## 4. Sign in with TikTok (Login Kit + Display API)
 
-Register an app at <https://developers.tiktok.com> and add Login Kit and the Display API with the scopes `user.info.basic` and `video.list`. Set the redirect URI to `https://<domain>/auth/tiktok/callback`, then add `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` and `TIKTOK_REDIRECT_URI` to the variables. TikTok reviews apps before they can be used by the public. Until the app is approved and configured, the button on the TikTok page is disabled, and the other three input methods work as normal.
+Checked against TikTok for Developers documentation in December 2026. Until all variables below are set, the button stays disabled and the other three TikTok Analyzer methods (captions, video links, data file) work as before.
+
+**What it can read.** With `user.info.basic` the display name and avatar; with `video.list` the title and description of the account's own **public** video posts (GiftCompass reads the newest 60); with `user.info.profile`, if you choose to request it, the bio. TikTok's APIs give no access to likes, reposts, favourites, watch history, follows, private videos or messages. TikTok's Data Portability API (activity data) only covers users in the EEA and UK and needs separate approval, so it is not used.
+
+**How it works.** `/auth/tiktok/login` (signed-in users only) creates a random single-use `state` (10 minutes), stores it server-side against the GiftCompass account and in an HttpOnly `gc_tt_state` cookie, and redirects to `https://www.tiktok.com/v2/auth/authorize/`. `/auth/tiktok/callback` checks the state against the cookie and the account, exchanges the code at `https://open.tiktokapis.com/v2/oauth/token/`, and stores the tokens in the `tiktok_accounts` table encrypted with AES-256-GCM. Access tokens last 2 hours and are refreshed automatically; refresh tokens last 180 days and change on every refresh, and each new one is written to disk immediately. When you click Analyze, the server reads the profile (`GET /v2/user/info/`) and the public videos (`POST /v2/video/list/`) using only the scopes the person granted, and sends the text to the interest engine. The text is not stored. Disconnect, *Delete my data* and account deletion revoke the token at TikTok (`/v2/oauth/revoke/`) and delete it. Tokens and the client secret never reach the browser.
+
+### 4.1 TikTok Developer Portal (manual)
+1. Create a developer account at <https://developers.tiktok.com> (an organization is recommended). Go to **Manage apps → Connect an app**.
+2. **App details:** your own name and icon (1024×1024 PNG or JPG; no TikTok logo), a category, and a description (users see it on the consent screen). Terms of Service URL `https://<domain>/terms`, Privacy Policy URL `https://<domain>/privacy`. Platform **Web**, with the website URL `https://<domain>/`.
+3. **Products:** add **Login Kit**. In its settings, add the redirect URI `https://<domain>/auth/tiktok/callback` (https, exact, no query string or `#`; up to 10 URIs, so you can add a staging domain as well). Add **Display API** if the portal lists `video.list` under it.
+4. **Scopes:** `user.info.basic` and `video.list`. Add `user.info.profile` only if you also set it in `TIKTOK_SCOPES` and will justify it in review. Remove anything else.
+5. **Sandbox (testing before review):** switch the app to **Sandbox**, create a sandbox, configure the same products, scopes and redirect URI, and **Apply changes**. Under **Sandbox settings → Target users**, add up to 10 TikTok accounts you can log in to. Only those accounts can sign in while you use Sandbox credentials. Each sandbox has its own client key and secret.
+6. **Production (for everyone):**
+   - **URL properties:** verify the Terms, Privacy and website URLs. For URL-prefix verification, put the signature file's name and contents in `TIKTOK_VERIFICATION_FILE` / `TIKTOK_VERIFICATION_CONTENT` and redeploy.
+   - **App review:** in the **App review** section, explain how each product and scope is used, then upload a demo video. The video must be recorded with the Sandbox on the same domain and show the full flow: Continue with TikTok, consent, connected account, analysis, recommendations, disconnect.
+   - **Submit for review.** TikTok decides whether and when to approve; it says it does not approve apps that are still in development or testing.
+   - **After approval,** replace the Sandbox key and secret on Railway with the production ones.
+
+### 4.2 Railway variables (service → Variables)
+| Variable | Value |
+|---|---|
+| `TIKTOK_CLIENT_KEY` | Client key (Sandbox or Production) |
+| `TIKTOK_CLIENT_SECRET` | Client secret (Sandbox or Production) |
+| `TIKTOK_REDIRECT_URI` | `https://<domain>/auth/tiktok/callback`, identical to the portal |
+| `TIKTOK_SCOPES` | `user.info.basic,video.list` (only scopes enabled on the app) |
+| `TIKTOK_TOKEN_KEY` | output of `openssl rand -base64 32`; keep it stable, because changing it disconnects every account |
+| `BASE_URL` | `https://<domain>` |
+
+Tokens are stored in the SQLite database on the `/data` volume. Check that the server logs show `tiktok callback` with `"status":"connected"` after a test sign-in.
 
 ## 5. Testing
 
-- `npm test`: 37 tests. They cover accounts and sessions, CSRF, protected routes, recommendations, the cart and wishlist, isolation between accounts, the TikTok analyzer (consent, English and Arabic negation, raw text never stored), admin-only research, the SEO endpoints and error handling.
+- `npm test`: 47 tests. They cover accounts and sessions, CSRF, protected routes, recommendations, the cart and wishlist, isolation between accounts, the TikTok analyzer (consent, English and Arabic negation, raw text never stored), Sign in with TikTok (state/CSRF checks, token exchange, encrypted storage, refresh and rotation, scope handling, revocation; run against a local stand-in for TikTok, so a real Sandbox sign-in is still needed), admin-only research, the SEO endpoints and error handling.
 - **Browser end-to-end test** (Playwright, desktop and iPhone 13 viewport). It runs through: the home page, browsing and filtering, a product page, registration, the full questionnaire with validation and Edit, results within the budget, the wishlist and cart, the TikTok analyzer, the dashboard, history and saved people, sign-out and the route guard, and mobile layout and menu. The script is in `scripts/e2e.js`. Run it with `BASE=http://localhost:3000 node scripts/e2e.js` against a running server; it needs the `playwright` package.

@@ -49,7 +49,11 @@ const MIGRATIONS = [
      created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
    CREATE INDEX IF NOT EXISTS idx_recipients_owner ON recipients(owner);
    CREATE TABLE IF NOT EXISTS cart (owner TEXT NOT NULL, product_id TEXT NOT NULL, qty INTEGER NOT NULL, added_at TEXT NOT NULL, PRIMARY KEY(owner, product_id));
-   ALTER TABLE searches ADD COLUMN recipient_id TEXT;`
+   ALTER TABLE searches ADD COLUMN recipient_id TEXT;`,
+  // v3: connected TikTok accounts (Login Kit). Tokens are AES-256-GCM encrypted by src/tiktok.js before they get here.
+  `CREATE TABLE IF NOT EXISTS tiktok_accounts (owner TEXT PRIMARY KEY, open_id TEXT NOT NULL, scope TEXT NOT NULL,
+     access_token_enc TEXT NOT NULL, access_expires_at INTEGER NOT NULL, refresh_token_enc TEXT NOT NULL, refresh_expires_at INTEGER NOT NULL,
+     display_name TEXT, avatar_url TEXT, connected_at TEXT NOT NULL, updated_at TEXT NOT NULL)`
 ];
 
 async function init() {
@@ -210,11 +214,26 @@ function cartAdd(owner, productId, qty = 1) {
 function listCart(owner) { return all('SELECT product_id AS productId, qty, added_at AS addedAt FROM cart WHERE owner = ? ORDER BY added_at', [owner]); }
 function clearCart(owner) { run('DELETE FROM cart WHERE owner = ?', [owner]); }
 
+/* ---------------- connected TikTok accounts ---------------- */
+// Written to disk immediately (not debounced): TikTok rotates the refresh token on every refresh, so losing a
+// write would leave only a dead refresh token and force the user to reconnect.
+function tiktokGet(owner) {
+  const r = one('SELECT * FROM tiktok_accounts WHERE owner = ?', [owner]);
+  return r && { openId: r.open_id, scope: r.scope, accessTokenEnc: r.access_token_enc, accessExpiresAt: r.access_expires_at, refreshTokenEnc: r.refresh_token_enc,
+    refreshExpiresAt: r.refresh_expires_at, displayName: r.display_name, avatarUrl: r.avatar_url, connectedAt: r.connected_at, updatedAt: r.updated_at };
+}
+function tiktokSave(owner, a) {
+  db.run('INSERT OR REPLACE INTO tiktok_accounts VALUES (?,?,?,?,?,?,?,?,?,?,?)', [owner, a.openId, a.scope, a.accessTokenEnc, a.accessExpiresAt, a.refreshTokenEnc,
+    a.refreshExpiresAt, a.displayName || null, a.avatarUrl || null, a.connectedAt || now(), a.updatedAt || now()]);
+  flush();
+}
+function tiktokRemove(owner) { db.run('DELETE FROM tiktok_accounts WHERE owner = ?', [owner]); flush(); }
+
 function deleteSearch(clientId, id) { run('DELETE FROM searches WHERE client_id = ? AND id = ?', [clientId, id]); run('DELETE FROM feedback WHERE client_id = ? AND search_id = ?', [clientId, id]); }
 function deleteAnalysis(clientId, id) { run('DELETE FROM analyses WHERE client_id = ? AND id = ?', [clientId, id]); }
 function deleteAll(owner) {
   const counts = {};
-  for (const [t, col] of [['searches', 'client_id'], ['analyses', 'client_id'], ['feedback', 'client_id'], ['saved', 'client_id'], ['recipients', 'owner'], ['cart', 'owner']]) {
+  for (const [t, col] of [['searches', 'client_id'], ['analyses', 'client_id'], ['feedback', 'client_id'], ['saved', 'client_id'], ['recipients', 'owner'], ['cart', 'owner'], ['tiktok_accounts', 'owner']]) {
     counts[t] = one(`SELECT COUNT(*) AS n FROM ${t} WHERE ${col} = ?`, [owner]).n;
     db.run(`DELETE FROM ${t} WHERE ${col} = ?`, [owner]);
   }
@@ -222,7 +241,7 @@ function deleteAll(owner) {
   return counts;
 }
 function counts() {
-  return Object.fromEntries(['users', 'sessions', 'recipients', 'searches', 'analyses', 'feedback', 'saved', 'cart'].map((t) => [t, one(`SELECT COUNT(*) AS n FROM ${t}`).n]));
+  return Object.fromEntries(['users', 'sessions', 'recipients', 'searches', 'analyses', 'feedback', 'saved', 'cart', 'tiktok_accounts'].map((t) => [t, one(`SELECT COUNT(*) AS n FROM ${t}`).n]));
 }
 
 module.exports = {
@@ -231,5 +250,6 @@ module.exports = {
   saveRecipient, listRecipients, getRecipient, deleteRecipient,
   addSearch, listSearches, getSearch, addAnalysis, listAnalyses,
   setFeedback, listFeedback, feedbackSummary, save, unsave, listSaved, cartSet, cartAdd, listCart, clearCart,
+  tiktokGet, tiktokSave, tiktokRemove,
   deleteSearch, deleteAnalysis, deleteAll, counts
 };

@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/engine.test.js test/nlp.test.js test/recommender.test.js test/api.test.js",
+    "test": "node --test test/engine.test.js test/nlp.test.js test/recommender.test.js test/api.test.js test/tiktok-oauth.test.js",
     "evaluate": "node scripts/evaluate.js",
     "build:products": "node scripts/build-products.js",
     "build:catalog": "node scripts/build-catalog.js",

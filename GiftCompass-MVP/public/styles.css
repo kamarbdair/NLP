@@ -281,3 +281,11 @@ th { background: var(--soft); } tr.best td { background: var(--sage); font-weigh
   .bar { grid-template-columns: 1fr 1fr 44px; }
   .dash-hero { padding: 26px; }
 }
+
+/* TikTok Login Kit (official "Continue with TikTok" button asset, used unmodified) */
+.tt-login { display: inline-block; margin: 6px 0 12px; border-radius: 4px; line-height: 0; }
+.tt-login img { display: block; max-width: 100%; height: auto; }
+.tt-login:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tt-account { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); }
+.tt-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; background: #fff; }
+.tt-avatar-empty { display: grid; place-items: center; font-size: 1.3rem; color: var(--muted); border: 1px solid var(--line); }
