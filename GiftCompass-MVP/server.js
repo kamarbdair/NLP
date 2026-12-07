@@ -385,8 +385,16 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+function logTikTokConfig() {
+  const r = tiktok.configReport();   // never contains the client key, client secret or token key
+  if (r.status === 'on') log('info', 'Sign in with TikTok: on', { scopes: r.scopes, redirectUri: r.redirectUri });
+  else if (r.status === 'off') log('info', 'Sign in with TikTok: off (no TIKTOK_* variables set)');
+  else log('error', 'Sign in with TikTok: off, configuration incomplete', { variablesSet: r.variablesSet, problems: r.problems });
+}
+
 async function start(port = PORT) {
   await db.init();
+  logTikTokConfig();
   return new Promise((resolve) => server.listen(port, '0.0.0.0', () => {
     log('info', `GiftCompass running on port ${server.address().port}`, { db: db.DB_PATH, products: catalog.products.length, env: process.env.NODE_ENV || 'development' });
     catalog.ensureEmbeddings().then((ok) => log('info', ok ? `Sentence-BERT ready (${emb.state.source}); ${catalog.products.length} products embedded in ${catalog.embeddingMs} ms` : `Sentence-BERT unavailable: ${emb.state.error}. BM25 fallback in use.`)).catch(() => {});

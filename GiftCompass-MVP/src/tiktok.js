@@ -98,10 +98,32 @@ const SUPPORTED_SCOPES = ['user.info.basic', 'user.info.profile', 'video.list'];
 const STATE_TTL_MS = 10 * 60 * 1000;
 const REFRESH_MARGIN_MS = 5 * 60 * 1000;   // refresh access tokens that expire within 5 minutes
 const MAX_VIDEO_PAGES = 3;                 // 3 x 20 = the 60 most recent public posts
+const CALLBACK_PATH = '/auth/tiktok/callback';   // must match the route in server.js and the URI registered with TikTok
+const API_TIMEOUT_MS = 8000;               // every request to TikTok (token, refresh, revoke, user info, video list)
+let apiTimeoutMs = API_TIMEOUT_MS;
 
 let http = (...a) => globalThis.fetch(...a);
 /** Test seam only: lets the automated tests point the client at a local stand-in for TikTok. */
 function __setFetch(fn) { http = fn || ((...a) => globalThis.fetch(...a)); }
+/** Test seam only: shortens the request timeout so timeout handling can be tested quickly. */
+function __setTimeoutMs(ms) { apiTimeoutMs = ms || API_TIMEOUT_MS; }
+
+/** One request to TikTok with a hard timeout covering the response body too. Returns { res, json }. */
+async function tiktokFetch(url, init) {
+  const signal = AbortSignal.timeout(apiTimeoutMs);
+  let res, text;
+  try {
+    res = await http(url, { ...init, signal });
+    text = await res.text();
+  } catch (e) {
+    if (e && (e.name === 'TimeoutError' || e.name === 'AbortError' || signal.aborted)) throw new TikTokError('TikTok did not respond in time. Please try again.', { code: 'timeout' });
+    throw new TikTokError(`Could not reach TikTok (${String((e && e.message) || e).slice(0, 80)}).`, { code: 'network' });
+  }
+  if (!text || !text.trim()) return { res, json: {} };   // e.g. /v2/oauth/revoke/ answers success with an empty body
+  try { return { res, json: JSON.parse(text) }; } catch {
+    throw new TikTokError(`TikTok returned an unexpected response (HTTP ${res.status}).`, { code: `bad_response_${res.status}` });
+  }
+}
 
 let store = null;   // { get(owner), save(owner, row), remove(owner) } supplied by server.js (SQLite)
 function useStore(s) { store = s; }
@@ -112,12 +134,27 @@ class TikTokError extends Error {
 
 function parseScopes(str) { return String(str || '').split(',').map((s) => s.trim()).filter(Boolean); }
 
+/**
+ * The redirect URI must be exactly https://<host>/auth/tiktok/callback: https, no trailing slash, no query
+ * string or fragment, no credentials, and the path our callback route serves. Returns a problem or null.
+ * The message never repeats the configured value.
+ */
+function redirectProblem(uri) {
+  let u;
+  try { u = new URL(uri); } catch { return 'TIKTOK_REDIRECT_URI is not a valid absolute URL'; }
+  if (u.protocol !== 'https:') return 'TIKTOK_REDIRECT_URI must use https://';
+  if (u.username || u.password) return 'TIKTOK_REDIRECT_URI must not contain credentials';
+  if (u.pathname !== CALLBACK_PATH) return `TIKTOK_REDIRECT_URI must use the path ${CALLBACK_PATH} exactly (no trailing slash)`;
+  if (uri !== `${u.origin}${u.pathname}`) return 'TIKTOK_REDIRECT_URI must not have a query string, fragment or other extra characters';
+  return null;
+}
+
 function loginKitConfig() {
   const env = process.env;
   const key = (env.TIKTOK_CLIENT_KEY || '').trim();
   const secret = (env.TIKTOK_CLIENT_SECRET || '').trim();
   const base = (env.BASE_URL || '').trim().replace(/\/$/, '');
-  const redirect = (env.TIKTOK_REDIRECT_URI || (base ? `${base}/auth/tiktok/callback` : '')).trim();
+  const redirect = (env.TIKTOK_REDIRECT_URI || (base ? `${base}${CALLBACK_PATH}` : '')).trim();
   const requested = parseScopes(env.TIKTOK_SCOPES || 'user.info.basic,video.list');
   const scopes = requested.filter((s) => SUPPORTED_SCOPES.includes(s));
   let tokenKey = null;
@@ -126,7 +163,7 @@ function loginKitConfig() {
   if (!key) problems.push('TIKTOK_CLIENT_KEY is not set');
   if (!secret) problems.push('TIKTOK_CLIENT_SECRET is not set');
   if (!redirect) problems.push('TIKTOK_REDIRECT_URI (or BASE_URL) is not set');
-  else if (!/^https:\/\/[^/?#]+\/[^?#]*$/.test(redirect)) problems.push('TIKTOK_REDIRECT_URI must be an absolute https:// URL with no query string or fragment');
+  else { const bad = redirectProblem(redirect); if (bad) problems.push(bad); }
   if (!tokenKey) problems.push('TIKTOK_TOKEN_KEY must be 32 random bytes, base64-encoded (openssl rand -base64 32)');
   if (!scopes.includes('user.info.basic')) problems.push('TIKTOK_SCOPES must include user.info.basic');
   const unsupported = requested.filter((s) => !SUPPORTED_SCOPES.includes(s));
@@ -134,6 +171,19 @@ function loginKitConfig() {
   const configured = problems.length === 0 && !!store;
   return { configured, key, secret, redirect, scopes, tokenKey, problems,
     reason: configured ? null : 'Sign in with TikTok is not switched on for this site yet.' };
+}
+
+const TIKTOK_VARS = ['TIKTOK_CLIENT_KEY', 'TIKTOK_CLIENT_SECRET', 'TIKTOK_REDIRECT_URI', 'TIKTOK_TOKEN_KEY', 'TIKTOK_SCOPES'];
+/**
+ * Start-up summary of the Login Kit configuration, safe to log: it reports which variables are present
+ * and what is wrong, but never the client key, client secret or token key values.
+ */
+function configReport() {
+  const c = loginKitConfig();
+  const present = TIKTOK_VARS.filter((k) => (process.env[k] || '').trim());
+  if (c.configured) return { status: 'on', scopes: c.scopes, redirectUri: c.redirect, problems: [] };
+  if (!present.length) return { status: 'off', problems: [] };
+  return { status: 'incomplete', variablesSet: present, problems: c.problems };
 }
 
 /* ---- token encryption (AES-256-GCM, bound to the owning GiftCompass account) ---- */
@@ -177,12 +227,8 @@ function checkState({ state, cookieState, owner }) {
 }
 
 async function tokenRequest(c, params) {
-  let res, j;
-  try {
-    res = await http(`${API}/v2/oauth/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Cache-Control': 'no-cache' },
-      body: new URLSearchParams({ client_key: c.key, client_secret: c.secret, ...params }) });
-    j = await res.json();
-  } catch (e) { throw new TikTokError(`Could not reach TikTok (${String(e.message || e).slice(0, 80)}).`, { code: 'network' }); }
+  const { res, json: j } = await tiktokFetch(`${API}/v2/oauth/token/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Cache-Control': 'no-cache' },
+    body: new URLSearchParams({ client_key: c.key, client_secret: c.secret, ...params }) });
   if (!j || !j.access_token) {
     const err = (j && j.error) || `http_${res.status}`;
     throw new TikTokError((j && j.error_description) || 'TikTok did not return an access token.', { code: err, logId: j && j.log_id, reconnect: err === 'invalid_grant' });
@@ -256,11 +302,7 @@ async function accessToken(owner, { force = false } = {}) {
 async function apiCall(owner, path, init = {}) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const token = await accessToken(owner, { force: attempt > 0 });
-    let res, j;
-    try {
-      res = await http(`${API}${path}`, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${token}` } });
-      j = await res.json();
-    } catch (e) { throw new TikTokError(`Could not reach TikTok (${String(e.message || e).slice(0, 80)}).`, { code: 'network' }); }
+    const { res, json: j } = await tiktokFetch(`${API}${path}`, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${token}` } });
     const code = j && j.error && j.error.code;
     if (code === 'access_token_invalid' && attempt === 0) continue;
     if (code && code !== 'ok') {
@@ -325,7 +367,7 @@ function accountStatus(owner) {
 
 async function revokeRow(owner, row, c) {
   let token; try { token = unseal(row.accessTokenEnc, owner, c.tokenKey); } catch { return false; }
-  const res = await http(`${API}/v2/oauth/revoke/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Cache-Control': 'no-cache' },
+  const { res } = await tiktokFetch(`${API}/v2/oauth/revoke/`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Cache-Control': 'no-cache' },
     body: new URLSearchParams({ client_key: c.key, client_secret: c.secret, token }) });
   return res.ok;
 }
@@ -341,5 +383,5 @@ async function disconnect(owner) {
 }
 
 module.exports = { fetchOEmbed, parseExport, classifyUrl,
-  loginKitConfig, useStore, startAuthorization, completeAuthorization, accountStatus, accountTexts, fetchProfile, disconnect,
+  loginKitConfig, configReport, redirectProblem, CALLBACK_PATH, API_TIMEOUT_MS, __setTimeoutMs, useStore, startAuthorization, completeAuthorization, accountStatus, accountTexts, fetchProfile, disconnect,
   TikTokError, STATE_TTL_MS, __setFetch, _internal: { seal, unseal, accessToken, pendingStates } };

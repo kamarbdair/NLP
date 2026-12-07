@@ -33,15 +33,19 @@ function client() {
 }
 
 /* ---- stand-in for open.tiktokapis.com ---- */
-const T = { calls: [], seq: 0, refreshTokens: new Set(), accessTokens: new Set(), scope: 'user.info.basic,video.list', failRefresh: null, invalidateNextApiCall: false, videos: [], revoked: [] };
+const T = { hang: null, calls: [], seq: 0, refreshTokens: new Set(), accessTokens: new Set(), scope: 'user.info.basic,video.list', failRefresh: null, invalidateNextApiCall: false, videos: [], revoked: [] };
 function issue(prefix) { const t = `${prefix}.${++T.seq}.${Math.random().toString(36).slice(2)}`; (prefix === 'rft' ? T.refreshTokens : T.accessTokens).add(t); return t; }
 function tokenResponse() { return { access_token: issue('act'), expires_in: 7200, refresh_token: issue('rft'), refresh_expires_in: 15552000, open_id: 'open-id-123', scope: T.scope, token_type: 'Bearer' }; }
-const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
+const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body, text: async () => (body === undefined ? '' : typeof body === 'string' ? body : JSON.stringify(body)) });
 async function fakeTikTok(input, init = {}) {
   const u = new URL(String(input));
   const form = init.body instanceof URLSearchParams ? Object.fromEntries(init.body) : null;
   const auth = (init.headers && init.headers.Authorization) || '';
-  T.calls.push({ path: u.pathname, query: u.search, form, auth, body: typeof init.body === 'string' ? JSON.parse(init.body) : null });
+  T.calls.push({ path: u.pathname, query: u.search, form, auth, body: typeof init.body === 'string' ? JSON.parse(init.body) : null, hasSignal: init.signal instanceof AbortSignal });
+  if (T.html && T.html.test(u.pathname)) return reply(502, '<html><body>Bad gateway</body></html>');
+  if (T.hang && T.hang.test(u.pathname)) {   // simulate TikTok never answering: only the caller's timeout can end this
+    return new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true }));
+  }
   assert.equal(u.origin, 'https://open.tiktokapis.com', 'only TikTok API host is called');
   if (u.pathname === '/v2/oauth/token/') {
     assert.equal(init.method, 'POST'); assert.equal(init.headers['Content-Type'], 'application/x-www-form-urlencoded');
@@ -59,7 +63,7 @@ async function fakeTikTok(input, init = {}) {
     }
     return reply(400, { error: 'unsupported_grant_type' });
   }
-  if (u.pathname === '/v2/oauth/revoke/') { T.revoked.push(form.token); T.accessTokens.delete(form.token); return reply(200, {}); }
+  if (u.pathname === '/v2/oauth/revoke/') { T.revoked.push(form.token); T.accessTokens.delete(form.token); return reply(200, T.revokeBody); }
   const token = auth.replace(/^Bearer /, '');
   if (T.invalidateNextApiCall) { T.invalidateNextApiCall = false; return reply(401, { data: {}, error: { code: 'access_token_invalid', message: 'expired', log_id: 'L4' } }); }
   if (!T.accessTokens.has(token)) return reply(401, { data: {}, error: { code: 'access_token_invalid', message: 'bad token', log_id: 'L5' } });
@@ -102,7 +106,7 @@ const COFFEE_VIDEOS = Array.from({ length: 25 }, (_, i) => ({ id: String(9000 + 
 
 test.before(async () => { tiktok.__setFetch(fakeTikTok); await start(0); url = `http://127.0.0.1:${server.address().port}`; });
 test.after(() => { tiktok.__setFetch(null); server.close(); });
-test.beforeEach(() => { Object.assign(T, { calls: [], scope: 'user.info.basic,video.list', failRefresh: null, invalidateNextApiCall: false, videos: COFFEE_VIDEOS, revoked: [] }); });
+test.beforeEach(() => { tiktok.__setTimeoutMs(null); Object.assign(T, { revokeBody: {}, html: null, hang: null, calls: [], scope: 'user.info.basic,video.list', failRefresh: null, invalidateNextApiCall: false, videos: COFFEE_VIDEOS, revoked: [] }); });
 
 test('configuration is validated and incomplete setups stay disabled', () => {
   const saved = { ...process.env };
@@ -303,4 +307,131 @@ test('existing analyzer methods are unchanged and client-supplied "TikTok" text 
   assert.equal(spoof.status, 422, 'the removed sessionTexts field is ignored');
   const none = await c.post('/api/tiktok/analyze', { consent: true, tiktokAccount: true });
   assert.equal(none.status, 422); assert.match(none.data.sources[0].error, /No TikTok account is connected/);
+});
+
+/* ---------- fix 1: 8-second timeouts on every TikTok request ---------- */
+test('every TikTok request carries an 8-second timeout signal', async () => {
+  assert.equal(tiktok.API_TIMEOUT_MS, 8000);
+  const { c } = await signedIn('Signals');
+  await connect(c);                                                 // token exchange + user info
+  await c.post('/api/tiktok/analyze', { consent: true, tiktokAccount: true });   // user info + video list
+  await c.post('/api/tiktok/disconnect', {});                       // revoke
+  const paths = new Set(T.calls.map((x) => x.path));
+  for (const p of ['/v2/oauth/token/', '/v2/user/info/', '/v2/video/list/', '/v2/oauth/revoke/']) assert.ok(paths.has(p), `${p} was exercised`);
+  assert.ok(T.calls.length > 0 && T.calls.every((x) => x.hasSignal), 'all requests have an abort signal');
+});
+
+test('a TikTok request that never answers is cut off by the timeout everywhere', async () => {
+  tiktok.__setTimeoutMs(60);                       // same code path as the 8 s production timeout, shortened for the test
+  const { c, owner } = await signedIn('Slow');
+  // token exchange hangs -> callback still answers, with a failure status
+  T.hang = /^\/v2\/oauth\/token\/$/;
+  let t0 = Date.now();
+  const cb = await connect(c);
+  assert.match(cb.location, /tiktok=token_exchange_failed/); assert.ok(Date.now() - t0 < 3000);
+  assert.equal(db.tiktokGet(owner), null);
+  // connect normally, then the video list hangs -> analyze answers with a clear error
+  T.hang = null; await connect(c);
+  T.hang = /^\/v2\/video\/list\/$/;
+  t0 = Date.now();
+  const a = await c.post('/api/tiktok/analyze', { consent: true, tiktokAccount: true });
+  assert.equal(a.status, 422); assert.match(a.data.sources[0].error, /did not respond in time/); assert.ok(Date.now() - t0 < 3000);
+  // a refresh that hangs times out without deleting the connection (it may be a TikTok outage)
+  T.hang = /^\/v2\/oauth\/token\/$/;
+  db.tiktokSave(owner, { ...db.tiktokGet(owner), accessExpiresAt: 0 });
+  await assert.rejects(tiktok._internal.accessToken(owner), (e) => e.code === 'timeout' && !e.reconnect);
+  assert.ok(db.tiktokGet(owner), 'connection kept after a timeout');
+  // revoke hangs -> disconnect and account deletion still finish and the tokens are deleted
+  T.hang = /^\/v2\/oauth\/revoke\/$/;
+  const d = await c.post('/api/tiktok/disconnect', {});
+  assert.equal(d.status, 200); assert.equal(d.data.revoked, false); assert.equal(db.tiktokGet(owner), null);
+  T.hang = null; await connect(c); T.hang = /^\/v2\/oauth\/revoke\/$/;
+  assert.equal((await c.del('/api/account')).status, 200); assert.equal(db.tiktokGet(owner), null);
+});
+
+/* ---------- fix 3: exact redirect URI ---------- */
+test('TIKTOK_REDIRECT_URI must be exactly https://<host>/auth/tiktok/callback', () => {
+  const ok = ['https://nlp-production-fb17f7a1.up.railway.app/auth/tiktok/callback', 'https://staging.example.com:8443/auth/tiktok/callback'];
+  for (const u of ok) assert.equal(tiktok.redirectProblem(u), null, u);
+  const bad = {
+    'https://nlp-production-fb17f7a1.up.railway.app/auth/tiktok/callback/': /no trailing slash/,
+    'https://x.example/auth/tiktok/callbacks': /path \/auth\/tiktok\/callback exactly/,
+    'https://x.example/callback': /path/,
+    'https://x.example/app/auth/tiktok/callback': /path/,
+    'https://x.example/auth/tiktok/callback?x=1': /query string/,
+    'https://x.example/auth/tiktok/callback?': /query string/,
+    'https://x.example/auth/tiktok/callback#top': /query string, fragment/,
+    'http://x.example/auth/tiktok/callback': /https/,
+    'https://user:pw@x.example/auth/tiktok/callback': /credentials/,
+    'x.example/auth/tiktok/callback': /valid absolute URL/
+  };
+  for (const [u, re] of Object.entries(bad)) assert.match(tiktok.redirectProblem(u) || 'ACCEPTED', re, u);
+  const saved = process.env.TIKTOK_REDIRECT_URI;
+  try {
+    process.env.TIKTOK_REDIRECT_URI = 'https://giftcompass.example/auth/tiktok/callback/';
+    const c = tiktok.loginKitConfig();
+    assert.equal(c.configured, false, 'a trailing slash disables the feature instead of failing at the callback');
+    assert.ok(!c.problems.join(' ').includes('giftcompass.example'), 'the configured value is not echoed');
+    delete process.env.TIKTOK_REDIRECT_URI; process.env.BASE_URL = 'https://shop.example/sub';
+    assert.equal(tiktok.loginKitConfig().configured, false, 'a BASE_URL with a path cannot produce a valid callback');
+  } finally { process.env.TIKTOK_REDIRECT_URI = saved; delete process.env.BASE_URL; }
+});
+
+/* ---------- fix 2: start-up configuration log without secrets ---------- */
+test('configReport says on / off / incomplete and never contains secret values', () => {
+  const saved = { ...process.env };
+  try {
+    const on = tiktok.configReport();
+    assert.equal(on.status, 'on'); assert.deepEqual(on.scopes, ['user.info.basic', 'video.list']);
+    for (const k of ['TIKTOK_CLIENT_KEY', 'TIKTOK_CLIENT_SECRET', 'TIKTOK_TOKEN_KEY']) assert.ok(!JSON.stringify(on).includes(process.env[k]), `${k} value not in report`);
+    process.env.TIKTOK_REDIRECT_URI = 'https://giftcompass.example/wrong';
+    const inc = tiktok.configReport();
+    assert.equal(inc.status, 'incomplete'); assert.ok(inc.problems.some((p) => /path/.test(p)));
+    assert.ok(inc.variablesSet.includes('TIKTOK_CLIENT_SECRET'), 'reports which variables are set');
+    for (const k of ['TIKTOK_CLIENT_KEY', 'TIKTOK_CLIENT_SECRET', 'TIKTOK_TOKEN_KEY']) assert.ok(!JSON.stringify(inc).includes(saved[k]), `${k} value not in report`);
+    for (const k of ['TIKTOK_CLIENT_KEY', 'TIKTOK_CLIENT_SECRET', 'TIKTOK_REDIRECT_URI', 'TIKTOK_TOKEN_KEY', 'TIKTOK_SCOPES']) delete process.env[k];
+    assert.deepEqual(tiktok.configReport(), { status: 'off', problems: [] });
+  } finally { Object.assign(process.env, saved); }
+});
+
+test('the server logs the TikTok configuration at start-up without secrets', async () => {
+  const { spawn } = require('node:child_process');
+  const path = require('node:path');
+  const SECRET = 'startup_secret_value_should_never_print'; const KEY = 'startup_client_key_value';
+  const TOKEN_KEY = Buffer.alloc(32, 3).toString('base64');
+  const run = (extraEnv) => new Promise((resolve, reject) => {
+    const env = { PATH: process.env.PATH, GC_DB_PATH: ':memory:', GC_OFFLINE: '1', GC_EMBEDDINGS: 'off', PORT: '0', ...extraEnv };
+    const child = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env });
+    let out = '';
+    const done = () => { child.kill(); resolve(out); };
+    const timer = setTimeout(() => { child.kill(); reject(new Error(`no TikTok log line:\n${out}`)); }, 15000);
+    const onData = (d) => { out += d; if (/Sign in with TikTok/.test(out)) { clearTimeout(timer); setTimeout(done, 50); } };
+    child.stdout.on('data', onData); child.stderr.on('data', onData);
+  });
+  const off = await run({});
+  assert.match(off, /"msg":"Sign in with TikTok: off \(no TIKTOK_\* variables set\)"/);
+  const incomplete = await run({ TIKTOK_CLIENT_KEY: KEY, TIKTOK_CLIENT_SECRET: SECRET, TIKTOK_REDIRECT_URI: 'https://giftcompass.example/auth/tiktok/callback/' });
+  const line = incomplete.split('\n').find((l) => l.includes('Sign in with TikTok'));
+  const j = JSON.parse(line);
+  assert.equal(j.level, 'error'); assert.match(j.msg, /configuration incomplete/);
+  assert.ok(j.problems.some((p) => /TIKTOK_TOKEN_KEY/.test(p)) && j.problems.some((p) => /trailing slash/.test(p)));
+  assert.deepEqual(j.variablesSet, ['TIKTOK_CLIENT_KEY', 'TIKTOK_CLIENT_SECRET', 'TIKTOK_REDIRECT_URI']);
+  assert.ok(!incomplete.includes(SECRET) && !incomplete.includes(KEY), 'no key or secret value in the log');
+  const on = await run({ TIKTOK_CLIENT_KEY: KEY, TIKTOK_CLIENT_SECRET: SECRET, TIKTOK_TOKEN_KEY: TOKEN_KEY, TIKTOK_REDIRECT_URI: 'https://giftcompass.example/auth/tiktok/callback' });
+  assert.match(on, /"msg":"Sign in with TikTok: on","scopes":\["user.info.basic","video.list"\],"redirectUri":"https:\/\/giftcompass.example\/auth\/tiktok\/callback"/);
+  for (const v of [SECRET, KEY, TOKEN_KEY]) assert.ok(!on.includes(v), 'no credential in the log');
+});
+
+test('empty and non-JSON TikTok responses are handled (revoke with empty body; HTML error pages)', async () => {
+  const { c, owner } = await signedIn('Bodies');
+  await connect(c);
+  T.revokeBody = undefined;                        // TikTok documents an empty body for a successful revoke
+  const d = await c.post('/api/tiktok/disconnect', {});
+  assert.equal(d.data.revoked, true, 'an empty 200 body counts as revoked'); assert.equal(db.tiktokGet(owner), null);
+  T.html = /^\/v2\/oauth\/token\/$/;               // e.g. a 502 HTML page from a proxy
+  const { state } = await beginLogin(c);
+  assert.match((await c.get(`/auth/tiktok/callback?code=good-code&state=${state}`)).location, /tiktok=token_exchange_failed/);
+  T.html = null; await connect(c); T.html = /^\/v2\/video\/list\/$/;
+  const a = await c.post('/api/tiktok/analyze', { consent: true, tiktokAccount: true });
+  assert.equal(a.status, 422); assert.match(a.data.sources[0].error, /unexpected response \(HTTP 502\)/);
 });
