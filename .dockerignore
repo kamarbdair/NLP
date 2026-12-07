@@ -1,0 +1,10 @@
+.git
+README.md
+GiftCompass-MVP/node_modules
+GiftCompass-MVP/models
+GiftCompass-MVP/data/giftcompass.db*
+GiftCompass-MVP/.env
+GiftCompass-MVP/.env.*
+GiftCompass-MVP/docs/screenshots
+GiftCompass-MVP/docs/archive-mvp-v0.2
+**/*.log

@@ -6,7 +6,7 @@ GiftCompass is a single Node.js process. It needs persistent storage for two thi
 
 1. Sign in at <https://railway.com> with GitHub. A Hobby plan or trial is needed for an always-on service with a volume.
 2. **New Project → Deploy from GitHub repo**, then choose the repository.
-3. Open the service, go to **Settings → Source → Root Directory**, and set it to `GiftCompass-MVP`. Railway then finds the `Dockerfile` and `railway.json`. These give it the build, the start command `node server.js`, the health check `/api/health` and the restart policy.
+3. **Leave Settings → Source → Root Directory empty** (the repository root). The repository root holds a `railway.json` and a `Dockerfile` that build the app from the `GiftCompass-MVP/` folder. They give Railway the Docker build, the start command `node server.js`, the health check `/api/health` and the restart policy. If no `railway.json` or `Dockerfile` is visible from the configured root, Railway falls back to its Railpack auto-detector, which cannot find a `package.json` at the top of this repository and fails with `Script start.sh not found` / `Railpack could not determine how to build the app`. (Setting the Root Directory to `GiftCompass-MVP` also works: that folder has its own `Dockerfile` and `railway.json` producing the same image.) In **Settings → Build**, the builder should show **Dockerfile**, not Railpack.
 4. **Add a volume.** Right-click the service, choose **Attach volume**, and set the mount path to `/data`. The database (`/data/giftcompass.db`) and the model cache (`/data/models`) live there, so accounts, wishlists and carts survive redeploys and restarts.
 5. **Variables** (service → Variables):
 
