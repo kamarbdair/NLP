@@ -656,27 +656,29 @@ function pageTikTok(app, q) {
   }
   function drawInput() {
     const tabBody = h('div');
+    // Native append() prints null as the text "null"; drop empty slots like h() does.
+    const addToTab = (...kids) => tabBody.append(...kids.filter((k) => k != null && k !== false));
     const tabs = [['paste', 'Paste captions'], ['links', 'Video links'], ['export', 'TikTok data file'], ['login', 'Sign in with TikTok']];
     const account = TT_STATUS && TT_STATUS.account;
     const bar = h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([k, l]) => h('button', { class: 'tab', role: 'tab', 'aria-selected': String(T.tab === k), onclick: () => { T.tab = k; save(); draw(); } }, l)));
     if (T.tab === 'paste') {
       const ta = h('textarea', { class: 'input', style: { minHeight: '200px' }, id: 'captions', maxlength: 20000, placeholder: 'Paste captions, video descriptions, hashtags or their bio. One per line, for example:\nMorning V60 with Ethiopian beans ☕ #coffeetok\nGRWM for Eid 💄 my skincare routine\nNot into perfume, it gives me headaches' });
       ta.value = T.captions; ta.addEventListener('input', () => { T.captions = ta.value; save(); });
-      tabBody.append(ta, h('p', { class: 'hint' }, 'You can include captions of videos they posted or reposted, if you can see them or they shared them with you. English and Arabic are supported.'));
+      addToTab(ta, h('p', { class: 'hint' }, 'You can include captions of videos they posted or reposted, if you can see them or they shared them with you. English and Arabic are supported.'));
     } else if (T.tab === 'links') {
       const ta = h('textarea', { class: 'input', id: 'urls', style: { minHeight: '120px' }, placeholder: 'https://www.tiktok.com/@creator/video/1234567890123456789\nOne public video link per line (up to 10)' });
       ta.value = T.urls; ta.addEventListener('input', () => { T.urls = ta.value; save(); });
-      tabBody.append(ta, h('p', { class: 'hint' }, 'We read public videos through TikTok’s official embed service. If TikTok does not return a caption for a video, we will tell you so you can paste it instead. Profile links and usernames cannot be used: TikTok does not give apps access to an account’s activity or reposts from a username.'));
+      addToTab(ta, h('p', { class: 'hint' }, 'We read public videos through TikTok’s official embed service. If TikTok does not return a caption for a video, we will tell you so you can paste it instead. Profile links and usernames cannot be used: TikTok does not give apps access to an account’s activity or reposts from a username.'));
     } else if (T.tab === 'export') {
       const file = h('input', { type: 'file', accept: '.json,application/json', id: 'exportFile', class: 'input' });
       const info = h('p', { class: 'hint' }, T.exportName ? `Loaded: ${T.exportName}` : 'In the TikTok app: Profile › ☰ › Settings and privacy › Account › Download your data › choose JSON. The person can share the file with you.');
       file.addEventListener('change', () => { const f = file.files[0]; if (!f) return; if (f.size > 2500000) { info.textContent = 'This file is larger than 2.5 MB. Please share only user_data.json.'; return; }
         const rd = new FileReader(); rd.onload = () => { T.exportJson = String(rd.result); T.exportName = `${f.name} (${Math.round(f.size / 1024)} KB)`; info.textContent = `Loaded: ${T.exportName}`; save(); }; rd.readAsText(f); });
-      tabBody.append(file, info, h('p', { class: 'tiny' }, 'We read post descriptions, captions, the bio and hashtag names. Messages, comments, login, device, location and search history are skipped.'));
+      addToTab(file, info, h('p', { class: 'tiny' }, 'We read post descriptions, captions, the bio and hashtag names. Messages, comments, login, device, location and search history are skipped.'));
     } else {
       const configured = TT_STATUS && TT_STATUS.loginKit.configured;
       const limits = h('p', { class: 'tiny' }, 'TikTok only shares the account’s display name, profile photo and the captions of its own public videos (and the bio, if the site has that permission). Likes, reposts, favourites, watch history, follows, private videos and messages are not available to any app.');
-      if (!TT_STATUS) tabBody.append(h('p', { class: 'hint' }, 'Checking TikTok connection…'));
+      if (!TT_STATUS) addToTab(h('p', { class: 'hint' }, 'Checking TikTok connection…'));
       else if (account) {
         const disc = h('button', { class: 'btn btn-ghost btn-sm', id: 'ttDisconnect' }, 'Disconnect');
         disc.addEventListener('click', async () => {
@@ -685,7 +687,7 @@ function pageTikTok(app, q) {
           catch (ex) { toast(ex.message, true); busy(disc, false); }
         });
         const use = h('input', { type: 'checkbox', id: 'useAccount' }); use.checked = T.useAccount; use.addEventListener('change', () => { T.useAccount = use.checked; save(); });
-        tabBody.append(
+        addToTab(
           h('div', { class: 'tt-account' },
             account.avatarUrl ? h('img', { class: 'tt-avatar', src: account.avatarUrl, alt: '', width: 48, height: 48, referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() }) : h('span', { class: 'tt-avatar tt-avatar-empty', 'aria-hidden': 'true' }, '♪'),
             h('div', { style: { flex: 1, minWidth: 0 } }, h('strong', null, `Connected as ${account.displayName || 'your TikTok account'}`),
@@ -694,11 +696,11 @@ function pageTikTok(app, q) {
           account.canReadVideos ? h('label', { class: 'check', for: 'useAccount', style: { marginTop: '14px' } }, use, h('span', null, 'Use this account’s public video captions in the analysis')) : null,
           limits);
       } else if (configured) {
-        tabBody.append(h('p', null, 'The person who owns the TikTok account signs in and agrees to share their profile and the captions of their public videos. You can disconnect at any time, here or in TikTok’s settings.'),
+        addToTab(h('p', null, 'The person who owns the TikTok account signs in and agrees to share their profile and the captions of their public videos. You can disconnect at any time, here or in TikTok’s settings.'),
           h('a', { class: 'tt-login', href: '/auth/tiktok/login', id: 'ttLogin' }, h('img', { src: '/brand/tiktok-continue-black.svg', alt: 'Continue with TikTok', width: 315, height: 44 })),
           limits);
       } else {
-        tabBody.append(h('p', null, 'The person who owns the TikTok account signs in and agrees to share the captions of their public videos.'),
+        addToTab(h('p', null, 'The person who owns the TikTok account signs in and agrees to share the captions of their public videos.'),
           h('button', { class: 'btn btn-primary', disabled: true }, 'Continue with TikTok'),
           h('p', { class: 'hint' }, 'Sign in with TikTok is not switched on for this site yet. Please use one of the other options for now.'));
       }
