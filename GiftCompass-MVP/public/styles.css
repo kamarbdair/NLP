@@ -289,3 +289,5 @@ th { background: var(--soft); } tr.best td { background: var(--sage); font-weigh
 .tt-account { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); }
 .tt-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; background: #fff; }
 .tt-avatar-empty { display: grid; place-items: center; font-size: 1.3rem; color: var(--muted); border: 1px solid var(--line); }
+.tt-coverage { margin: 14px 0 6px; padding-left: 1.1em; } .tt-coverage li { margin-bottom: 4px; }
+.tt-summary { background: var(--soft); border-radius: var(--radius-s); padding: 12px 16px; margin: 4px 0 16px; } .tt-summary p { margin: 0; } .tt-summary ul { margin: 6px 0 0; padding-left: 1.1em; }

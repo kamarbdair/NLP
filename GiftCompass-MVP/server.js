@@ -252,27 +252,50 @@ route('POST', /^\/api\/tiktok\/analyze$/, async (req, res) => {
     const ex = tiktok.parseExport(body.exportJson);
     if (ex.ok) { items.push({ source: 'export', text: ex.texts.join('\n') }); sources.push({ type: 'export', ok: true, segments: ex.texts.length, fields: ex.fieldsUsed }); } else sources.push({ type: 'export', ok: false, error: ex.error });
   }
+  // TikTok videos: the connected account's own public posts (Display API), reposted videos and other
+  // video links (both read through TikTok's public oEmbed service). One dataset, de-duplicated by video
+  // id, and every item keeps its origin so original and reposted content can be told apart.
+  const seenVideos = new Set();
+  const content = { original: 0, repost: 0, link: 0, duplicates: 0, repostsFromTikTokApi: false };
+  const addVideo = (kind, id, text) => {
+    if (id && seenVideos.has(id)) { content.duplicates++; return false; }
+    if (id) seenVideos.add(id);
+    content[kind]++; items.push({ source: kind === 'original' ? 'tiktok_original' : kind === 'repost' ? 'tiktok_repost' : 'oembed', text });
+    return true;
+  };
   if (body.tiktokAccount === true) {
     if (!tiktok.accountStatus(owner(u))) sources.push({ type: 'tiktok_account', ok: false, error: 'No TikTok account is connected. Use Continue with TikTok first.' });
     else {
       try {
         const a = await tiktok.accountTexts(owner(u));
-        if (a.texts.length) { items.push({ source: 'loginkit', text: a.texts.join('\n') }); sources.push({ type: 'tiktok_account', ok: true, segments: a.texts.length, videosRead: a.videosRead, bioUsed: a.bioUsed }); }
-        else sources.push({ type: 'tiktok_account', ok: false, error: a.videoScope ? `TikTok returned ${a.videosRead} public video${a.videosRead === 1 ? '' : 's'} with no caption text to analyse.` : 'Permission to read public videos was not granted, so there is nothing to analyse from this account.' });
+        log('info', 'tiktok video.list', { pages: a.diag.pages, returned: a.diag.returned, withText: a.diag.withText, duplicates: a.diag.duplicates, hasMore: a.diag.hasMore, logId: a.diag.logId, scopeGranted: a.videoScope });
+        if (a.bio) items.push({ source: 'loginkit_bio', text: a.bio });
+        let originals = 0; for (const v of a.videos) if (addVideo('original', v.id, v.text)) originals++;
+        const note = !a.videoScope ? 'Permission to read public videos was not granted, so no videos could be read from this account.'
+          : a.diag.returned === 0 ? 'TikTok returned no public videos posted by this account. TikTok only shares videos the account posted itself and made public. Reposts, private videos and drafts are never shared with apps, so add reposted videos as links.'
+            : originals === 0 ? `TikTok returned ${a.diag.returned} public video${a.diag.returned === 1 ? '' : 's'} posted by this account, but none had a title or description to analyse.` : null;
+        sources.push({ type: 'tiktok_account', ok: originals > 0 || !!a.bio, originals, videosReturned: a.diag.returned, bioUsed: !!a.bio, error: note });
       } catch (e) {
         log('error', 'tiktok read failed', { code: e.code, logId: e.logId || null });
         sources.push({ type: 'tiktok_account', ok: false, reconnect: !!e.reconnect, error: e.reconnect ? 'The TikTok connection has expired or was removed. Please connect again.' : `Could not read from TikTok: ${String(e.message).slice(0, 140)}` });
       }
     }
   }
-  if (Array.isArray(body.urls) && body.urls.length) {
-    for (const f of await tiktok.fetchOEmbed(body.urls.filter((x) => typeof x === 'string' && x.trim()))) { sources.push({ type: 'video_link', url: f.url, ok: f.ok, error: f.error || null }); if (f.ok) items.push({ source: 'oembed', text: f.text }); }
+  const linkList = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && x.trim()).slice(0, 10) : []);
+  for (const [kind, type, list] of [['repost', 'repost_link', linkList(body.repostUrls)], ['link', 'video_link', linkList(body.urls)]]) {
+    if (!list.length) continue;
+    for (const f of await tiktok.fetchOEmbed(list)) {
+      if (!f.ok) { sources.push({ type, url: f.url, ok: false, error: f.error }); continue; }
+      const added = addVideo(kind, f.videoId, f.text);
+      sources.push({ type, url: f.url, ok: true, duplicate: !added });
+    }
   }
-  if (!items.length) return sendJSON(req, res, 422, { ok: false, errors: [sources.some((s) => !s.ok) ? 'We could not read any of the content you provided. See the details below.' : 'Please paste some captions, add a public video link or upload a TikTok data file.'], sources });
+  if (content.original || content.repost) log('info', 'tiktok content combined', { original: content.original, repost: content.repost, link: content.link, duplicates: content.duplicates });
+  if (!items.length) return sendJSON(req, res, 422, { ok: false, errors: [sources.some((s) => !s.ok) ? 'We could not read any of the content you provided. See the details below.' : 'Please paste some captions, add public video or repost links, upload a TikTok data file or connect a TikTok account.'], sources });
   const out = await analyze(items, catalog);
   if (!out.ok) return sendJSON(req, res, 422, { ...out, sources });
   out.analysisId = db.addAnalysis({ clientId: owner(u), inputMethods: [...new Set(items.map((i) => i.source))], characters: out.stats.characters, profile: { ...out.profile, freeText: '' } });  // the submitted text itself is never stored
-  sendJSON(req, res, 200, { ...out, sources, rawTextStored: false });
+  sendJSON(req, res, 200, { ...out, sources, content, rawTextStored: false });
 });
 const TT_STATE_COOKIE = 'gc_tt_state';
 const ttStateCookie = (req, value, maxAge) => `${TT_STATE_COOKIE}=${value}; Path=/auth/tiktok; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${auth.isHttps(req) ? '; Secure' : ''}`;

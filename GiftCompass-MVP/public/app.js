@@ -620,7 +620,7 @@ async function runRecommendation(profile, source) {
 let TT_STATUS = null;
 // Result codes from /auth/tiktok/callback -> [message, success?]
 const TT_MESSAGES = {
-  connected: ['TikTok connected. Captions of public videos will be included when you analyse.', true],
+  connected: ['TikTok connected. The account’s own public videos will be included. Add reposted videos in the Reposted videos tab.', true],
   denied: ['TikTok sign-in was cancelled. Nothing was shared.', false],
   not_configured: ['Sign in with TikTok is not switched on for this site yet. Please use another option.', false],
   state_mismatch: ['That TikTok sign-in could not be verified. Please try again from this page.', false],
@@ -634,7 +634,7 @@ const TT_MESSAGES = {
 };
 function pageTikTok(app, q) {
   setTitle('TikTok Interest Analyzer');
-  const T = Object.assign({ step: 1, tab: 'paste', captions: '', urls: '', exportJson: '', exportName: '', consent: false, useAccount: true, analysis: null, edit: null,
+  const T = Object.assign({ step: 1, tab: 'paste', captions: '', urls: '', reposts: '', exportJson: '', exportName: '', consent: false, useAccount: true, analysis: null, edit: null,
     gift: { recipientName: '', saveRecipient: true, relationship: null, occasion: null, ageGroup: null, gender: 'unspecified', minBudget: null, maxBudget: null, practical: null, price: null } }, ss.get('gc_tt', {}));
   const save = () => { const { exportJson, ...rest } = T; ss.set('gc_tt', { ...rest, exportJson: exportJson.length < 800000 ? exportJson : '' }); };
   const host = h('div', { class: 'wrap', style: { maxWidth: '900px' } }); app.append(h('section', { class: 'section', style: { paddingTop: '36px' } }, host));
@@ -646,7 +646,7 @@ function pageTikTok(app, q) {
   }
   api('/api/tiktok/status').then((s) => { TT_STATUS = s; if (T.step === 1 && T.tab === 'login') draw(); }).catch(() => {});
   const err = h('p', { class: 'error', role: 'alert' });
-  const head = () => [h('div', { class: 'stepper-head' }, h('span', null, `Step ${T.step} of 3`), h('button', { class: 'btn-link', onclick: () => { Object.assign(T, { step: 1, captions: '', urls: '', exportJson: '', exportName: '', analysis: null, edit: null }); save(); draw(); } }, 'Start over')),
+  const head = () => [h('div', { class: 'stepper-head' }, h('span', null, `Step ${T.step} of 3`), h('button', { class: 'btn-link', onclick: () => { Object.assign(T, { step: 1, captions: '', urls: '', reposts: '', exportJson: '', exportName: '', analysis: null, edit: null }); save(); draw(); } }, 'Start over')),
     h('div', { class: 'progress' }, h('div', { style: { width: `${(T.step / 3) * 100}%` } }))];
   function draw() {
     err.textContent = '';
@@ -658,7 +658,7 @@ function pageTikTok(app, q) {
     const tabBody = h('div');
     // Native append() prints null as the text "null"; drop empty slots like h() does.
     const addToTab = (...kids) => tabBody.append(...kids.filter((k) => k != null && k !== false));
-    const tabs = [['paste', 'Paste captions'], ['links', 'Video links'], ['export', 'TikTok data file'], ['login', 'Sign in with TikTok']];
+    const tabs = [['paste', 'Paste captions'], ['links', 'Video links'], ['reposts', 'Reposted videos'], ['export', 'TikTok data file'], ['login', 'Sign in with TikTok']];
     const account = TT_STATUS && TT_STATUS.account;
     const bar = h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([k, l]) => h('button', { class: 'tab', role: 'tab', 'aria-selected': String(T.tab === k), onclick: () => { T.tab = k; save(); draw(); } }, l)));
     if (T.tab === 'paste') {
@@ -669,6 +669,13 @@ function pageTikTok(app, q) {
       const ta = h('textarea', { class: 'input', id: 'urls', style: { minHeight: '120px' }, placeholder: 'https://www.tiktok.com/@creator/video/1234567890123456789\nOne public video link per line (up to 10)' });
       ta.value = T.urls; ta.addEventListener('input', () => { T.urls = ta.value; save(); });
       addToTab(ta, h('p', { class: 'hint' }, 'We read public videos through TikTok’s official embed service. If TikTok does not return a caption for a video, we will tell you so you can paste it instead. Profile links and usernames cannot be used: TikTok does not give apps access to an account’s activity or reposts from a username.'));
+    } else if (T.tab === 'reposts') {
+      const ta = h('textarea', { class: 'input', id: 'repostUrls', style: { minHeight: '120px' }, placeholder: 'https://www.tiktok.com/@creator/video/1234567890123456789\nOne reposted video link per line (up to 10)' });
+      ta.value = T.reposts; ta.addEventListener('input', () => { T.reposts = ta.value; save(); });
+      addToTab(h('p', null, 'The videos someone reposts often say more about their interests than the videos they post. Add links to videos they reposted and we will analyse them as reposts, together with their own videos.'),
+        ta,
+        h('p', { class: 'hint' }, 'To copy a link: open their TikTok profile, tap the Reposts tab, open a video, tap Share, then Copy link. Only public videos can be read.'),
+        h('p', { class: 'tiny' }, 'Why links? TikTok does not share the list of an account’s reposts with apps like GiftCompass, not even with Sign in with TikTok. Each link is read through TikTok’s official embed service.'));
     } else if (T.tab === 'export') {
       const file = h('input', { type: 'file', accept: '.json,application/json', id: 'exportFile', class: 'input' });
       const info = h('p', { class: 'hint' }, T.exportName ? `Loaded: ${T.exportName}` : 'In the TikTok app: Profile › ☰ › Settings and privacy › Account › Download your data › choose JSON. The person can share the file with you.');
@@ -677,7 +684,7 @@ function pageTikTok(app, q) {
       addToTab(file, info, h('p', { class: 'tiny' }, 'We read post descriptions, captions, the bio and hashtag names. Messages, comments, login, device, location and search history are skipped.'));
     } else {
       const configured = TT_STATUS && TT_STATUS.loginKit.configured;
-      const limits = h('p', { class: 'tiny' }, 'TikTok only shares the account’s display name, profile photo and the captions of its own public videos (and the bio, if the site has that permission). Likes, reposts, favourites, watch history, follows, private videos and messages are not available to any app.');
+      const limits = h('p', { class: 'tiny' }, 'TikTok only shares the account’s display name, profile photo and the captions of its own public videos (and the bio, if the site has that permission). Likes, reposts, favourites, watch history, follows, private videos and messages are not shared with GiftCompass. Reposted videos can be added as links.');
       if (!TT_STATUS) addToTab(h('p', { class: 'hint' }, 'Checking TikTok connection…'));
       else if (account) {
         const disc = h('button', { class: 'btn btn-ghost btn-sm', id: 'ttDisconnect' }, 'Disconnect');
@@ -694,6 +701,9 @@ function pageTikTok(app, q) {
               h('div', { class: 'small muted' }, account.canReadVideos ? 'Public video captions will be read when you analyse.' : 'This account did not allow access to its public videos. Disconnect and connect again to grant it.')),
             disc),
           account.canReadVideos ? h('label', { class: 'check', for: 'useAccount', style: { marginTop: '14px' } }, use, h('span', null, 'Use this account’s public video captions in the analysis')) : null,
+          h('ul', { class: 'small tt-coverage' },
+            h('li', null, h('strong', null, 'Original videos: '), account.canReadVideos ? 'read automatically from TikTok (public videos this account posted).' : 'not available, because the account did not allow access to its videos.'),
+            h('li', null, h('strong', null, 'Reposts: '), 'TikTok does not share reposts with apps. ', h('button', { class: 'btn-link', type: 'button', onclick: () => { T.tab = 'reposts'; save(); draw(); } }, 'Add reposted videos as links'), (T.reposts.trim() ? ` (${T.reposts.split(/\s+/).filter(Boolean).length} added)` : ''), '.')),
           limits);
       } else if (configured) {
         addToTab(h('p', null, 'The person who owns the TikTok account signs in and agrees to share their profile and the captions of their public videos. You can disconnect at any time, here or in TikTok’s settings.'),
@@ -710,13 +720,13 @@ function pageTikTok(app, q) {
     go.addEventListener('click', async () => {
       err.textContent = '';
       const acct = TT_STATUS && TT_STATUS.account;
-      const body = { consent: T.consent, captions: T.captions, urls: T.urls.split(/\s+/).filter(Boolean), exportJson: T.exportJson, tiktokAccount: !!(acct && acct.canReadVideos && T.useAccount) };
-      if (!body.captions.trim() && !body.urls.length && !body.exportJson && !body.tiktokAccount) { err.textContent = 'Please add some captions, a video link, a TikTok data file, or connect a TikTok account first.'; return; }
+      const body = { consent: T.consent, captions: T.captions, urls: T.urls.split(/\s+/).filter(Boolean), repostUrls: T.reposts.split(/\s+/).filter(Boolean), exportJson: T.exportJson, tiktokAccount: !!(acct && acct.canReadVideos && T.useAccount) };
+      if (!body.captions.trim() && !body.urls.length && !body.repostUrls.length && !body.exportJson && !body.tiktokAccount) { err.textContent = 'Please add some captions, video or repost links, a TikTok data file, or connect a TikTok account first.'; return; }
       if (!T.consent) { err.textContent = 'Please confirm you have permission to use this content.'; return; }
       busy(go, true, 'Analyzing');
       try {
         const a = await api('/api/tiktok/analyze', { method: 'POST', body });
-        T.analysis = { interests: a.interests, keywords: a.keywords, wishes: a.wishes, dislikes: a.dislikes, avoid: a.avoid, styles: a.styles, profile: a.profile, analysisId: a.analysisId, sources: a.sources, stats: a.stats };
+        T.analysis = { interests: a.interests, keywords: a.keywords, wishes: a.wishes, dislikes: a.dislikes, avoid: a.avoid, styles: a.styles, profile: a.profile, analysisId: a.analysisId, sources: a.sources, content: a.content, stats: a.stats };
         T.edit = { interests: a.interests.map((i) => ({ id: i.id, on: a.profile.interests.includes(i.id) })), wishes: a.profile.wishes, dislikes: [...a.profile.dislikes], avoid: [...a.profile.avoid] };
         T.step = 2; save(); draw(); window.scrollTo({ top: 0 });
       } catch (ex) {
@@ -726,11 +736,22 @@ function pageTikTok(app, q) {
       }
     });
     fill(host, ...head(), h('div', { class: 'panel fade-in' },
-      h('h1', { class: 'q-title' }, 'Discover their interests from TikTok'), h('p', { class: 'q-sub' }, 'Share TikTok content they post or repost, and we will find the interests behind it.'),
+      h('h1', { class: 'q-title' }, 'Discover their interests from TikTok'), h('p', { class: 'q-sub' }, 'GiftCompass analyses both the videos they post and the videos they repost, and finds the interests behind them.'),
       bar, tabBody,
       h('div', { class: 'consent' }, h('label', { class: 'check', for: 'consent' }, consent, h('span', null, h('strong', null, 'I have permission to use this content. '), 'It is public or the person shared it with me, and I will use it only to choose a gift for them.')),
         h('p', { class: 'tiny', style: { margin: '8px 0 0 28px' } }, 'The content is analysed and then discarded. Only the interests we find are saved to your account, and you can delete them at any time.')),
       err, h('div', { class: 'nav-row' }, h('a', { class: 'btn btn-ghost', href: '/app/discover' }, 'Back'), go)));
+  }
+  // What went into the analysis: original videos vs reposts, and anything TikTok could not provide.
+  function contentSummary(A) {
+    const c = A.content; if (!c) return null;
+    const n = (k, one, many) => `${c[k]} ${c[k] === 1 ? one : many}`;
+    const parts = [n('original', 'original video', 'original videos'), n('repost', 'reposted video', 'reposted videos')];
+    if (c.link) parts.push(n('link', 'other video link', 'other video links'));
+    const notes = (A.sources || []).filter((s) => s.error && (s.type === 'tiktok_account' || !s.ok)).map((s) => (s.url ? `${s.url}: ${s.error}` : s.error));
+    if (!c.repost) notes.push('No reposts were included. Add reposted video links in the Reposted videos tab to include them.');
+    if (c.duplicates) notes.push(`${c.duplicates} duplicate video${c.duplicates === 1 ? ' was' : 's were'} counted only once.`);
+    return h('div', { class: 'tt-summary' }, h('p', null, h('strong', null, 'Analysed: '), parts.join(' · ')), notes.length ? h('ul', { class: 'small muted' }, notes.map((t) => h('li', null, t))) : null);
   }
   function drawReview() {
     const A = T.analysis; const E = T.edit;
@@ -755,6 +776,7 @@ function pageTikTok(app, q) {
     const next = h('button', { class: 'btn btn-primary btn-lg', onclick: () => { if (!E.interests.some((x) => x.on)) { err.textContent = 'Keep or add at least one interest.'; return; } T.step = 3; save(); draw(); window.scrollTo({ top: 0 }); } }, 'Looks good, continue');
     fill(host, ...head(), h('div', { class: 'panel fade-in' },
       h('h1', { class: 'q-title' }, 'Here’s what we found'), h('p', { class: 'q-sub' }, 'Switch off anything that is not right, or add interests we missed.'),
+      contentSummary(A),
       list, h('div', { style: { marginTop: '14px' } }, add),
       A.keywords.length ? h('div', { class: 'q-block' }, h('span', { class: 'q-label' }, 'Topics mentioned'), h('div', null, A.keywords.slice(0, 12).map((k) => h('span', { class: 'tag' }, k.term)))) : null,
       h('div', { class: 'q-block' }, h('span', { class: 'q-label' }, 'Things they want'), wish, A.wishes.length ? null : h('p', { class: 'hint' }, 'Nothing specific found. You can type something.')),

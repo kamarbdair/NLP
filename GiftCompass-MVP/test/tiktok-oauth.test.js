@@ -33,7 +33,7 @@ function client() {
 }
 
 /* ---- stand-in for open.tiktokapis.com ---- */
-const T = { hang: null, calls: [], seq: 0, refreshTokens: new Set(), accessTokens: new Set(), scope: 'user.info.basic,video.list', failRefresh: null, invalidateNextApiCall: false, videos: [], revoked: [] };
+const T = { hang: null, calls: [], seq: 0, refreshTokens: new Set(), accessTokens: new Set(), scope: 'user.info.basic,video.list', failRefresh: null, invalidateNextApiCall: false, videos: [], revoked: [], oembed: {} };
 function issue(prefix) { const t = `${prefix}.${++T.seq}.${Math.random().toString(36).slice(2)}`; (prefix === 'rft' ? T.refreshTokens : T.accessTokens).add(t); return t; }
 function tokenResponse() { return { access_token: issue('act'), expires_in: 7200, refresh_token: issue('rft'), refresh_expires_in: 15552000, open_id: 'open-id-123', scope: T.scope, token_type: 'Bearer' }; }
 const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body, text: async () => (body === undefined ? '' : typeof body === 'string' ? body : JSON.stringify(body)) });
@@ -45,6 +45,10 @@ async function fakeTikTok(input, init = {}) {
   if (T.html && T.html.test(u.pathname)) return reply(502, '<html><body>Bad gateway</body></html>');
   if (T.hang && T.hang.test(u.pathname)) {   // simulate TikTok never answering: only the caller's timeout can end this
     return new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true }));
+  }
+  if (u.origin === 'https://www.tiktok.com' && u.pathname === '/oembed') {   // TikTok's public oEmbed service
+    const v = T.oembed[u.searchParams.get('url')];
+    return v ? reply(200, v) : reply(404, { status_msg: 'Something went wrong' });
   }
   assert.equal(u.origin, 'https://open.tiktokapis.com', 'only TikTok API host is called');
   if (u.pathname === '/v2/oauth/token/') {
@@ -106,7 +110,7 @@ const COFFEE_VIDEOS = Array.from({ length: 25 }, (_, i) => ({ id: String(9000 + 
 
 test.before(async () => { tiktok.__setFetch(fakeTikTok); await start(0); url = `http://127.0.0.1:${server.address().port}`; });
 test.after(() => { tiktok.__setFetch(null); server.close(); });
-test.beforeEach(() => { tiktok.__setTimeoutMs(null); Object.assign(T, { revokeBody: {}, html: null, hang: null, calls: [], scope: 'user.info.basic,video.list', failRefresh: null, invalidateNextApiCall: false, videos: COFFEE_VIDEOS, revoked: [] }); });
+test.beforeEach(() => { tiktok.__setTimeoutMs(null); Object.assign(T, { revokeBody: {}, html: null, hang: null, calls: [], scope: 'user.info.basic,video.list', failRefresh: null, invalidateNextApiCall: false, videos: COFFEE_VIDEOS, revoked: [], oembed: {} }); });
 
 test('configuration is validated and incomplete setups stay disabled', () => {
   const saved = { ...process.env };
@@ -202,7 +206,7 @@ test('public video captions feed the interest analysis (paged, newest 60 at most
   const a = await c.post('/api/tiktok/analyze', { consent: true, tiktokAccount: true });
   assert.equal(a.status, 200, JSON.stringify(a.data));
   const src = a.data.sources.find((s) => s.type === 'tiktok_account');
-  assert.equal(src.ok, true); assert.equal(src.videosRead, 25);
+  assert.equal(src.ok, true); assert.equal(src.originals, 25); assert.equal(a.data.content.original, 25); assert.equal(a.data.content.repost, 0);
   assert.ok(a.data.profile.interests.includes('coffee'), a.data.profile.interests.join(','));
   assert.ok(a.data.profile.interests.includes('fitness'), a.data.profile.interests.join(','));
   const lists = T.calls.filter((x) => x.path === '/v2/video/list/');
@@ -434,4 +438,92 @@ test('empty and non-JSON TikTok responses are handled (revoke with empty body; H
   T.html = null; await connect(c); T.html = /^\/v2\/video\/list\/$/;
   const a = await c.post('/api/tiktok/analyze', { consent: true, tiktokAccount: true });
   assert.equal(a.status, 422); assert.match(a.data.sources[0].error, /unexpected response \(HTTP 502\)/);
+});
+
+/* ---- original videos + reposts: one de-duplicated dataset that keeps each item's origin ---- */
+const REPOST = {
+  camping: 'https://www.tiktok.com/@outdoorsy/video/7400000000000000001',
+  baking: 'https://www.tiktok.com/@bakes/video/7400000000000000002',
+  shortLink: 'https://vm.tiktok.com/ZMabc123/',
+  ownVideo: 'https://www.tiktok.com/@noura/video/9000',
+  removed: 'https://www.tiktok.com/@gone/video/7400000000000000009'
+};
+const OEMBED = {
+  [REPOST.camping]: { title: 'Weekend camping trip, hiking to the summit with my new tent #camping #hiking', author_name: 'outdoorsy', embed_product_id: '7400000000000000001' },
+  [REPOST.baking]: { title: 'Sourdough bread baking tutorial, easy at home #baking', author_name: 'bakes', embed_product_id: '7400000000000000002' },
+  [REPOST.shortLink]: { title: 'Sourdough bread baking tutorial, easy at home #baking', author_name: 'bakes', embed_product_id: '7400000000000000002' },
+  [REPOST.ownVideo]: { title: 'Morning V60 pour over with Ethiopian beans #coffeetok', author_name: 'noura', embed_product_id: '9000' }
+};
+async function connectedAnalyst(name) { const s = await signedIn(name); await connect(s.c); T.oembed = OEMBED; return s; }
+
+test('original videos only: read through video.list and labelled as originals', async () => {
+  const { c, owner } = await connectedAnalyst('OriginalsOnly');
+  const a = await c.post('/api/tiktok/analyze', { consent: true, tiktokAccount: true });
+  assert.equal(a.status, 200, JSON.stringify(a.data));
+  assert.deepEqual({ ...a.data.content }, { original: 25, repost: 0, link: 0, duplicates: 0, repostsFromTikTokApi: false });
+  assert.ok(a.data.profile.interests.includes('coffee'));
+  assert.ok(db.listAnalyses(owner)[0].inputMethods.includes('tiktok_original'));
+});
+
+test('reposts only (account has no public posts): reposts are analysed and the empty video.list is explained', async () => {
+  const { c, owner } = await connectedAnalyst('RepostsOnly');
+  T.videos = [];
+  const a = await c.post('/api/tiktok/analyze', { consent: true, tiktokAccount: true, repostUrls: [REPOST.camping, REPOST.baking] });
+  assert.equal(a.status, 200, JSON.stringify(a.data));
+  assert.equal(a.data.content.original, 0); assert.equal(a.data.content.repost, 2);
+  const acct = a.data.sources.find((s) => s.type === 'tiktok_account');
+  assert.equal(acct.ok, false); assert.equal(acct.videosReturned, 0); assert.match(acct.error, /no public videos posted by this account/); assert.match(acct.error, /Reposts/);
+  assert.equal(a.data.sources.filter((s) => s.type === 'repost_link' && s.ok).length, 2);
+  assert.ok(a.data.profile.interests.length > 0, 'interests found from reposts');
+  const methods = db.listAnalyses(owner)[0].inputMethods;
+  assert.ok(methods.includes('tiktok_repost')); assert.ok(!methods.includes('tiktok_original'));
+  // the oEmbed requests carried the repost links; video.list was still asked (and returned nothing)
+  assert.ok(T.calls.some((k) => k.path === '/oembed' && k.query.includes(encodeURIComponent(REPOST.camping))));
+  assert.ok(T.calls.some((k) => k.path === '/v2/video/list/'));
+});
+
+test('reposts without a connected account work too', async () => {
+  const { c } = await signedIn('RepostsNoAccount'); T.oembed = OEMBED;
+  const a = await c.post('/api/tiktok/analyze', { consent: true, repostUrls: [REPOST.camping] });
+  assert.equal(a.status, 200, JSON.stringify(a.data)); assert.equal(a.data.content.repost, 1);
+});
+
+test('original videos and reposts combined, with duplicates removed across and within sources', async () => {
+  const { c } = await connectedAnalyst('Both');
+  const a = await c.post('/api/tiktok/analyze', { consent: true, tiktokAccount: true,
+    repostUrls: [REPOST.camping, REPOST.baking, REPOST.shortLink, REPOST.ownVideo, REPOST.camping], urls: [REPOST.baking] });
+  assert.equal(a.status, 200, JSON.stringify(a.data));
+  // 25 originals; reposts: camping + baking (short link = same video as baking, own video 9000 already an original, camping twice)
+  assert.equal(a.data.content.original, 25); assert.equal(a.data.content.repost, 2); assert.equal(a.data.content.link, 0);
+  assert.equal(a.data.content.duplicates, 4);
+  assert.equal(a.data.sources.filter((s) => s.duplicate).length, 4);
+  assert.ok(a.data.profile.interests.includes('coffee'), 'from originals');
+});
+
+test('neither original videos nor reposts: a clear explanation, no analysis', async () => {
+  const { c } = await connectedAnalyst('Nothing');
+  T.videos = [];
+  const a = await c.post('/api/tiktok/analyze', { consent: true, tiktokAccount: true });
+  assert.equal(a.status, 422);
+  assert.match(a.data.sources.find((s) => s.type === 'tiktok_account').error, /no public videos posted by this account/);
+});
+
+test('unavailable reposts are reported per link and do not block the rest', async () => {
+  const { c } = await connectedAnalyst('Restricted');
+  T.videos = [];
+  const a = await c.post('/api/tiktok/analyze', { consent: true, tiktokAccount: true, repostUrls: [REPOST.removed, REPOST.camping, 'https://www.tiktok.com/@someone'] });
+  assert.equal(a.status, 200, JSON.stringify(a.data)); assert.equal(a.data.content.repost, 1);
+  const bad = a.data.sources.filter((s) => s.type === 'repost_link' && !s.ok);
+  assert.equal(bad.length, 2); assert.ok(bad.some((s) => /private, removed or region-restricted/.test(s.error))); assert.ok(bad.some((s) => /Profile links/.test(s.error)));
+});
+
+test('diagnostic log for video.list has counts and TikTok log id only: no tokens, captions or ids', async () => {
+  const { c } = await connectedAnalyst('Diag');
+  const lines = []; const orig = console.log; console.log = (l) => { lines.push(String(l)); };
+  try { await c.post('/api/tiktok/analyze', { consent: true, tiktokAccount: true, repostUrls: [REPOST.camping] }); } finally { console.log = orig; }
+  const vl = lines.map((l) => { try { return JSON.parse(l); } catch { return {}; } }).find((j) => j.msg === 'tiktok video.list');
+  assert.ok(vl, lines.join('\n'));
+  assert.deepEqual({ pages: vl.pages, returned: vl.returned, withText: vl.withText, hasMore: vl.hasMore, logId: vl.logId, scopeGranted: vl.scopeGranted }, { pages: 2, returned: 25, withText: 25, hasMore: false, logId: 'L9', scopeGranted: true });
+  const all = lines.join('\n');
+  for (const bad of ['act.', 'rft.', 'Ethiopian', 'camping trip', 'open-id-123', '9000', 'test_client_secret', 'Noura']) assert.ok(!all.includes(bad), `log leaks ${bad}`);
 });

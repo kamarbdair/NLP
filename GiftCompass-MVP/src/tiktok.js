@@ -32,6 +32,13 @@ const OEMBED = 'https://www.tiktok.com/oembed';
 const VIDEO_URL_RE = /^https:\/\/(?:www\.|m\.|vm\.|vt\.)?tiktok\.com\/(?:@[\w.-]+\/video\/\d+|v\/\d+|t\/[\w-]+|[\w-]{6,})\/?(?:\?.*)?$/i;
 const PROFILE_URL_RE = /^https:\/\/(?:www\.)?tiktok\.com\/@[\w.-]+\/?(?:\?.*)?$/i;
 
+/** TikTok video id from oEmbed (embed_product_id) or from a full /video/<id> link; null for short links TikTok did not resolve. */
+function videoIdOf(url, oembed) {
+  if (oembed && /^\d{1,25}$/.test(String(oembed.embed_product_id || ''))) return String(oembed.embed_product_id);
+  const m = /\/video\/(\d{1,25})/.exec(String(url || ''));
+  return m ? m[1] : null;
+}
+
 function classifyUrl(u) {
   const s = String(u || '').trim();
   if (PROFILE_URL_RE.test(s)) return 'profile';
@@ -40,7 +47,7 @@ function classifyUrl(u) {
 }
 
 /** Fetch captions for public video URLs through oEmbed. Never throws; returns per-URL status. */
-async function fetchOEmbed(urls, { fetchImpl = globalThis.fetch, timeoutMs = 6000 } = {}) {
+async function fetchOEmbed(urls, { fetchImpl = http, timeoutMs = 6000 } = {}) {
   const out = [];
   for (const raw of urls.slice(0, 10)) {
     const url = String(raw).trim();
@@ -55,7 +62,7 @@ async function fetchOEmbed(urls, { fetchImpl = globalThis.fetch, timeoutMs = 600
       const j = await res.json();
       const caption = typeof j.title === 'string' ? j.title.trim() : '';
       if (!caption) { out.push({ url, ok: false, error: 'TikTok returned the embed but no caption text for this video. Paste the caption instead.' }); continue; }
-      out.push({ url, ok: true, text: caption.slice(0, 2200), author: typeof j.author_name === 'string' ? j.author_name : null });
+      out.push({ url, ok: true, text: caption.slice(0, 2200), author: typeof j.author_name === 'string' ? j.author_name : null, videoId: videoIdOf(url, j) });
     } catch (e) {
       out.push({ url, ok: false, error: e.name === 'AbortError' ? 'TikTok did not respond in time.' : `Could not reach TikTok (${String(e.message || e).slice(0, 80)}).` });
     }
@@ -312,7 +319,9 @@ async function apiCall(owner, path, init = {}) {
       throw new TikTokError(message, { code, logId: j.error.log_id, reconnect: code === 'access_token_invalid' });
     }
     if (!res.ok) throw new TikTokError(`TikTok answered HTTP ${res.status}.`, { code: `http_${res.status}` });
-    return j.data || {};
+    const data = j.data || {};
+    if (j.error && j.error.log_id) Object.defineProperty(data, '__logId', { value: String(j.error.log_id).slice(0, 80), enumerable: false });
+    return data;
   }
   throw new TikTokError('TikTok rejected the access token.', { code: 'access_token_invalid' });
 }
@@ -333,29 +342,41 @@ async function refreshProfileCache(owner) {
   return p;
 }
 
-/** Title + description of the user's most recent public posts (newest first), if video.list was granted. */
+/**
+ * The user's own most recent PUBLIC posts (newest first), if video.list was granted.
+ * TikTok's Display API returns only videos the account posted itself: no reposts, likes, favourites,
+ * private videos or drafts (developers.tiktok.com/doc/tiktok-api-v2-video-list). Reposts are handled
+ * separately (links read through oEmbed), see server.js /api/tiktok/analyze.
+ * `diag` holds counts and TikTok's log id only: no tokens, ids, captions or user details.
+ */
 async function fetchPublicVideoTexts(owner) {
-  if (!grantedScopes(owner).includes('video.list')) return { granted: false, videos: 0, texts: [] };
-  const texts = []; let cursor; let videos = 0;
+  const diag = { pages: 0, returned: 0, withText: 0, duplicates: 0, hasMore: false, logId: null };
+  if (!grantedScopes(owner).includes('video.list')) return { granted: false, videos: [], diag };
+  const videos = []; const seen = new Set(); let cursor;
   for (let page = 0; page < MAX_VIDEO_PAGES; page++) {
     const d = await apiCall(owner, '/v2/video/list/?fields=id,title,video_description,create_time', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cursor ? { max_count: 20, cursor } : { max_count: 20 }) });
-    for (const v of d.videos || []) {
-      videos++;
+    diag.pages++; diag.hasMore = !!d.has_more; diag.logId = d.__logId || diag.logId;
+    for (const v of Array.isArray(d.videos) ? d.videos : []) {
+      diag.returned++;
+      const id = v && v.id != null ? String(v.id) : null;
+      if (id && seen.has(id)) { diag.duplicates++; continue; }
+      if (id) seen.add(id);
       const t = [...new Set([v.title, v.video_description].filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim()))].join(' — ');
-      if (t) texts.push(t.slice(0, 400));
+      if (!t) continue;
+      diag.withText++;
+      videos.push({ kind: 'original', id, text: t.slice(0, 400) });
     }
     if (!d.has_more || !d.cursor) break;
     cursor = d.cursor;
   }
-  return { granted: true, videos, texts };
+  return { granted: true, videos, diag };
 }
 
-/** Everything the analyzer may use from the connected account: public post captions, plus the bio if granted. */
+/** Everything the analyzer may use from the connected account: its own public posts, plus the bio if granted. */
 async function accountTexts(owner) {
   const profile = await refreshProfileCache(owner);
   const v = await fetchPublicVideoTexts(owner);
-  const texts = [...(profile.bio ? [profile.bio] : []), ...v.texts];
-  return { texts, videosRead: v.videos, videoScope: v.granted, bioUsed: !!profile.bio };
+  return { bio: profile.bio || null, videos: v.videos, videoScope: v.granted, diag: v.diag };
 }
 
 function accountStatus(owner) {
@@ -382,6 +403,6 @@ async function disconnect(owner) {
   return { ok: true, revoked };
 }
 
-module.exports = { fetchOEmbed, parseExport, classifyUrl,
+module.exports = { videoIdOf, fetchOEmbed, parseExport, classifyUrl,
   loginKitConfig, configReport, redirectProblem, CALLBACK_PATH, API_TIMEOUT_MS, __setTimeoutMs, useStore, startAuthorization, completeAuthorization, accountStatus, accountTexts, fetchProfile, disconnect,
   TikTokError, STATE_TTL_MS, __setFetch, _internal: { seal, unseal, accessToken, pendingStates } };
