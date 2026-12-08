@@ -148,3 +148,28 @@ test('errors: validation, size limit, unknown routes, wrong method, traversal', 
   assert.equal((await fetch(`${url}/api/recommend`)).status, 405);
   assert.notEqual((await fetch(`${url}/..%2Fserver.js`)).status, 200);
 });
+
+test('legal pages: /privacy and /terms are public, complete without JavaScript, and match the API', async () => {
+  const want = {
+    privacy: ['Information we collect', 'Account and authentication information', 'Gift preferences and questionnaire answers', 'TikTok data we access',
+      'How we process your information', 'Data storage and security', 'Third-party sharing', 'TikTok access tokens and how they are protected',
+      'Data retention and deletion', 'Your rights and account deletion', 'Cookies and analytics', 'Contact'],
+    terms: ['Acceptance of terms', 'Description of GiftCompass and its AI recommendations', 'User accounts', 'Acceptable use',
+      'Disclaimer about AI-generated recommendations', 'Third-party services, including TikTok', 'Intellectual property', 'Limitation of liability',
+      'Termination', 'Changes to these terms', 'Contact information']
+  };
+  for (const [doc, headings] of Object.entries(want)) {
+    const res = await fetch(`${url}/${doc}`);                         // no cookie: public
+    assert.equal(res.status, 200, doc);
+    const html = await res.text();
+    assert.match(html, /<meta name="robots" content="index, follow">/);
+    assert.match(html, new RegExp(`data-legal="${doc}"`));
+    for (const t of headings) assert.ok(html.includes(`</span> ${t.replace(/&/g, '&amp;')}</h2>`), `${doc}: missing section "${t}"`);
+    const api = await (await fetch(`${url}/api/legal/${doc}`)).json();
+    assert.equal(api.ok, true); assert.ok(html.includes(api.html), `${doc}: SSR and API text differ`);
+    assert.doesNotMatch(html, /certified|ISO 27001|SOC 2|GDPR[- ]compliant|HIPAA/i, `${doc}: unverified compliance claim`);
+  }
+  const index = await (await fetch(`${url}/`)).text();
+  assert.match(index, /href="\/privacy"/); assert.match(index, /href="\/terms"/);  // footer links
+  assert.equal((await fetch(`${url}/api/legal/other`)).status, 404);
+});

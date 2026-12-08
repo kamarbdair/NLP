@@ -71,16 +71,19 @@ const ROUTES = [
   [/^\/app\/history$/, pageHistory, true], [/^\/app\/account$/, pageAccount, true], [/^\/research$/, pageResearch, true]
 ];
 function navigate(url, replace) { if (replace) history.replaceState({}, '', url); else history.pushState({}, '', url); render(); }
-window.addEventListener('popstate', render);
+let renderedUrl = '';
+window.addEventListener('popstate', () => { if (location.pathname + location.search !== renderedUrl) render(); });  // a #hash change alone is just in-page scrolling
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href]');
   if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || a.hasAttribute('download')) return;
   const url = new URL(a.href, location.href);
+  if (url.origin === location.origin && url.pathname === location.pathname && url.hash) return;  // in-page anchor (e.g. a legal page's contents list)
   if (url.origin !== location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/') || /\.\w+$/.test(url.pathname)) return;
   e.preventDefault(); closeMenus(); navigate(url.pathname + url.search);
 });
 function render() {
   const path = location.pathname; const q = new URLSearchParams(location.search);
+  renderedUrl = location.pathname + location.search;
   const app = $('#app');
   for (const [re, fn, priv] of ROUTES) {
     const m = path.match(re);
@@ -336,28 +339,24 @@ function pageAbout(app) {
     h('ul', null, h('li', null, 'Real products only, with the retailer and the date the price was checked.'), h('li', null, 'Your budget is always respected.'), h('li', null, 'Things they dislike are never suggested.'), h('li', null, 'Your data stays yours: delete it any time from your account.')),
     h('p', { class: 'small muted', style: { marginTop: '30px' } }, 'GiftCompass started as a Natural Language Processing project and uses language technology to understand descriptions and social-media captions.'))));
 }
-function pagePrivacy(app) {
-  setTitle('Privacy Policy');
-  app.append(h('section', { class: 'section' }, h('div', { class: 'wrap narrow' }, h('h1', null, 'Privacy policy'), h('p', { class: 'muted' }, 'Last updated: December 2026'),
-    ...[['What we collect', 'Your name, email address and a securely hashed password; the recipient profiles, recommendations, wishlist and cart items you create; and the interests extracted from TikTok content you analyse.'],
-      ['What we do not collect', 'We never store the TikTok captions, links or data files you submit: they are analysed and discarded. We never ask for payment details. We do not use third-party advertising or analytics scripts.'],
-      ['How we use it', 'Only to provide GiftCompass: generating recommendations, saving your lists and signing you in. We do not sell or share personal data.'],
-      ['Cookies', 'One essential cookie keeps you signed in. It is HttpOnly and secure on HTTPS.'],
-      ['Other people’s information', 'Only analyse content you are allowed to use, such as public posts or content the person shared with you. Do not enter sensitive personal details about others.'],
-      ['Your choices', 'From Account settings you can delete your recommendations, analyses, wishlist and cart, or delete your account entirely.'],
-      ['Retailers', 'When you click “Buy from retailer” you leave GiftCompass. The retailer’s own privacy policy applies to your purchase.']]
-      .map(([t, d]) => [h('h3', { style: { marginTop: '24px' } }, t), h('p', null, d)]))));
+// Legal pages: the text comes from the server (src/legal.js), the same HTML that /privacy and /terms
+// serve without JavaScript, so the two can never disagree.
+const LEGAL_CACHE = {};
+{ const el = document.querySelector('#app [data-legal]'); if (el) LEGAL_CACHE[el.dataset.legal] = el.outerHTML; }
+async function pageLegal(app, key, title) {
+  setTitle(title);
+  const box = h('div', { class: 'wrap narrow' }, h('p', { class: 'muted' }, 'Loading…'));
+  app.append(h('section', { class: 'section legal-page' }, box));
+  try {
+    if (!LEGAL_CACHE[key]) LEGAL_CACHE[key] = (await api(`/api/legal/${key}`)).html;
+    box.innerHTML = LEGAL_CACHE[key];
+    if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) t.scrollIntoView(); }
+  } catch {
+    fill(box, h('h1', null, title), h('p', null, 'This page could not be loaded. Please check your connection and refresh the page.'));
+  }
 }
-function pageTerms(app) {
-  setTitle('Terms of Use');
-  app.append(h('section', { class: 'section' }, h('div', { class: 'wrap narrow' }, h('h1', null, 'Terms of use'), h('p', { class: 'muted' }, 'Last updated: December 2026'),
-    ...[['The service', 'GiftCompass provides gift recommendations and links to products sold by third-party retailers. GiftCompass is not the seller of any product and does not process payments, deliveries or returns.'],
-      ['Prices and availability', 'Prices, stock and delivery are set by each retailer and can change after we checked them. The retailer’s website is the final source.'],
-      ['Your account', 'Keep your password safe. You are responsible for content you submit and must have permission to use any content about another person.'],
-      ['Acceptable use', 'Do not misuse the service, attempt to access other accounts, or submit unlawful content.'],
-      ['Changes', 'We may update these terms; continued use means you accept the updated terms.']]
-      .map(([t, d]) => [h('h3', { style: { marginTop: '24px' } }, t), h('p', null, d)]))));
-}
+function pagePrivacy(app) { return pageLegal(app, 'privacy', 'Privacy Policy'); }
+function pageTerms(app) { return pageLegal(app, 'terms', 'Terms of Use'); }
 
 /* ================= auth pages ================= */
 async function authSide() {

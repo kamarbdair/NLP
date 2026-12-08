@@ -18,6 +18,7 @@ const { Catalog, RESEARCH_CATALOG_PATH } = require('./src/catalog');
 const { recommendGifts, METHODS, METHOD_LABELS, params: rankingParams } = require('./src/recommender');
 const { analyze } = require('./src/analyzer');
 const tiktok = require('./src/tiktok');
+const legal = require('./src/legal');
 const db = require('./src/db');
 const auth = require('./src/auth');
 const emb = require('./src/nlp/embeddings');
@@ -87,14 +88,16 @@ const PAGES = {
     h1: 'How GiftCompass works', body: 'Describe the person, review what we understood, and get gift ideas you can buy from trusted retailers.' },
   '/about': { title: 'About GiftCompass', description: 'GiftCompass helps people in Saudi Arabia choose meaningful gifts by understanding the recipient, then pointing to real products from trusted retailers.',
     h1: 'About GiftCompass', body: 'We help you choose gifts that feel personal.' },
-  '/privacy': { title: 'Privacy Policy | GiftCompass', description: 'How GiftCompass collects, uses and deletes your information.', h1: 'Privacy policy', body: '' },
-  '/terms': { title: 'Terms of Use | GiftCompass', description: 'Terms of using GiftCompass.', h1: 'Terms of use', body: '' },
+  '/privacy': { title: 'Privacy Policy | GiftCompass', description: 'What GiftCompass collects, how it is used and stored, how TikTok data is handled, and how to delete your data or account.', legal: 'privacy' },
+  '/terms': { title: 'Terms of Use | GiftCompass', description: 'The terms for using GiftCompass, its AI gift recommendations and connected services such as TikTok.', legal: 'terms' },
   '/sign-in': { title: 'Sign In | GiftCompass', description: 'Sign in to GiftCompass to discover personalised gifts.', noindex: true },
   '/register': { title: 'Create Your Account | GiftCompass', description: 'Create a free GiftCompass account to save recipients, wishlists and gift ideas.', noindex: true },
   '/forgot-password': { title: 'Reset Password | GiftCompass', description: 'Reset your GiftCompass password.', noindex: true },
   '/reset-password': { title: 'Choose a New Password | GiftCompass', description: 'Choose a new GiftCompass password.', noindex: true }
 };
 const PUBLIC_SITEMAP = ['/', '/discover-gifts', '/how-it-works', '/about', '/privacy', '/terms'];
+
+const legalHtml = (name) => legal.toHtml(legal.doc(name, { tiktokLoginEnabled: tiktok.loginKitConfig().configured }));
 
 function renderPage(req, pathname, status = 200) {
   const base = baseUrl(req);
@@ -116,6 +119,7 @@ function renderPage(req, pathname, status = 200) {
     jsonLd.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE, url: base });
   }
   if (meta.h1) ssr = `<h1>${esc(meta.h1)}</h1><p>${esc(meta.body)}</p>`;
+  if (meta.legal) ssr = legalHtml(meta.legal);
   if (pathname === '/discover-gifts') ssr += `<ul>${catalog.products.slice(0, 60).map((p) => `<li><a href="/gifts/${encodeURIComponent(p.id)}">${esc(p.brand)} ${esc(p.name)}</a> – SAR ${p.priceSAR}</li>`).join('')}</ul>`;
   const canonical = `${base}${pathname === '/' ? '/' : pathname}`;
   const head = [
@@ -194,6 +198,7 @@ route('DELETE', /^\/api\/account$/, async (req, res) => { const u = needUser(req
   const deleted = db.deleteUser(u.id); sendJSON(req, res, 200, { ok: true, deleted }, { 'Set-Cookie': auth.clearCookie(req) }); });
 
 // ---- options & catalogue (public)
+route('GET', /^\/api\/legal\/(privacy|terms)$/, async (req, res, m) => sendJSON(req, res, 200, { ok: true, doc: m[1], updated: legal.UPDATED, html: legalHtml(m[1]) }));
 route('GET', /^\/api\/options$/, async (req, res) => sendJSON(req, res, 200, {
   labels: LABELS, limits: LIMITS, weights: WEIGHTS, interests: Object.fromEntries(Object.entries(INTERESTS).map(([k, v]) => [k, v.label])), customer: CUSTOMER_LABELS(),
   methods: METHODS.map((m) => ({ id: m, label: METHOD_LABELS[m] })), rankingParams: rankingParams() }));
