@@ -262,6 +262,9 @@ async function placeOrder(user, body, { baseUrl }) {
       for (const it of H.items) db.run('INSERT INTO order_items VALUES (?,?,?,?,?,?,?,?,?,?)', [db.newId(), id, it.productId, it.name, it.brand, it.image, it.unit, it.regular, it.qty, it.line]);
       if (H.promoId) db.run('INSERT INTO promotion_redemptions VALUES (?,?,?,?)', [H.promoId, user.id, id, t]);
       event(id, 'pending_payment', 'Order placed; waiting for payment.', 'customer');
+      // remember the customer's own mobile number for their next checkout (only if their profile has none)
+      const ph = J(db.one('SELECT contact_json FROM orders WHERE id = ?', [id]).contact_json, {}).phone;
+      if (ph) db.run("UPDATE users SET phone = ? WHERE id = ? AND (phone IS NULL OR phone = '')", [ph, user.id]);
     });
   } catch (e) {
     if (e.code === 'stock' || e.code === 'unavailable') return { status: 409, errors: [e.message], quote: quote(user.id, { city: address.city, wrapId: g.gift.wrapId, promoCode: body.promoCode }) };

@@ -65,12 +65,23 @@ function ensureAdmin() {
   } else if (u.role !== 'admin' || u.passwordHash !== ADMIN_HASH) db.updateUser(u.id, { role: 'admin', passwordHash: ADMIN_HASH });
 }
 
+/** Demonstration cost prices (62% of the selling price) so margins and gross profit can be shown. Runs once;
+ *  only fills products with no cost price, so anything an admin enters is kept. */
+function seedCosts() {
+  if (db.one("SELECT value FROM meta WHERE key = 'demo_costs_seeded'")) return 0;
+  const n = db.one("SELECT COUNT(*) AS n FROM products WHERE cost_price IS NULL").n;
+  db.run("UPDATE products SET cost_price = CAST(ROUND(price * 0.62) AS INTEGER) WHERE cost_price IS NULL");
+  db.run("INSERT OR REPLACE INTO meta VALUES ('demo_costs_seeded', ?)", [db.now()]);
+  return n;
+}
+
 function init() {
   if (!enabled()) return;
   // Demo deployments use the sandbox payment provider unless real Moyasar keys are configured.
   if (!process.env.PAYMENT_PROVIDER) process.env.PAYMENT_PROVIDER = 'test';
   if (process.env.PAYMENT_PROVIDER === 'test') process.env.ALLOW_TEST_PAYMENTS = '1';
   const n = seedStock();
+  seedCosts();
   ensureAdmin();
   if (n) console.log(JSON.stringify({ level: 'info', msg: `demo mode: demonstration stock added to ${n} products` }));
 }
@@ -90,4 +101,4 @@ function maskCustomer(c) { return c && c.email !== ADMIN_EMAIL ? { ...c, email: 
 
 function status() { return { enabled: enabled(), adminEmail: enabled() ? ADMIN_EMAIL : null }; }
 
-module.exports = { enabled, init, topUp, seedStock, demoQty, ensureAdmin, isDemoAdmin, maskOrder, maskCustomer, status, ADMIN_EMAIL };
+module.exports = { enabled, init, topUp, seedStock, seedCosts, demoQty, ensureAdmin, isDemoAdmin, maskOrder, maskCustomer, status, ADMIN_EMAIL };

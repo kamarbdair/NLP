@@ -25,6 +25,7 @@ const fs = require('fs');
 const path = require('path');
 const { prepare, scoreProduct, LABELS } = require('./engine');
 const { parseProfile, parseDislikeField } = require('./nlp/negation');
+const { parseArabic } = require('./nlp/arabic-negation');
 const { preprocess, cleanText, sentences } = require('./nlp/preprocess');
 const { overlap } = require('./nlp/lexical');
 const { AVOID_MAP } = require('./nlp/taxonomy');
@@ -41,10 +42,15 @@ const METHOD_LABELS = { rule: 'Rule-based questionnaire score (original MVP)', o
 
 /** Turns the questionnaire / analyzer profile into the text the NLP methods read. */
 function buildQuery(profile, raw) {
-  const free = typeof raw.freeText === 'string' ? raw.freeText.slice(0, 1500) : '';
+  const free0 = typeof raw.freeText === 'string' ? raw.freeText.slice(0, 1500) : '';
+  // Arabic first (MSA + Gulf/Levantine/Egyptian negation), then the English parser on what remains.
+  const ar = parseArabic(free0);
+  const free = ar.likesText;
   const parsed = free ? parseProfile(free) : { likesText: '', likeLemmas: [], dislikeLemmas: [], segments: [] };
   const parts = [];
-  if (parsed.likesText) parts.push(parsed.likesText);
+  if (parsed.likesText && !/^[\s؀-ۿ.,!?،؟]+$/.test(parsed.likesText)) parts.push(parsed.likesText);
+  const arLiked = ar.likedIds.filter((i) => LABELS.interests[i] && !profile.interests.includes(i));
+  if (arLiked.length) parts.push(`Interested in ${arLiked.map((i) => LABELS.interests[i]).join(', ')}.`);
   if (profile.interests.length) parts.push(`Interested in ${profile.interests.map((i) => LABELS.interests[i]).join(', ')}.`);
   if (profile.wishes) parts.push(`Wants ${profile.wishes}.`);
   const keywords = Array.isArray(raw.keywords) ? raw.keywords.filter((k) => typeof k === 'string').slice(0, 12).map((k) => k.slice(0, 40)) : [];
@@ -54,11 +60,12 @@ function buildQuery(profile, raw) {
   const likeLemmas = [...new Set(preprocess(text).lemmas)];
   const likeSet = new Set(likeLemmas);
   const extraDislikes = Array.isArray(raw.dislikes) ? raw.dislikes.filter((d) => typeof d === 'string').slice(0, 20) : [];
-  const dislikeLemmas = [...new Set([...parsed.dislikeLemmas, ...parseDislikeField(extraDislikes.join(', '), likeSet)])].filter((d) => !likeSet.has(d));
+  const dislikeLemmas = [...new Set([...ar.dislikeHeads, ...parsed.dislikeLemmas, ...parseDislikeField(extraDislikes.join(', '), likeSet)])].filter((d) => !likeSet.has(d));
   // phrases used to explain semantic matches
   const phrases = [...sentences(cleanText(parsed.likesText)).slice(0, 12), ...profile.interests.map((i) => LABELS.interests[i]),
     ...(profile.wishes ? profile.wishes.split(/,\s*/) : []), ...keywords].filter((x) => x && x.length > 2).slice(0, 30);
-  return { text, likeLemmas, dislikeLemmas, phrases, negation: parsed.segments.filter((s) => s.cue) };
+  const arNeg = ar.cues.length ? [{ text: free0.slice(0, 120), cue: ar.cues[0], likePart: '', dislikePart: ar.dislikeHeads.join(', '), lang: 'ar' }] : [];
+  return { text, likeLemmas, dislikeLemmas, phrases, negation: [...arNeg, ...parsed.segments.filter((s) => s.cue)] };
 }
 
 function dislikeExclusion(dislikeLemmas) {

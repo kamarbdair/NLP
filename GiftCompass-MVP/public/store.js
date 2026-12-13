@@ -671,7 +671,7 @@ async function pageAdmin(app, q, m) {
 async function adminOverview(body) {
   const r = await api('/api/admin/overview'); const a = r.analytics; const T = a.totals;
   const warn = [];
-  if (r.demo && r.demo.enabled) warn.push('Demo mode is on (GC_DEMO=1): stock is demonstration inventory, payments are simulated, emails are logged but not delivered. Customer contact details are masked for the shared demo admin account.');
+  if (r.demo && r.demo.enabled) warn.push('Demo mode is on (GC_DEMO=1): stock and cost prices are demonstration values, payments are simulated, emails are logged but not delivered. Customer contact details are masked for the shared demo admin account.');
   if (!r.payment.configured) warn.push('Online payments are not configured (PAYMENT_PROVIDER / MOYASAR_SECRET_KEY). Customers cannot check out.');
   else if (r.payment.testMode) warn.push(`Payments are in TEST mode (${r.payment.provider}). No real money is collected.`);
   if (!r.secretKeyConfigured) warn.push('GC_SECRET_KEY is not set; a generated key stored in the database is being used. Set it in production.');

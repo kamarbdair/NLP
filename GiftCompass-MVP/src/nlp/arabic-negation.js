@@ -46,7 +46,7 @@ function matchInterest(tokens, i) {
 /** @returns {{likesText:string, dislikeIds:string[], dislikeHeads:string[], cues:string[]}} */
 function parseArabic(text) {
   const raw = String(text || '');
-  if (!/[؀-ۿ]/.test(raw)) return { likesText: raw, dislikeIds: [], dislikeHeads: [], cues: [] };
+  if (!/[؀-ۿ]/.test(raw)) return { likesText: raw, dislikeIds: [], dislikeHeads: [], cues: [], likedIds: [] };
   const words = raw.split(/(\s+)/);
   const norm = words.map((w) => normaliseArabic(w).replace(/[^؀-ۿ]/g, ''));
   const dislikeIds = new Set(); const cues = [];
@@ -64,10 +64,13 @@ function parseArabic(text) {
     for (let j = k; j < end; j++) drop.add(idx[j]);
     k = end - 1;
   }
+  // Interests mentioned outside any negated span count as liked.
+  const likedIds = new Set();
+  for (let k = 0; k < toks.length; k++) { if (drop.has(idx[k])) continue; const id = matchInterest(toks, k); if (id && !dislikeIds.has(id)) likedIds.add(id); }
   // Remove whole lines/sentences' negated spans from the liked text (keep any non-Arabic words untouched).
   const likesText = words.map((w, i) => (drop.has(i) ? '' : w)).join('').replace(/\s{2,}/g, ' ').trim();
   const ids = [...dislikeIds];
-  return { likesText, dislikeIds: ids, dislikeHeads: [...new Set(ids.map((id) => HEAD[id] || id))], cues };
+  return { likesText, dislikeIds: ids, dislikeHeads: [...new Set(ids.map((id) => HEAD[id] || id))], cues, likedIds: [...likedIds] };
 }
 
 module.exports = { parseArabic, HEAD };

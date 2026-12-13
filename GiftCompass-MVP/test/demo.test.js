@@ -44,6 +44,7 @@ test('every active product has demonstration stock, recorded as demo inventory',
   assert.ok(rows.some((r) => store.stockStatus(r) === 'low_stock') && rows.some((r) => store.stockStatus(r) === 'in_stock'));
   assert.equal(db.one("SELECT COUNT(*) AS n FROM stock_movements WHERE reason = 'demo_seed'").n, 128);
   assert.equal(demo.seedStock(), 0, 're-running the seed adds nothing');
+  assert.ok(rows.every((r) => r.cost_price > 0 && r.cost_price < r.price), 'demo cost prices'); assert.equal(demo.seedCosts(), 0, 'cost seeding runs once');
 });
 
 test('visitor journey: browse, cart, wrap + message, simulated payment success and failure, order history', async () => {
@@ -64,6 +65,7 @@ test('visitor journey: browse, cart, wrap + message, simulated payment success a
   await c.post(`/api/payments/test/${refOf(r2.data.redirectUrl)}`, { sig: sigOf(r2.data.redirectUrl), outcome: 'decline' });
   const o2 = (await c.get(`/api/orders/${r2.data.order.number}`)).data.order; assert.notEqual(o2.paymentStatus, 'paid');
   assert.equal((await c.get('/api/orders')).data.orders.length, 2);
+  assert.match((await c.get('/api/account/details')).data.details.phone || '', /551234567$/, 'mobile remembered for the next checkout');
 });
 
 test('shared demo admin: can manage the store, sees masked customer data, cannot change password or delete itself', async () => {

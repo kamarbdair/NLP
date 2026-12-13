@@ -63,3 +63,14 @@ test('without the sentence encoder the app falls back to BM25 and says so', () =
   assert.match(out.fallback, /BM25/);
   assert.ok(out.n > 0);
 });
+
+test('questionnaire free text understands Arabic negation and Arabic interests', () => {
+  const { buildQuery } = require('../src/recommender');
+  const prof = { interests: ['sports'], wishes: '', styles: [] };
+  const a = buildQuery(prof, { freeText: 'يحب الجري والرياضة لكن ما يحب العطور' });
+  assert.ok(a.dislikeLemmas.includes('perfume')); assert.ok(a.negation.length >= 1);
+  const b = buildQuery(prof, { freeText: 'مش بحب العطور أبداً بس تحب القهوة' });
+  assert.ok(b.dislikeLemmas.includes('perfume')); assert.match(b.text, /coffee/i); assert.doesNotMatch(b.text, /fragrance|perfume/i);
+  const c = buildQuery(prof, { freeText: 'She loves coffee but no perfume' });
+  assert.deepEqual(c.dislikeLemmas, ['perfume']);
+});
