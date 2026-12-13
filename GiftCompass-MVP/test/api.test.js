@@ -1,11 +1,12 @@
 'use strict';
-/* End-to-end over HTTP: accounts and sessions, protected routes, recommendations, TikTok analysis,
-   wishlist, cart, recipients, privacy deletion, admin-only research, SEO endpoints and error handling. */
+/* End-to-end over HTTP: accounts and sessions, protected routes, recommendations, wishlist, cart, recipients,
+   privacy deletion, admin-only research, SEO endpoints and error handling. Commerce and consent: test/store.test.js. */
 process.env.GC_DB_PATH = ':memory:';
 process.env.ADMIN_EMAILS = 'admin@example.com';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const db = require('../src/db');
+const store = require('../src/store');
 const { server, start } = require('../server');
 
 let url;
@@ -40,16 +41,18 @@ test('public pages are server-rendered with SEO metadata', async () => {
   const h = await (await fetch(`${url}/api/health`)).json(); assert.equal(h.ok, true); assert.equal(h.database.schemaVersion, 2);
 });
 
-test('product catalogue: real retailer products, filters and facets', async () => {
+test('product catalogue: GiftCompass products, no retailer links, filters and facets', async () => {
   const all = (await (await fetch(`${url}/api/products`)).json());
   assert.ok(all.products.length >= 100);
   for (const p of all.products) {
-    assert.ok(p.name && p.brand && p.retailer && p.image && p.priceSAR > 0, p.id);
-    assert.match(p.url, /^https:\/\//); assert.match(p.priceCheckedOn, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(p.name && p.brand && p.image && p.priceSAR > 0 && p.stockStatus, p.id);
+    for (const k of ['retailer', 'url', 'supplier', 'supplierUrl', 'costPrice', 'marketPrice', 'priceCheckedOn']) assert.ok(!(k in p), `${p.id} exposes ${k}`);
   }
-  const f = await (await fetch(`${url}/api/products?retailer=${encodeURIComponent('Sephora KSA')}&max=300&sort=price_asc`)).json();
-  assert.ok(f.products.length > 0 && f.products.every((p) => p.retailer === 'Sephora KSA' && p.priceSAR <= 300));
+  const f = await (await fetch(`${url}/api/products?brand=${encodeURIComponent(all.products[0].brand)}&max=5000&sort=price_asc`)).json();
+  assert.ok(f.products.length > 0 && f.products.every((p) => p.brand === all.products[0].brand && p.priceSAR <= 5000));
   assert.ok(f.products.every((p, i, a) => i === 0 || a[i - 1].priceSAR <= p.priceSAR));
+  assert.ok(all.facets.departments.some((d) => d.count > 0));
+  const beauty = await (await fetch(`${url}/api/products?department=beauty`)).json(); assert.ok(beauty.products.every((p) => p.department === 'beauty'));
   assert.equal((await fetch(`${url}/api/products/nope`)).status, 404);
 });
 
@@ -77,7 +80,6 @@ test('protected routes need a session; CSRF checks', async () => {
   const anon = client();
   for (const p of ['/api/dashboard', '/api/wishlist', '/api/cart', '/api/recipients', '/api/history']) assert.equal((await anon.get(p)).status, 401, p);
   assert.equal((await anon.post('/api/recommend', QUIZ)).status, 401);
-  assert.equal((await anon.post('/api/tiktok/analyze', { consent: true, captions: 'gym' })).status, 401);
   const c = client(); await c.post('/api/auth/register', { name: 'Csrf Test', email: 'csrf@example.com', password: 'gift1234' });
   assert.equal((await c.post('/api/wishlist', { productId: 'jarir-619064' }, { Origin: 'https://evil.example' })).status, 403);
   assert.equal((await c.post('/api/wishlist', 'productId=jarir-619064', { 'Content-Type': 'application/x-www-form-urlencoded' })).status, 403);
@@ -88,17 +90,19 @@ test('recommendations, recipients, wishlist, cart, history and data deletion', a
   const r = await c.post('/api/recommend', { ...QUIZ, recipientName: 'Huda', saveRecipient: true, source: 'questionnaire' });
   assert.equal(r.status, 200); assert.ok(r.data.searchId && r.data.recipientId);
   assert.deepEqual(r.data.query.dislikeLemmas, ['perfume']);
-  assert.ok(r.data.results.length >= 8 && r.data.results.every((x) => x.product.priceSAR <= 400 && x.product.source === 'retailer'));
+  assert.ok(r.data.results.length >= 8 && r.data.results.every((x) => x.product.priceSAR <= 400 && x.product.stockStatus && !('url' in x.product) && !('retailer' in x.product)));
   assert.ok(!('params' in r.data), 'model parameters are hidden from customers');
   const rec = await c.get('/api/recipients'); assert.equal(rec.data.recipients[0].name, 'Huda');
   const pid = r.data.results[0].product.id;
+  assert.equal((await c.post('/api/cart', { productId: pid, qty: 1 })).status, 409, 'cannot add an out-of-stock product');
+  store.adjustStock(pid, { delta: 5, reason: 'received' }, 'test');
   assert.equal((await c.post('/api/wishlist', { productId: pid })).status, 200);
   assert.equal((await c.post('/api/wishlist', { productId: 'nope' })).status, 422);
   assert.equal((await c.get('/api/wishlist')).data.items.length, 1);
   let cart = (await c.post('/api/cart', { productId: pid, qty: 2 })).data.cart;
   assert.equal(cart.itemCount, 2); assert.equal(cart.totalSAR, Math.round(r.data.results[0].product.priceSAR * 2 * 100) / 100);
   cart = (await c.post('/api/cart', { productId: pid, qty: 1, set: true })).data.cart; assert.equal(cart.itemCount, 1);
-  assert.equal(cart.retailers[0].retailer, r.data.results[0].product.retailer);
+  assert.equal((await c.post('/api/cart', { productId: pid, qty: 9, set: true })).status, 409, 'cannot exceed available stock');
   const other = client(); await other.post('/api/auth/register', { name: 'Other', email: 'other@example.com', password: 'gift1234' });
   assert.equal((await other.get('/api/cart')).data.cart.itemCount, 0, 'accounts cannot see each other');
   assert.equal((await other.get('/api/wishlist')).data.items.length, 0);
@@ -111,22 +115,11 @@ test('recommendations, recipients, wishlist, cart, history and data deletion', a
   assert.equal((await c.get('/api/auth/me')).data.user, null);
 });
 
-test('TikTok analyzer: consent, English and Arabic negation, raw text not stored', async () => {
-  const c = client(); const reg = await c.post('/api/auth/register', { name: 'Tik Tester', email: 'tt@example.com', password: 'gift1234' });
-  assert.equal((await c.post('/api/tiktok/analyze', { captions: 'gym every day' })).status, 400);
-  const captions = 'Leg day at the gym 💪 #gymtok\nMy film camera photos from AlUla 📸\nI really need a new camera lens\nمش بحب العطور أبداً';
-  const a = (await c.post('/api/tiktok/analyze', { consent: true, captions })).data;
-  assert.equal(a.ok, true); assert.equal(a.rawTextStored, false);
-  assert.ok(a.profile.interests.includes('fitness') && a.profile.interests.includes('photography'));
-  assert.ok(!a.profile.interests.includes('fragrance'), 'Arabic negated interest is not an interest');
-  assert.ok(a.dislikes.includes('perfume') && a.avoid.includes('scent'));
-  const stored = db.listAnalyses(`u:${reg.data.user.id}`)[0];
-  assert.ok(!JSON.stringify(stored).includes('AlUla'), 'submitted captions are not stored verbatim');
-  const prof = await c.post('/api/tiktok/analyze', { consent: true, urls: ['https://www.tiktok.com/@someone'] });
-  assert.equal(prof.status, 422); assert.match(prof.data.sources[0].error, /Profile links cannot be read/);
-  const ex = (await c.post('/api/tiktok/analyze', { consent: true, exportJson: JSON.stringify({ Video: { Videos: { VideoList: [{ Desc: 'pilates and matcha every morning' }] } } }) })).data;
-  assert.ok(ex.ok && ex.profile.interests.includes('fitness'));
-  const login = await fetch(`${url}/auth/tiktok/login`, { redirect: 'manual' }); assert.equal(login.status, 302); assert.match(login.headers.get('location'), /not_configured/);
+test('TikTok: no buyer-side analysis or sign-in; only recipient-consented flows exist', async () => {
+  const c = client(); await c.post('/api/auth/register', { name: 'Tik Tester', email: 'tt@example.com', password: 'gift1234' });
+  assert.equal((await c.post('/api/tiktok/analyze', { consent: true, captions: 'gym every day' })).status, 404, 'buyers cannot analyse someone else\'s TikTok');
+  const login = await fetch(`${url}/auth/tiktok/login`, { redirect: 'manual' }); assert.notEqual(login.status, 302);
+  const st = await c.get('/api/tiktok/status'); assert.equal(st.data.loginKit.configured, false);
 });
 
 test('research area is admin-only', async () => {
@@ -151,12 +144,11 @@ test('errors: validation, size limit, unknown routes, wrong method, traversal', 
 
 test('legal pages: /privacy and /terms are public, complete without JavaScript, and match the API', async () => {
   const want = {
-    privacy: ['Information we collect', 'Account and authentication information', 'Gift preferences and questionnaire answers', 'TikTok data we access',
-      'How we process your information', 'Data storage and security', 'Third-party sharing', 'TikTok access tokens and how they are protected',
-      'Data retention and deletion', 'Your rights and account deletion', 'Cookies and analytics', 'Contact'],
-    terms: ['Acceptance of terms', 'Description of GiftCompass and its AI recommendations', 'User accounts', 'Acceptable use',
-      'Disclaimer about AI-generated recommendations', 'Third-party services, including TikTok', 'Intellectual property', 'Limitation of liability',
-      'Termination', 'Changes to these terms', 'Contact information']
+    privacy: ['Information we collect', 'Account and authentication information', 'Orders, payment and delivery', 'Gift preferences and questionnaire answers',
+      'TikTok consent requests', 'How we process your information', 'Data storage and security', 'Who else receives data', 'Data retention and deletion',
+      'Your rights and account deletion', 'Cookies and analytics', 'Contact'],
+    terms: ['Acceptance of terms', 'Who we are and what we sell', 'Prices, availability and orders', 'Payment', 'Delivery and gift wrapping',
+      'Cancellations, returns and refunds', 'Membership', 'TikTok gift requests', 'Accounts and acceptable use', 'Liability', 'Governing law', 'Changes to these terms', 'Contact information']
   };
   for (const [doc, headings] of Object.entries(want)) {
     const res = await fetch(`${url}/${doc}`);                         // no cookie: public
@@ -167,7 +159,8 @@ test('legal pages: /privacy and /terms are public, complete without JavaScript, 
     for (const t of headings) assert.ok(html.includes(`</span> ${t.replace(/&/g, '&amp;')}</h2>`), `${doc}: missing section "${t}"`);
     const api = await (await fetch(`${url}/api/legal/${doc}`)).json();
     assert.equal(api.ok, true); assert.ok(html.includes(api.html), `${doc}: SSR and API text differ`);
-    assert.doesNotMatch(html, /certified|ISO 27001|SOC 2|GDPR[- ]compliant|HIPAA/i, `${doc}: unverified compliance claim`);
+    assert.doesNotMatch(html, /certified|ISO 27001|SOC 2|GDPR[- ]compliant|HIPAA|PCI[- ]DSS compliant/i, `${doc}: unverified compliance claim`);
+    assert.doesNotMatch(html, /Buy from retailer|affiliate link|referral link|commission/i, `${doc}: retailer/affiliate wording`);
   }
   const index = await (await fetch(`${url}/`)).text();
   assert.match(index, /href="\/privacy"/); assert.match(index, /href="\/terms"/);  // footer links

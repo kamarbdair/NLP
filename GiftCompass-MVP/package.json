@@ -6,7 +6,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/engine.test.js test/nlp.test.js test/recommender.test.js test/api.test.js",
+    "test": "node --test test/engine.test.js test/nlp.test.js test/recommender.test.js test/api.test.js test/store.test.js",
     "evaluate": "node scripts/evaluate.js",
     "build:products": "node scripts/build-products.js",
     "build:catalog": "node scripts/build-catalog.js",
@@ -19,6 +19,7 @@
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
     "nodemailer": "^10.6.4",
+    "qrcode": "^1.5.4",
     "sql.js": "^1.17.0",
     "wink-eng-lite-web-model": "^1.8.1",
     "wink-nlp": "^2.4.0"

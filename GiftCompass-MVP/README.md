@@ -1,17 +1,20 @@
-# GiftCompass – find the perfect gift
+# GiftCompass – AI gift shop for Saudi Arabia
 
-GiftCompass is a gift-shopping website for Saudi Arabia. A shopper describes the person they are buying for, by answering a short questionnaire or by sharing TikTok content the person posts or reposts. GiftCompass then recommends **real products from Saudi retailers and brands**, with a reason for each one. Shoppers can keep a wishlist and a cart, save the people they shop for, and buy each gift on the retailer's own website.
+GiftCompass is an online gift **retailer**. It buys and holds its own stock, sells it directly, takes payment on its own checkout, wraps each gift and ships it to the customer or the recipient. There are no affiliate links, referral links, redirects to other shops, external checkouts or commissions.
 
-It grew out of the CS4083 NLP course project. The NLP research (negation-aware parsing, TF-IDF, BM25, Sentence-BERT, the hybrid ranker and its evaluation) still powers the recommendations. The research write-up lives in [`docs/PHASE3_REPORT.md`](docs/PHASE3_REPORT.md) and in an admin-only `/research` page, not on the public site.
+What makes it different is the AI gift finder. Shoppers describe the person they are buying for, either with a questionnaire or, **with that person's consent**, through TikTok interests the person chooses to share. GiftCompass then recommends products from **its own catalogue** and explains each pick. Products that are out of stock are never recommended as available.
+
+The NLP from the CS4083 course project still powers the recommendations: negation-aware parsing in English and Arabic, BM25, Sentence-BERT and a hybrid ranker. The research write-up is in [`docs/PHASE3_REPORT.md`](docs/PHASE3_REPORT.md) and in an admin-only `/research` page.
 
 | | |
 |---|---|
-| Run locally | `npm install` once, then `node server.js` → <http://localhost:3000> |
-| Stack | Node.js 18+ (standard `http` server, no framework); plain HTML/CSS/JS single-page front end with server-rendered SEO metadata; SQLite (sql.js) with migrations; Transformers.js (Sentence-BERT all-MiniLM-L6-v2); wink-nlp |
-| Products | 128 real products from 12 retailers (Jarir, Sephora, FACES, Nike, Decathlon, Swarovski, Bateel, Rituals, Bath & Body Works, Qavashop, ZGames, Newtech). Name, brand, image, SAR price, description, link and availability signal were read from the retailer's own site on 7 Dec 2026 |
-| Accounts | Registration, sign-in, sign-out, scrypt password hashing, HttpOnly session cookies, CSRF checks, rate limiting, password change, email password reset (when SMTP is configured), account and data deletion |
-| Tests | `npm test`: 37 automated tests (engine, NLP incl. Arabic negation, recommender, full HTTP API), plus a Playwright browser run (see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#5-testing)) |
-| Deploy | Dockerfile + `railway.json` (health check `/api/health`, persistent volume at `/data`). Step-by-step guide, custom domain and Google Search Console: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
+| Run locally | `npm install` once, then `PAYMENT_PROVIDER=test node server.js` → <http://localhost:3000> |
+| Stack | Node.js 18+ standard `http` server, no framework. A plain HTML/CSS/JS single-page app with server-rendered SEO metadata. SQLite (sql.js) with versioned migrations. Transformers.js (Sentence-BERT) and wink-nlp. |
+| Store | Catalogue with stock levels, a cart, gift wrapping and cards, and a checkout with Saudi address and phone formats and 15% VAT. Payments run through Moyasar (Mada, Visa, Mastercard and Apple Pay on Moyasar's hosted page) and are confirmed by the server, never by the browser. Orders carry status history, shipping and tracking, and a tax invoice. Includes promotions and Silver/Gold/Platinum membership. |
+| TikTok | A consent-request system. The buyer asks, the recipient grants or declines, and the recipient picks what to share. Requests go out in-app, or as an anonymous invitation by email, SMS or WhatsApp. The recipient can revoke the request or delete the data at any time. The buyer never sees raw TikTok data. Buying a gift never requires consent. |
+| Languages | English and Arabic, with full right-to-left layout. Admin screens are English only. |
+| Tests | `npm test` runs 50 automated tests, and `scripts/e2e.js` runs a browser walk-through on desktop, in Arabic and on mobile. |
+| Deploy | A Dockerfile and `railway.json`, with a health check at `/api/health` and a persistent volume at `/data`. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) and [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md). |
 
 ---
 
@@ -19,97 +22,95 @@ It grew out of the CS4083 NLP course project. The NLP research (negation-aware p
 
 ```bash
 cd GiftCompass-MVP
-npm install          # once
-node server.js       # or: npm start
+npm install
+PAYMENT_PROVIDER=test ADMIN_EMAILS=you@example.com EMAIL_TRANSPORT=outbox node server.js
 ```
 
-Open <http://localhost:3000>, create an account and choose **Find the Perfect Gift**.
-
-- On the first start, the server downloads the sentence encoder (about 90 MB, from the Hugging Face Hub) into `models/`. If it cannot be downloaded, recommendations fall back to keyword ranking (BM25). Customers see no difference in the interface.
-- Configuration is through environment variables; see [`.env.example`](.env.example). Nothing is required for local use.
-- `ADMIN_EMAILS=you@example.com node server.js` makes that account an admin. Admins can open `/research`, which shows the dataset statistics, the experiment tables and a side-by-side comparison of the methods.
+- `PAYMENT_PROVIDER=test` turns on the **sandbox** payment provider, so you can place orders without real money. Sandbox orders are clearly marked TEST everywhere. Sandbox payments are refused when `NODE_ENV=production`, unless you also set `ALLOW_TEST_PAYMENTS=1`.
+- If `PAYMENT_PROVIDER` is not set, checkout tells shoppers that online payment isn't set up yet. It does not pretend that an order went through.
+- `ADMIN_EMAILS` gives those accounts the admin dashboard at `/admin`. Register with that email address.
+- `EMAIL_TRANSPORT=outbox` writes every email to `data/outbox/` instead of sending it. This is useful for trying the consent invitations.
+- New products start at **stock 0**. To make a product buyable, receive stock under **Admin → Inventory**.
+- All settings are listed in [`.env.example`](.env.example).
 
 | Command | What it does |
 |---|---|
-| `npm test` | Runs all automated tests (uses an in-memory database) |
-| `npm run evaluate` | Re-runs the five NLP experiments on the frozen research catalogue. Writes `docs/results/` and `data/eval/tuned_params.json` |
-| `npm run build:products` | Rebuilds `data/products.json` (the shop catalogue) from the verified retailer records in `data/sources/` |
-| `npm run build:catalog` | Rebuilds the frozen Phase 3 research catalogue in `data/research/` |
-| `npm run check:encoder` | Checks that the Node encoder reproduces the Phase 2 Sentence-BERT probe values |
+| `npm test` | All automated tests. They use an in-memory database and mocked providers. |
+| `node scripts/e2e.js` | Playwright browser walk-through. Start a sandbox server first; the command is at the top of the script. |
+| `npm run evaluate` | Re-runs the NLP experiments on the frozen research catalogue. |
+| `npm run build:products` | Rebuilds `data/products.json`, which is used to seed the store catalogue. |
 
-## 2. The customer experience
+## 2. Pages
 
-| Page | What it does |
+| Area | Pages |
 |---|---|
-| `/` Home | Hero, gift categories, occasions, featured brand products, how it works, call to action |
-| `/discover-gifts` | Browse the whole catalogue: search, filter by price, category, brand and retailer, and sort |
-| `/gifts/:id` | Product page: image, price, retailer, the date the price was checked, **Buy from retailer**, wishlist, cart, similar gifts, and Product structured data |
-| `/how-it-works`, `/about`, `/privacy`, `/terms` | Information pages |
-| `/register`, `/sign-in`, `/forgot-password`, `/reset-password` | Accounts |
-| `/app` Dashboard | Welcome, saved people, recent recommendations, wishlist, cart, account |
-| `/app/discover` | *How would you like to discover the perfect gift?* Start Questionnaire, or Analyze Interests |
-| `/app/questionnaire` | Seven steps with a progress bar, Back, a review screen with Edit links, and an option to save the person. It asks who the gift is for (name, relationship, age, gender), the occasion (12 options including Eid, Ramadan and Mother's Day), the budget (SAR bands or custom), interests (17 plus Other), a free-text "Tell us more about what this person likes", and preferences (practical or sentimental, experiences or products, luxury or affordable, already owned, dislikes, things to avoid, ideas they mentioned) |
-| `/app/tiktok` | 1) Input: pasted captions (including reposts the shopper can see), public video links, a TikTok data-export file, or Sign in with TikTok. Then consent. 2) Review: the interests found, each with its evidence and a confidence score. You can switch any off or add more, and edit wishes and dislikes. 3) Gift questions, then recommendations |
-| `/app/results` | Top matches and more ideas, each with a reason. Filter by price, category, brand and retailer; sort by best match or price. Save to the wishlist, add to the cart, or View Product |
-| `/app/wishlist`, `/app/cart` | Both are stored in the database. The cart is grouped by retailer, lets you change quantities, and has **Buy from retailer** links. GiftCompass never takes payment |
-| `/app/recipients`, `/app/history`, `/app/account` | Saved people, past recommendations and analyses, profile, password, data deletion, account deletion |
+| Public | `/` home, `/gift-finder`, `/shop` and `/shop/:department` (search, filters, sort, in-stock only), `/categories`, `/gifts/:id` product page, `/membership`, `/about`, `/how-it-works`, `/delivery`, `/privacy`, `/terms` |
+| Account | `/register`, `/sign-in`, password reset, `/verify-email` |
+| Shopping | `/app/cart`, `/app/checkout`, `/checkout/return`, `/app/orders` and `/app/orders/:number` (tracking timeline, invoice, cancel unpaid order), `/app/wishlist` |
+| AI gift finder | `/app/questionnaire`, `/app/results`, `/app/gift-finder/tiktok` (ask someone for consent), `/app/consent/:id` |
+| Account area | `/app` dashboard, `/app/membership` (digital card), `/app/addresses`, `/app/notifications`, `/app/account` (profile, language, marketing opt-in, password, data and account deletion) |
+| Recipient | `/consent/:token` (invitation, no account needed), `/consent/manage/:token` (revoke or delete later), and the in-app inbox under notifications |
+| Admin | `/admin/{overview, products, inventory, orders, customers, membership, shipping, wrapping, promotions, analytics, consent, settings, messages}` |
 
-**What GiftCompass does not do.** It does not sell products, process payments or store card details, and it does not simulate checkout. It does not invent prices, stock or delivery times. It does not read a TikTok account from a username, and it does not scrape TikTok.
+## 3. How the store works
 
-## 3. Architecture
+- **Money.** All amounts are stored as whole halalas, and prices include 15% VAT. An order keeps a snapshot of its items, prices, wrap, shipping fee, discount and VAT. The tax invoice is at `/api/orders/:number/invoice`. The ZATCA QR code is added only once a VAT number is configured under Admin → Settings.
+- **Stock.**
+  - Placing an order *reserves* the stock.
+  - A verified payment *commits* the reservation.
+  - A declined or expired payment, or a cancelled order, *releases* it.
+  - Overselling is blocked inside a database transaction.
+  - Every stock change is written to an inventory history with its reason.
+- **Payments.**
+  - With Moyasar, the server creates a hosted invoice and sends the shopper to Moyasar's payment page.
+  - An order is marked paid only when the **server** confirms it with Moyasar: through the signed webhook at `/api/payments/moyasar/webhook`, or by fetching the invoice when the shopper returns.
+  - The amount and currency must match the order exactly.
+  - Card numbers never reach GiftCompass.
+  - Checkout is idempotent, so a double click never creates two orders.
+- **Shipping.**
+  - Shipping zones (cities, fee, free-delivery threshold, delivery estimate) and carriers are managed in the admin.
+  - Tracking numbers are entered by hand, and a tracking link is built from the carrier's URL template.
+  - There is no live SPL, Aramex or SMSA API integration yet; see the integration table in the launch checklist.
+- **Membership.**
+  - Silver, Gold and Platinum tiers are based on spend from *delivered* orders in the last 12 months, and refunds count against that spend.
+  - The member discount and a promo code never stack: the customer gets whichever is larger.
+  - Admins can override a customer's tier.
 
-```
-browser ── History-API SPA (public/app.js) ──► JSON API (server.js)
-                                                 ├── src/auth.js      accounts, sessions, CSRF, rate limits, password reset
-                                                 ├── src/db.js        SQLite (sql.js) + migrations, file written atomically
-                                                 ├── src/recommender.js hybrid ranking (rules + overlap + Sentence-BERT, MMR)
-                                                 ├── src/engine.js    questionnaire validation + rule score
-                                                 ├── src/analyzer.js  TikTok NLP pipeline (EN + AR)
-                                                 ├── src/tiktok.js    oEmbed, data-export parser, Login Kit
-                                                 └── src/catalog.js   products + lexical index + embeddings
-server-rendered: <title>, meta description, canonical, Open Graph/Twitter, JSON-LD, robots.txt, sitemap.xml
-```
+## 4. TikTok consent system
 
-How the NLP pipeline works:
+1. The buyer opens **AI Gift Finder → Ask with TikTok consent**. They identify the recipient by GiftCompass member ID, email address or phone number, then choose an in-app, email, SMS or WhatsApp invitation, a budget, and whether to stay anonymous (anonymous is the default). The buyer must confirm that they are allowed to contact this person.
+2. The recipient gets an in-app notification ("Someone has a surprise planned for you!"), or an anonymous invitation link that expires and can be used only once. The recipient doesn't need an account.
+3. If the recipient grants access, they choose what to share: interests, a few captions, public video links, a TikTok data-export file, or **Sign in with TikTok**. Sign in with TikTok uses official Login Kit OAuth with the scopes `user.info.basic` and `video.list`. Its tokens are AES-256-GCM encrypted, used once, then revoked and deleted. The recipient reviews the interests found before anything is used.
+4. The buyer sees **only** the derived interest categories and the gift recommendations. They never see captions, videos, usernames or contact details.
+5. The recipient can revoke at any time, delete everything, or opt out of all future requests.
 
-1. **Clean the text.** Remove URLs and @mentions, turn emojis into words, and split hashtags into words.
-2. **Handle negation.** The English parser is ported from Phase 2. A rule-based Arabic parser (`src/nlp/arabic-negation.js`) covers MSA and Gulf, Levantine and Egyptian forms such as لا، ما، مش، مو، اكره. Things the person dislikes become hard filters.
-3. **Classify interests.** A hybrid of a lexicon and Sentence-BERT zero-shot classification. Each interest comes with its evidence and a confidence score.
-4. **Extract keywords.** TF-IDF terms and hashtags.
-5. **Rank products.** The score is β·(α·SBERT + (1−α)·overlap) + (1−β)·rule score, with an MMR diversity re-rank. Budget, things to avoid, items already owned and gender are hard constraints.
+Reposts are **not** available through any official TikTok API for this purpose: the Display API returns only the user's own public videos, and the Research API is restricted to academic research. GiftCompass therefore never claims to analyse reposts. Instead, recipients can paste or upload content they choose themselves.
 
-### Main API
+Contact details used for invitations are kept only as a keyed HMAC fingerprint, which is used to stop repeat or opted-out invitations. Invitation tokens are stored as SHA-256 hashes.
 
-| Route | Notes |
-|---|---|
-| `GET /api/health` | Status of the database, catalogue and encoder (used by the host's health check) |
-| `POST /api/auth/register \| login \| logout \| forgot \| reset`, `GET /api/auth/me` | Accounts |
-| `GET /api/products`, `GET /api/products/:id` | Catalogue. Filters: `q`, `category`, `brand`, `retailer`, `interest`, `min`, `max`, `sort` |
-| `POST /api/recommend` | Sign-in required. Questionnaire or TikTok profile in, ranked products out. Saves the search and, optionally, the person |
-| `POST /api/tiktok/analyze` | Sign-in required, `consent:true` required. The text is never stored |
-| `GET/POST/DELETE /api/wishlist`, `/api/cart`, `/api/recipients` | Customer data |
-| `GET /api/dashboard`, `/api/history`; `DELETE /api/my-data`, `/api/account` | Dashboard and privacy |
-| `/api/research/*` | Admin only |
-
-Errors are returned as `{ok:false, errors:[…]}` with status 400, 401, 403, 404, 405, 409, 413, 422, 429 or 503.
-
-## 4. Data
-
-- **Shop catalogue** (`data/products.json`): real products only. Each one has a name, brand, image, retailer, SAR price, description, product URL, category and `priceCheckedOn`. The raw records read from each retailer's website are in `data/sources/*_raw.json`. Products that were out of stock or whose pages had disappeared were left out. There is no retailer API or partnership, so prices can change. Every page shows the date each price was checked and tells shoppers to confirm on the retailer's site. Delivery is not shown, because no retailer exposes it.
-- **Research catalogue** (`data/research/catalog_phase3.json`): the frozen 79-item catalogue used in Phase 3. It is kept so that the evaluation results stay reproducible. Customers never see it.
-- **Annotations**: the interest, occasion and relationship tags on each product are project-team annotations (`scripts/build-products.js`).
-
-## 5. Project structure
+## 5. Architecture
 
 ```
-GiftCompass-MVP/
-├── server.js  Dockerfile  railway.json  .env.example
-├── src/            auth, db, catalog, engine, recommender, analyzer, tiktok, nlp/*
-├── public/         index.html, app.js, styles.css, fonts/, logo, favicon, og-image
-├── data/           products.json, sources/ (verified retailer records), research/, eval/, annotations/
-├── scripts/        build-products.js, build-catalog.js, evaluate.js, check-encoder.js
-├── test/           node:test suites
-└── docs/           DEPLOYMENT.md, PHASE3_REPORT.md, results/, phase2/, screenshots/, archive-mvp-v0.2/
+browser ── SPA (public/app.js core + i18n.js + store.js pages) ──► JSON API (server.js + src/routes-shop.js)
+  src/auth.js       accounts, sessions, CSRF, rate limits          src/store.js     products, stock, cart, zones, wraps, tiers, promos
+  src/orders.js     checkout, orders, invoices, refunds            src/payments.js  Moyasar + sandbox provider, webhooks
+  src/consent.js    consent requests, invitations, TikTok OAuth   src/messaging.js email (SMTP/Resend/outbox), SMS (Twilio/Unifonic), WhatsApp (Meta)
+  src/notify.js     in-app notifications + order emails            src/secrets.js   HMAC + AES-256-GCM using GC_SECRET_KEY
+  src/recommender.js, engine.js, analyzer.js, nlp/*  the AI gift finder (unchanged research pipeline)
+  src/db.js         SQLite + migrations, atomic writes, transactions
 ```
 
-These are never committed: `node_modules/`, `models/`, `data/giftcompass.db` (customer data) and `.env` (secrets).
+Security measures:
+- scrypt password hashing and HttpOnly SameSite cookies.
+- CSRF protection: JSON content type plus an Origin check.
+- A strict CSP with `script-src 'self'`.
+- Rate limits on sign-in, sign-up, password reset and consent requests (per buyer per day).
+- Ownership checks on every order, address and consent route.
+- Admin routes require the admin role and return 403 otherwise.
+
+## 6. Data
+
+- `data/products.json` seeds the store catalogue: names, brands, images, descriptions and annotations. **Selling prices, cost prices, stock and status live in the database** and are managed under Admin → Products / Inventory. The catalogue API never exposes supplier or cost fields.
+- `data/research/` holds the frozen research catalogue, which is used only for evaluation.
+
+These are never committed: `node_modules/`, `models/`, `data/giftcompass.db` (customer data), `data/outbox/` and `.env` (secrets).

@@ -16,13 +16,19 @@ GiftCompass is a single Node.js process. It needs persistent storage for two thi
    | `GC_DB_PATH` | `/data/giftcompass.db` (already set in the Dockerfile) |
    | `GC_MODEL_DIR` | `/data/models` (already set in the Dockerfile) |
    | `BASE_URL` | the public URL, e.g. `https://giftcompass-production.up.railway.app` (update it after step 6) |
-   | `ADMIN_EMAILS` | your email, if you want access to `/research` |
-   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | optional, to turn on password-reset emails |
+   | `ADMIN_EMAILS` | your email, for the `/admin` dashboard (and `/research`) |
+   | `GC_SECRET_KEY` | 32+ random characters (`openssl rand -base64 48`). Required in production; keep it stable |
+   | `CONTACT_EMAIL` | the customer-service address shown in the policies and emails |
+   | `PAYMENT_PROVIDER`, `MOYASAR_SECRET_KEY`, `MOYASAR_WEBHOOK_SECRET` | payments; see section 4 |
+   | `SMTP_*` + `MAIL_FROM`, or `RESEND_API_KEY` + `MAIL_FROM` | order emails, consent invitations, password reset |
+   | `TWILIO_*` or `UNIFONIC_*` | optional, SMS invitations |
+   | `WHATSAPP_*` | optional, WhatsApp invitations (needs Meta opt-in compliance) |
+   | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REDIRECT_URI` | optional, recipient-side Sign in with TikTok |
    | `GOOGLE_SITE_VERIFICATION` | optional, the content value of Search Console's HTML-tag method |
 
-   Railway sets `PORT` itself, and the server listens on `0.0.0.0:$PORT`. Never put secrets in the repository.
+   Every variable is described in [`.env.example`](../.env.example).    Railway sets `PORT` itself, and the server listens on `0.0.0.0:$PORT`. Never put secrets in the repository.
 6. **Settings → Networking → Generate Domain.** This gives the site a free HTTPS subdomain (`*.up.railway.app`). Copy it into `BASE_URL` and redeploy.
-7. **Check it.** Open `https://<domain>/api/health`. It should show `"ok":true` and `"persistent":true`. The encoder status goes from `loading` to `ready` once the model has downloaded on the first boot. Then register an account, run a questionnaire, add to the cart, redeploy, and confirm that the cart is still there.
+7. **Check it.** Open `https://<domain>/api/health`. It should show `"ok":true` and `"persistent":true`. The encoder status goes from `loading` to `ready` once the model has downloaded on the first boot. Then sign in as the admin, open `/admin` and read the **Needs attention** box: it lists what is still missing (payment keys, secret key, email, stock, cost prices, starter settings). Work through [`LAUNCH_CHECKLIST.md`](LAUNCH_CHECKLIST.md) before taking real orders.
 
 **Logs.** Each request is logged as one JSON line (method, path, status, duration), and server errors are logged at `error` level. Find them under Railway → Deployments → View logs.
 
@@ -51,14 +57,50 @@ Google decides whether and when to index a site. Indexing usually takes days to 
 - Every page gets a server-rendered `<title>`, meta description, canonical link, Open Graph and Twitter tags, and visible text, so crawlers do not need JavaScript.
 - Pages carry JSON-LD: `Organization` and `WebSite` on every page, and `Product` and `Offer` on product pages.
 - URLs are descriptive (`/discover-gifts`, `/gifts/<retailer-sku>`).
-- `robots.txt` keeps private pages (`/app`, `/api`, `/research`) out of the index.
+- `robots.txt` keeps private pages (`/app`, `/api`, `/admin`, `/research`, `/consent`, `/checkout`, `/pay`) out of the index.
 - Pages are responsive and the fonts are self-hosted.
 
-## 4. Optional: Sign in with TikTok
+## 4. Payments (Moyasar)
 
-Register an app at <https://developers.tiktok.com> and add Login Kit and the Display API with the scopes `user.info.basic` and `video.list`. Set the redirect URI to `https://<domain>/auth/tiktok/callback`, then add `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` and `TIKTOK_REDIRECT_URI` to the variables. TikTok reviews apps before they can be used by the public. Until the app is approved and configured, the button on the TikTok page is disabled, and the other three input methods work as normal.
+1. Open a Moyasar merchant account (<https://moyasar.com>). Activating live payments requires the business documents Moyasar asks for (commercial registration, bank account, and so on).
+2. In the Moyasar dashboard, copy the **secret key**. Use `sk_test_…` first: Moyasar's test cards work and no money moves. Orders paid this way are marked as test orders.
+3. Add a **webhook**. Set the URL to `https://<domain>/api/payments/moyasar/webhook`, and choose a secret token for it. Set the same value as `MOYASAR_WEBHOOK_SECRET`.
+4. Set `PAYMENT_PROVIDER=moyasar` and `MOYASAR_SECRET_KEY` on Railway, and redeploy.
+5. Place a test order with a Moyasar test card. Check that:
+   - the order becomes **Paid** only after Moyasar confirms it;
+   - the stock is committed;
+   - a refund from Admin → Orders shows up in Moyasar.
+6. Switch to the `sk_live_…` key only after that test passes.
 
-## 5. Testing
+Mada, Visa, Mastercard and Apple Pay are offered on Moyasar's hosted page, according to what is enabled on the Moyasar account. Apple Pay also needs domain verification in the Moyasar dashboard. GiftCompass never sees or stores card numbers.
 
-- `npm test`: 37 tests. They cover accounts and sessions, CSRF, protected routes, recommendations, the cart and wishlist, isolation between accounts, the TikTok analyzer (consent, English and Arabic negation, raw text never stored), admin-only research, the SEO endpoints and error handling.
-- **Browser end-to-end test** (Playwright, desktop and iPhone 13 viewport). It runs through: the home page, browsing and filtering, a product page, registration, the full questionnaire with validation and Edit, results within the budget, the wishlist and cart, the TikTok analyzer, the dashboard, history and saved people, sign-out and the route guard, and mobile layout and menu. The script is in `scripts/e2e.js`. Run it with `BASE=http://localhost:3000 node scripts/e2e.js` against a running server; it needs the `playwright` package.
+The built-in **sandbox** provider (`PAYMENT_PROVIDER=test`) is for development and staging. It is refused when `NODE_ENV=production`, unless `ALLOW_TEST_PAYMENTS=1` is set.
+
+## 5. Email, SMS and WhatsApp
+
+- **Email.** Set `SMTP_HOST/PORT/USER/PASS` with `MAIL_FROM`, or set `RESEND_API_KEY` with `MAIL_FROM`. The sending domain must be verified with that provider (SPF and DKIM). Admin → Messages logs every message and whether it was sent or failed.
+- **SMS.** Use Twilio or Unifonic. Sending SMS in Saudi Arabia needs a sender ID registered with the CST.
+- **WhatsApp.**
+  - Uses the Meta WhatsApp Business Cloud API, with an approved template that has one body parameter (the link).
+  - Meta requires that the recipient has opted in to messages from your business. An invitation sent to a friend's number usually does not meet that rule.
+  - For that reason, WhatsApp stays off until `WHATSAPP_OPTIN_CONFIRMED=1`, which you should set only once you are sure your process complies.
+- **No provider configured.** Any channel without a provider is not offered to buyers; the in-app channel always works. Nothing is reported as sent unless the provider accepted it.
+
+## 6. Sign in with TikTok (recipient side)
+
+Register an app at <https://developers.tiktok.com> and add Login Kit and the Display API with the scopes `user.info.basic` and `video.list`. Set the redirect URI to `https://<domain>/auth/tiktok/callback`, then add `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` and `TIKTOK_REDIRECT_URI` to the variables. TikTok reviews apps before they can be used by the public. This button is shown only to a **recipient** who has granted a consent request. The buyer never signs in to someone else's TikTok. Until the app is approved and configured, the button is hidden. Recipients can still share interests, captions, public links or a data-export file.
+
+## 7. Testing
+
+- `npm test` runs 50 tests. Use `GC_EMBEDDINGS=off npm test` to skip the model download. The tests cover:
+  - accounts, sessions, CSRF and isolation between accounts;
+  - the NLP, including Arabic negation, and the recommender with stock awareness;
+  - Saudi phone and address validation;
+  - checkout totals, VAT, idempotency, oversell protection, reservation expiry and concurrent orders;
+  - the sandbox and mocked Moyasar payment flows: webhook signature, amount mismatch, duplicate events, payments not configured;
+  - order statuses, refunds and restocking;
+  - membership tiers, promo versus member discount;
+  - account deletion with anonymised tax records;
+  - the consent flows (in-app; email with single-use and expiring links; revoke, delete, opt-out; TikTok OAuth with a mocked TikTok);
+  - admin access control.
+- `scripts/e2e.js` is a Playwright walk-through: public pages, then register, receive stock, buy with gift wrapping and the sandbox payment, and view the order; then the account pages, all 13 admin tabs, Arabic and RTL, and mobile. The command to start a throwaway sandbox server is at the top of the file. Never run it against production.

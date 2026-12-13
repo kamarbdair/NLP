@@ -2,11 +2,14 @@
 /**
  * GiftCompass web server (Node.js 18+). Start with `node server.js` → http://localhost:3000 (PORT env in production).
  *
- * Public pages (server-rendered meta + single-page app): / · /discover-gifts · /gifts/:id · /how-it-works · /about ·
- * /privacy · /terms · /sign-in · /register · /forgot-password · /reset-password
- * Customer area (sign-in required): /app (dashboard) · /app/discover · /app/questionnaire · /app/tiktok · /app/results ·
- * /app/wishlist · /app/cart · /app/recipients · /app/history · /app/account
- * Research area (admin accounts only, ADMIN_EMAILS): /research — NLP experiments, dataset statistics, method comparison
+ * Public pages (server-rendered meta + single-page app): / · /shop · /shop/:department · /categories · /gifts/:id · /gift-finder ·
+ * /membership · /how-it-works · /about · /delivery · /privacy · /terms · /sign-in · /register · /forgot-password · /reset-password
+ * Recipient consent pages (no account needed): /consent/:token · /consent/review/:id · /consent/manage/:token
+ * Customer area (sign-in required): /app (dashboard) · /app/questionnaire · /app/results · /app/gift-finder/tiktok (consent requests) ·
+ * /app/cart · /app/checkout · /checkout/return · /app/orders[/:number] · /app/membership · /app/addresses · /app/notifications ·
+ * /app/consent[/:id] · /app/wishlist · /app/recipients · /app/history · /app/account
+ * Admin (ADMIN_EMAILS): /admin/:section (store operations) · /research (NLP experiments)
+ * Shop, checkout, orders, consent and admin APIs live in src/routes-shop.js.
  * SEO: /robots.txt · /sitemap.xml · canonical/Open Graph/JSON-LD on every public page
  * API: see README §API. Health check: GET /api/health
  */
@@ -23,12 +26,23 @@ const db = require('./src/db');
 const auth = require('./src/auth');
 const emb = require('./src/nlp/embeddings');
 const { INTERESTS } = require('./src/nlp/taxonomy');
+const store = require('./src/store');
+const orders = require('./src/orders');
+const consent = require('./src/consent');
+const messaging = require('./src/messaging');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PROD = process.env.NODE_ENV === 'production';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const RESULTS_FILE = path.join(__dirname, 'docs', 'results', 'latest.json');
+// The customer catalogue is GiftCompass's own product table (src/store.js). The NLP index is rebuilt from it
+// at start-up and whenever an admin edits a product.
 const catalog = new Catalog();
+function reloadCatalog() {
+  catalog.load(store.listRows().map(store.rowToCatalogProduct));
+  catalog.notice = null;
+  catalog.ensureEmbeddings().catch(() => {});
+}
 let researchCatalog = null;
 const getResearchCatalog = () => (researchCatalog = researchCatalog || new Catalog(RESEARCH_CATALOG_PATH));
 const INDEX_HTML = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
@@ -80,38 +94,50 @@ async function readJSON(req, res, limit) {
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const SITE = 'GiftCompass';
 const PAGES = {
-  '/': { title: 'GiftCompass – Find the Perfect Gift in Saudi Arabia', description: 'Discover thoughtful, personalised gifts from trusted brands and Saudi retailers, matched to the people you love, their interests and what makes them unique.',
-    h1: 'Find the Perfect Gift. Make Every Moment Special.', body: 'Discover thoughtful, personalized gifts based on the people you love, their interests, and what makes them unique.' },
-  '/discover-gifts': { title: 'Explore Gifts from Top Brands in Saudi Arabia | GiftCompass', description: 'Browse real gifts from Jarir, Sephora, FACES, Nike, Decathlon, Swarovski, Bateel, Rituals and more, with SAR prices and links to buy from the retailer.',
-    h1: 'Explore gifts', body: 'Real products from trusted Saudi retailers and global brands, with prices in SAR.' },
-  '/how-it-works': { title: 'How GiftCompass Works – Personalised Gift Recommendations', description: 'Tell us about the person or share their TikTok interests, and GiftCompass recommends real gifts that match their personality, interests and your budget.',
-    h1: 'How GiftCompass works', body: 'Describe the person, review what we understood, and get gift ideas you can buy from trusted retailers.' },
-  '/about': { title: 'About GiftCompass', description: 'GiftCompass helps people in Saudi Arabia choose meaningful gifts by understanding the recipient, then pointing to real products from trusted retailers.',
-    h1: 'About GiftCompass', body: 'We help you choose gifts that feel personal.' },
-  '/privacy': { title: 'Privacy Policy | GiftCompass', description: 'What GiftCompass collects, how it is used and stored, how TikTok data is handled, and how to delete your data or account.', legal: 'privacy' },
-  '/terms': { title: 'Terms of Use | GiftCompass', description: 'The terms for using GiftCompass, its AI gift recommendations and connected services such as TikTok.', legal: 'terms' },
-  '/sign-in': { title: 'Sign In | GiftCompass', description: 'Sign in to GiftCompass to discover personalised gifts.', noindex: true },
-  '/register': { title: 'Create Your Account | GiftCompass', description: 'Create a free GiftCompass account to save recipients, wishlists and gift ideas.', noindex: true },
+  '/': { title: 'GiftCompass – Personalised Gifts, Wrapped and Delivered in Saudi Arabia', description: 'GiftCompass is an online gift store in Saudi Arabia. Find the perfect gift with our AI Gift Finder, buy authentic brand-name products from our own stock, and we gift-wrap and deliver.',
+    h1: 'Find the Perfect Gift. We Wrap It and Deliver It.', body: 'Discover thoughtful gifts with the GiftCompass AI Gift Finder, then buy directly from us. Every order is prepared in our warehouse, gift-wrapped on request and delivered across Saudi Arabia.' },
+  '/shop': { title: 'Shop Gifts Online in Saudi Arabia | GiftCompass', description: 'Shop beauty, perfumes, electronics, gaming, fashion, sports and more from GiftCompass, with prices in SAR, gift wrapping and delivery across Saudi Arabia.',
+    h1: 'Shop gifts', body: 'Authentic brand-name products sold and shipped by GiftCompass, with prices in SAR including VAT.' },
+  '/categories': { title: 'Gift Categories | GiftCompass', description: 'Browse GiftCompass gift categories: beauty and skincare, perfumes, fashion, electronics, gaming, sports, home, gourmet, books and personalised gifts.', h1: 'Gift categories', body: '' },
+  '/gift-finder': { title: 'AI Gift Finder – Personalised Gift Ideas | GiftCompass', description: 'Tell us about the person and the GiftCompass AI Gift Finder picks gifts from our store that match their interests, personality, occasion and your budget.',
+    h1: 'AI Gift Finder', body: 'Describe the person in your own words. Our language-understanding engine reads likes and dislikes (including “she loves skincare but not perfume”) and ranks gifts from our own inventory.' },
+  '/membership': { title: 'GiftCompass Membership – Silver, Gold and Platinum', description: 'Join GiftCompass free and earn Silver, Gold and Platinum membership benefits such as member discounts and free delivery as you shop.', h1: 'GiftCompass Membership', body: 'Every customer is a member. Spend more, unlock more.' },
+  '/how-it-works': { title: 'How GiftCompass Works – AI Gift Finder, Wrapping and Delivery', description: 'Find a gift with the AI Gift Finder or browse the store, pay GiftCompass securely, and we prepare, gift-wrap and deliver your order.',
+    h1: 'How GiftCompass works', body: 'Discover, buy from us, and we wrap and deliver.' },
+  '/about': { title: 'About GiftCompass', description: 'GiftCompass is an AI-powered online gift retailer in Saudi Arabia. We buy from established brands and suppliers, hold our own stock, and gift-wrap and deliver every order.',
+    h1: 'About GiftCompass', body: 'We are a Saudi online gift retailer with an AI gift finder.' },
+  '/delivery': { title: 'Delivery, Gift Wrapping and Returns | GiftCompass', description: 'Delivery areas and fees, gift-wrapping options and how returns work at GiftCompass.', h1: 'Delivery & gift wrapping', body: '' },
+  '/privacy': { title: 'Privacy Policy | GiftCompass', description: 'What GiftCompass collects, how it is used and stored, how TikTok data and consent requests are handled, and how to delete your data or account.', legal: 'privacy' },
+  '/terms': { title: 'Terms of Use and Sale | GiftCompass', description: 'The terms for using GiftCompass and buying from GiftCompass, including payment, delivery, gift wrapping, refunds and the AI Gift Finder.', legal: 'terms' },
+  '/sign-in': { title: 'Sign In | GiftCompass', description: 'Sign in to GiftCompass.', noindex: true },
+  '/register': { title: 'Create Your Account | GiftCompass', description: 'Create a free GiftCompass account and membership.', noindex: true },
   '/forgot-password': { title: 'Reset Password | GiftCompass', description: 'Reset your GiftCompass password.', noindex: true },
-  '/reset-password': { title: 'Choose a New Password | GiftCompass', description: 'Choose a new GiftCompass password.', noindex: true }
+  '/reset-password': { title: 'Choose a New Password | GiftCompass', description: 'Choose a new GiftCompass password.', noindex: true },
+  '/verify-email': { title: 'Confirm Email | GiftCompass', description: 'Confirm your email address.', noindex: true },
+  '/checkout/return': { title: 'Payment | GiftCompass', description: 'Payment status.', noindex: true }
 };
-const PUBLIC_SITEMAP = ['/', '/discover-gifts', '/how-it-works', '/about', '/privacy', '/terms'];
+const PUBLIC_SITEMAP = ['/', '/shop', '/categories', '/gift-finder', '/membership', '/how-it-works', '/about', '/delivery', '/privacy', '/terms'];
 
-const legalHtml = (name) => legal.toHtml(legal.doc(name, { tiktokLoginEnabled: tiktok.loginKitConfig().configured }));
+const legalHtml = (name) => legal.toHtml(legal.doc(name, { tiktokLoginEnabled: tiktok.loginKitConfig().configured, store }));
 
 function renderPage(req, pathname, status = 200) {
   const base = baseUrl(req);
   let meta = PAGES[pathname];
   let jsonLd = [];
   let ssr = '';
-  const product = pathname.startsWith('/gifts/') ? catalog.byId.get(decodeURIComponent(pathname.slice(7))) : null;
+  const prow = pathname.startsWith('/gifts/') ? store.getRow(decodeURIComponent(pathname.slice(7))) : null;
+  const product = prow && prow.status === 'active' ? store.publicProduct(prow) : null;
   if (product) {
-    meta = { title: `${product.name} – ${product.brand} | GiftCompass`, description: `${product.name} by ${product.brand}, SAR ${product.priceSAR} at ${product.retailer}. ${product.description || ''}`.slice(0, 300),
-      h1: product.name, body: `${product.brand} · SAR ${product.priceSAR} · sold by ${product.retailer}`, image: product.image };
-    jsonLd.push({ '@context': 'https://schema.org', '@type': 'Product', name: product.name, image: [product.image], brand: { '@type': 'Brand', name: product.brand }, category: product.category,
-      description: product.description || product.name,
-      offers: { '@type': 'Offer', price: String(product.priceSAR), priceCurrency: 'SAR', url: product.url, seller: { '@type': 'Organization', name: product.retailer } } });
+    const stockText = product.stockStatus === 'out_of_stock' ? 'Out of stock' : 'In stock';
+    meta = { title: `${product.name}${product.brand ? ` – ${product.brand}` : ''} | GiftCompass`, description: `${product.name}${product.brand ? ` by ${product.brand}` : ''}, SAR ${product.priceSAR} including VAT, sold and delivered by GiftCompass. ${product.description || ''}`.slice(0, 300),
+      h1: product.name, body: `${product.brand ? `${product.brand} · ` : ''}SAR ${product.priceSAR} · ${stockText} · Sold and delivered by GiftCompass`, image: product.image };
+    jsonLd.push({ '@context': 'https://schema.org', '@type': 'Product', name: product.name, image: product.image ? [product.image] : undefined, brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined, category: product.category,
+      description: product.description || product.name, sku: product.sku || product.id,
+      offers: { '@type': 'Offer', price: String(product.priceSAR), priceCurrency: 'SAR', url: `${base}/gifts/${encodeURIComponent(product.id)}`,
+        availability: product.stockStatus === 'out_of_stock' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', seller: { '@type': 'Organization', name: SITE } } });
   } else if (!meta && pathname.startsWith('/gifts/')) { status = 404; }
+  if (!meta && /^\/(?:shop|categories)\/[\w-]+$/.test(pathname) && store.DEPARTMENTS.some((d) => d.id === pathname.split('/')[2])) { const d = store.DEPARTMENTS.find((x) => x.id === pathname.split('/')[2]); meta = { title: `${d.en} Gifts | GiftCompass`, description: `Shop ${d.en.toLowerCase()} gifts at GiftCompass, with gift wrapping and delivery across Saudi Arabia.`, h1: d.en, body: '' }; }
+  if (!meta && (pathname.startsWith('/consent/') || pathname.startsWith('/pay/') || pathname.startsWith('/admin'))) meta = { title: SITE, description: PAGES['/'].description, noindex: true };
   if (!meta && (pathname === '/app' || pathname.startsWith('/app/') || pathname === '/research')) meta = { title: `${SITE}`, description: PAGES['/'].description, noindex: true };
   if (!meta) { status = 404; meta = { title: 'Page not found | GiftCompass', description: PAGES['/'].description, noindex: true, h1: 'Page not found', body: '' }; }
   if (pathname === '/') {
@@ -120,7 +146,8 @@ function renderPage(req, pathname, status = 200) {
   }
   if (meta.h1) ssr = `<h1>${esc(meta.h1)}</h1><p>${esc(meta.body)}</p>`;
   if (meta.legal) ssr = legalHtml(meta.legal);
-  if (pathname === '/discover-gifts') ssr += `<ul>${catalog.products.slice(0, 60).map((p) => `<li><a href="/gifts/${encodeURIComponent(p.id)}">${esc(p.brand)} ${esc(p.name)}</a> – SAR ${p.priceSAR}</li>`).join('')}</ul>`;
+  if (pathname === '/shop') ssr += `<ul>${store.listRows().slice(0, 80).map((r) => store.publicProduct(r)).map((p) => `<li><a href="/gifts/${encodeURIComponent(p.id)}">${esc(p.brand || '')} ${esc(p.name)}</a> – SAR ${p.priceSAR}</li>`).join('')}</ul>`;
+  if (pathname === '/categories') ssr += `<ul>${store.DEPARTMENTS.map((d) => `<li><a href="/shop/${d.id}">${esc(d.en)}</a></li>`).join('')}</ul>`;
   const canonical = `${base}${pathname === '/' ? '/' : pathname}`;
   const head = [
     `<title>${esc(meta.title)}</title>`,
@@ -152,16 +179,8 @@ function serveStatic(req, res, pathname) {
 const owner = (u) => `u:${u.id}`;
 function needUser(req, res) { const u = auth.currentUser(req); if (!u) { fail(req, res, 401, 'Please sign in to continue.'); return null; } return u; }
 function needAdmin(req, res) { const u = needUser(req, res); if (!u) return null; if (u.role !== 'admin') { fail(req, res, 403, 'This area is for the GiftCompass team.'); return null; } return u; }
-const pub = (u) => u && ({ id: u.id, name: u.name, email: u.email, role: u.role, createdAt: u.createdAt });
-const view = (id) => (catalog.byId.has(id) ? catalog.view(catalog.byId.get(id)) : null);
-function cartView(u) {
-  const lines = db.listCart(owner(u)).map((l) => ({ ...l, product: view(l.productId) })).filter((l) => l.product);
-  const byRetailer = {};
-  for (const l of lines) (byRetailer[l.product.retailer] = byRetailer[l.product.retailer] || []).push(l);
-  const total = Math.round(lines.reduce((s, l) => s + l.qty * l.product.priceSAR, 0) * 100) / 100;
-  return { lines, itemCount: lines.reduce((s, l) => s + l.qty, 0), totalSAR: total,
-    retailers: Object.entries(byRetailer).map(([retailer, ls]) => ({ retailer, lines: ls, subtotalSAR: Math.round(ls.reduce((s, l) => s + l.qty * l.product.priceSAR, 0) * 100) / 100 })) };
-}
+const pub = (u) => u && ({ id: u.id, name: u.name, email: u.email, role: u.role, createdAt: u.createdAt, membershipId: u.membershipId || null, lang: u.lang || null });
+const view = (id) => { const r = store.getRow(id); return r && r.status === 'active' ? store.publicProduct(r) : null; };
 const CUSTOMER_LABELS = () => ({
   interests: { tech: 'Technology', gaming: 'Gaming', beauty: 'Beauty & skincare', fashion: 'Fashion', sports: 'Sports', fitness: 'Fitness', reading: 'Books', photography: 'Photography',
     travel: 'Travel', home_decor: 'Home decor', fragrance: 'Fragrances', cooking: 'Food', coffee: 'Coffee', art: 'Art', jewelry: 'Jewelry', music: 'Music', outdoors: 'Outdoors', plants: 'Plants' }
@@ -173,17 +192,20 @@ const R = [];
 const route = (method, re, fn) => R.push([method, re, fn]);
 
 route('GET', /^\/api\/health$/, async (req, res) => sendJSON(req, res, 200, { ok: true, uptimeSeconds: Math.round(process.uptime()), encoder: emb.state.status,
-  catalogue: { products: catalog.products.length, embedded: !!catalog.embeddings }, database: { schemaVersion: db.schemaVersion(), persistent: db.DB_PATH !== ':memory:' } }));
+  catalogue: { products: catalog.products.length, embedded: !!catalog.embeddings }, database: { schemaVersion: db.schemaVersion(), persistent: db.DB_PATH !== ':memory:' }, payments: require('./src/payments').status().configured, email: !!messaging.emailProvider() }));
 
 // ---- auth
 route('POST', /^\/api\/auth\/register$/, async (req, res) => { const b = await readJSON(req, res); if (!b) return;
   const r = auth.register(req, b); if (r.errors) return fail(req, res, r.status, ...r.errors);
-  sendJSON(req, res, 201, { ok: true, user: pub(r.user) }, { 'Set-Cookie': r.cookie }); });
+  store.ensureMembershipId(r.user.id);
+  if (messaging.emailProvider()) consent.sendVerification(r.user, baseUrl(req)).catch(() => {});
+  sendJSON(req, res, 201, { ok: true, user: pub(db.getUser(r.user.id)) }, { 'Set-Cookie': r.cookie }); });
 route('POST', /^\/api\/auth\/login$/, async (req, res) => { const b = await readJSON(req, res); if (!b) return;
   const r = auth.login(req, b); if (r.errors) return fail(req, res, r.status, ...r.errors);
   sendJSON(req, res, 200, { ok: true, user: pub(r.user) }, { 'Set-Cookie': r.cookie }); });
 route('POST', /^\/api\/auth\/logout$/, async (req, res) => { const r = auth.logout(req); sendJSON(req, res, 200, { ok: true }, { 'Set-Cookie': r.cookie }); });
-route('GET', /^\/api\/auth\/me$/, async (req, res) => { const u = auth.currentUser(req); sendJSON(req, res, 200, { ok: true, user: pub(u), emailResetAvailable: auth.mailConfigured() }); });
+route('GET', /^\/api\/auth\/me$/, async (req, res) => { const u = auth.currentUser(req);
+  sendJSON(req, res, 200, { ok: true, user: pub(u), emailResetAvailable: auth.mailConfigured(), unread: u ? require('./src/notify').unread(u.id) : 0 }); });
 route('POST', /^\/api\/auth\/forgot$/, async (req, res) => { const b = await readJSON(req, res); if (!b) return;
   const r = await auth.forgotPassword(req, b, baseUrl(req)); if (r.errors) return sendJSON(req, res, r.status, { ok: false, errors: r.errors, emailConfigured: r.emailConfigured });
   sendJSON(req, res, 200, { ok: true, message: r.message }); });
@@ -195,6 +217,7 @@ route('POST', /^\/api\/account\/profile$/, async (req, res) => { const u = needU
   const name = String(b.name || '').trim(); if (name.length < 2 || name.length > 60 || /[<>]/.test(name)) return fail(req, res, 422, 'Please enter a name of 2–60 characters.');
   sendJSON(req, res, 200, { ok: true, user: pub(db.updateUser(u.id, { name })) }); });
 route('DELETE', /^\/api\/account$/, async (req, res) => { const u = needUser(req, res); if (!u) return;
+  if (orders.activeOrders(u.id).length) return fail(req, res, 409, 'You have an order that is still being prepared or delivered. You can delete your account once it has been delivered, or contact us to cancel it.');
   const deleted = db.deleteUser(u.id); sendJSON(req, res, 200, { ok: true, deleted }, { 'Set-Cookie': auth.clearCookie(req) }); });
 
 // ---- options & catalogue (public)
@@ -202,29 +225,24 @@ route('GET', /^\/api\/legal\/(privacy|terms)$/, async (req, res, m) => sendJSON(
 route('GET', /^\/api\/options$/, async (req, res) => sendJSON(req, res, 200, {
   labels: LABELS, limits: LIMITS, weights: WEIGHTS, interests: Object.fromEntries(Object.entries(INTERESTS).map(([k, v]) => [k, v.label])), customer: CUSTOMER_LABELS(),
   methods: METHODS.map((m) => ({ id: m, label: METHOD_LABELS[m] })), rankingParams: rankingParams() }));
-route('GET', /^\/api\/products$/, async (req, res) => {
-  const q = new URL(req.url, 'http://x').searchParams;
-  let list = catalog.products.map((p) => catalog.view(p));
-  const term = (q.get('q') || '').toLowerCase().trim();
-  if (term) list = list.filter((p) => `${p.name} ${p.brand} ${p.category} ${p.retailer}`.toLowerCase().includes(term));
-  for (const [key, field] of [['category', 'category'], ['brand', 'brand'], ['retailer', 'retailer']]) { const v = q.get(key); if (v) list = list.filter((p) => p[field] === v); }
-  if (q.get('interest')) list = list.filter((p) => p.interests.includes(q.get('interest')));
-  const min = Number(q.get('min')); const max = Number(q.get('max'));
-  if (Number.isFinite(min) && q.get('min')) list = list.filter((p) => p.priceSAR >= min);
-  if (Number.isFinite(max) && q.get('max')) list = list.filter((p) => p.priceSAR <= max);
-  const sort = q.get('sort');
-  if (sort === 'price_asc') list.sort((a, b) => a.priceSAR - b.priceSAR); else if (sort === 'price_desc') list.sort((a, b) => b.priceSAR - a.priceSAR);
-  const facets = (field) => [...new Set(catalog.products.map((p) => p[field]))].sort();
-  sendJSON(req, res, 200, { ok: true, notice: catalog.notice, total: list.length, products: list, facets: { category: facets('category'), brand: facets('brand'), retailer: facets('retailer') } });
-});
-route('GET', /^\/api\/products\/([^/]+)$/, async (req, res, m) => { const p = view(decodeURIComponent(m[1])); if (!p) return fail(req, res, 404, 'Product not found.'); sendJSON(req, res, 200, { ok: true, product: p, notice: catalog.notice }); });
-
 // ---- recommendations (signed in)
+/** Recommendation results show GiftCompass store data (live price and stock); in-stock gifts come first. */
+function shopResults(out) {
+  const showOut = !!store.getSetting('recommend_out_of_stock');
+  const sold = store.soldCounts();
+  out.results = out.results.map((r) => { const row = store.getRow(r.product.id); return row && row.status === 'active' ? { ...r, product: store.publicProduct(row, sold[row.id] || 0) } : null; })
+    .filter((r) => r && (showOut || r.product.stockStatus !== 'out_of_stock'));
+  out.results.sort((a, b) => (a.product.stockStatus === 'out_of_stock') - (b.product.stockStatus === 'out_of_stock') || a.rank - b.rank);
+  out.results.forEach((r, i) => { r.rank = i + 1; });
+  out.inStockCount = out.results.filter((r) => r.product.stockStatus !== 'out_of_stock').length;
+  return out;
+}
 route('POST', /^\/api\/recommend$/, async (req, res) => {
   const u = needUser(req, res); if (!u) return;
   const body = await readJSON(req, res); if (!body) return;
   const out = await recommendGifts(catalog, body, { method: METHODS.includes(body.method) ? body.method : 'hybrid', k: 8, alternatives: 8 });
   if (!out.ok) return sendJSON(req, res, 422, out);
+  shopResults(out);
   let recipientId = typeof body.recipientId === 'string' ? body.recipientId.slice(0, 64) : null;
   if (body.saveRecipient && typeof body.recipientName === 'string' && body.recipientName.trim()) {
     recipientId = db.saveRecipient(owner(u), { id: recipientId, name: body.recipientName.trim().slice(0, 60), relationship: out.profile.relationship,
@@ -242,36 +260,16 @@ route('GET', /^\/api\/searches\/([\w-]{8,64})$/, async (req, res, m) => { const 
 
 // ---- TikTok (signed in)
 route('GET', /^\/api\/tiktok\/status$/, async (req, res) => { const lk = tiktok.loginKitConfig(); sendJSON(req, res, 200, { ok: true, loginKit: { configured: lk.configured, reason: lk.reason } }); });
-route('POST', /^\/api\/tiktok\/analyze$/, async (req, res) => {
-  const u = needUser(req, res); if (!u) return;
-  const body = await readJSON(req, res, 3_000_000); if (!body) return;
-  if (body.consent !== true) return fail(req, res, 400, 'Please confirm you have permission to use this content before it is analysed.');
-  const items = []; const sources = [];
-  if (typeof body.captions === 'string' && body.captions.trim()) { items.push({ source: 'pasted', text: body.captions }); sources.push({ type: 'pasted', ok: true, segments: body.captions.split(/\n+/).filter((s) => s.trim()).length }); }
-  if (typeof body.exportJson === 'string' && body.exportJson.trim()) {
-    const ex = tiktok.parseExport(body.exportJson);
-    if (ex.ok) { items.push({ source: 'export', text: ex.texts.join('\n') }); sources.push({ type: 'export', ok: true, segments: ex.texts.length, fields: ex.fieldsUsed }); } else sources.push({ type: 'export', ok: false, error: ex.error });
-  }
-  if (Array.isArray(body.sessionTexts) && body.sessionTexts.length) { const t = body.sessionTexts.filter((x) => typeof x === 'string').slice(0, 50); items.push({ source: 'loginkit', text: t.join('\n') }); sources.push({ type: 'loginkit', ok: true, segments: t.length }); }
-  if (Array.isArray(body.urls) && body.urls.length) {
-    for (const f of await tiktok.fetchOEmbed(body.urls.filter((x) => typeof x === 'string' && x.trim()))) { sources.push({ type: 'video_link', url: f.url, ok: f.ok, error: f.error || null }); if (f.ok) items.push({ source: 'oembed', text: f.text }); }
-  }
-  if (!items.length) return sendJSON(req, res, 422, { ok: false, errors: [sources.some((s) => !s.ok) ? 'We could not read any of the content you provided. See the details below.' : 'Please paste some captions, add a public video link or upload a TikTok data file.'], sources });
-  const out = await analyze(items, catalog);
-  if (!out.ok) return sendJSON(req, res, 422, { ...out, sources });
-  out.analysisId = db.addAnalysis({ clientId: owner(u), inputMethods: [...new Set(items.map((i) => i.source))], characters: out.stats.characters, profile: { ...out.profile, freeText: '' } });  // the submitted text itself is never stored
-  sendJSON(req, res, 200, { ...out, sources, rawTextStored: false });
-});
-route('GET', /^\/auth\/tiktok\/login$/, async (req, res) => { const a = tiktok.authorizeUrl(); res.writeHead(302, { Location: a ? a.url : '/app/tiktok?loginkit=not_configured' }); res.end(); });
-route('GET', /^\/auth\/tiktok\/callback$/, async (req, res) => { const q = new URL(req.url, 'http://x').searchParams;
-  const r = await tiktok.handleCallback({ code: q.get('code'), state: q.get('state'), error: q.get('error') });
-  res.writeHead(302, { Location: `/app/tiktok?session=${encodeURIComponent(r.state || '')}${r.ok ? '' : '&loginkit=error'}` }); res.end(); });
-route('GET', /^\/api\/tiktok\/session\/([a-f0-9]{32})$/, async (req, res, m) => { const s = tiktok.takeSession(m[1]); if (!s) return fail(req, res, 404, 'This TikTok sign-in has expired.');
-  sendJSON(req, res, 200, { ok: !s.error, texts: s.texts || [], errors: s.error ? [s.error] : [] }); });
+// The old buyer-side TikTok analyzer (a buyer pasting someone's captions) was removed: TikTok interests are now only
+// shared by the recipient themselves through a consent request (src/consent.js, /api/consent/*).
+route('GET', /^\/auth\/tiktok\/callback$/, async (req, res) => { const qs = new URL(req.url, 'http://x').searchParams;
+  const r = await consent.finishOAuth({ code: qs.get('code'), state: qs.get('state'), error: qs.get('error'), scopes: qs.get('scopes') }, catalog);
+  res.writeHead(302, { Location: r.id ? `/consent/review/${encodeURIComponent(r.id)}?tiktok=${r.ok ? 'connected' : 'error'}` : '/?tiktok=expired' }); res.end(); });
 
 // ---- dashboard data, recipients, wishlist, cart, history (signed in)
 route('GET', /^\/api\/dashboard$/, async (req, res) => { const u = needUser(req, res); if (!u) return; const o = owner(u);
-  sendJSON(req, res, 200, { ok: true, user: pub(u), recipients: db.listRecipients(o), searches: db.listSearches(o).slice(0, 10), wishlist: db.listSaved(o).map((s) => ({ ...s, product: view(s.productId) })).filter((s) => s.product), cart: cartView(u) }); });
+  sendJSON(req, res, 200, { ok: true, user: pub(u), recipients: db.listRecipients(o), searches: db.listSearches(o).slice(0, 10), wishlist: db.listSaved(o).map((s) => ({ ...s, product: view(s.productId) })).filter((s) => s.product), cart: ctx.cartView(u),
+    orders: db.all('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 5', [u.id]).map((x) => orders.orderView(x)), membership: orders.membership(u.id) }); });
 route('GET', /^\/api\/recipients$/, async (req, res) => { const u = needUser(req, res); if (!u) return; sendJSON(req, res, 200, { ok: true, recipients: db.listRecipients(owner(u)) }); });
 route('POST', /^\/api\/recipients$/, async (req, res) => { const u = needUser(req, res); if (!u) return; const b = await readJSON(req, res); if (!b) return;
   const name = String(b.name || '').trim(); if (!name || name.length > 60) return fail(req, res, 422, 'Please give this person a name (up to 60 characters).');
@@ -280,16 +278,8 @@ route('DELETE', /^\/api\/recipients\/([\w-]{8,64})$/, async (req, res, m) => { c
 route('GET', /^\/api\/wishlist$/, async (req, res) => { const u = needUser(req, res); if (!u) return;
   sendJSON(req, res, 200, { ok: true, items: db.listSaved(owner(u)).map((s) => ({ ...s, product: view(s.productId) })).filter((s) => s.product) }); });
 route('POST', /^\/api\/wishlist$/, async (req, res) => { const u = needUser(req, res); if (!u) return; const b = await readJSON(req, res); if (!b) return;
-  if (!catalog.byId.has(b.productId)) return fail(req, res, 422, 'Unknown product.'); db.save(owner(u), b.productId); sendJSON(req, res, 200, { ok: true }); });
+  if (!view(b.productId)) return fail(req, res, 422, 'Unknown product.'); db.save(owner(u), b.productId); sendJSON(req, res, 200, { ok: true }); });
 route('DELETE', /^\/api\/wishlist\/([^/]{2,120})$/, async (req, res, m) => { const u = needUser(req, res); if (!u) return; db.unsave(owner(u), decodeURIComponent(m[1])); sendJSON(req, res, 200, { ok: true }); });
-route('GET', /^\/api\/cart$/, async (req, res) => { const u = needUser(req, res); if (!u) return; sendJSON(req, res, 200, { ok: true, cart: cartView(u) }); });
-route('POST', /^\/api\/cart$/, async (req, res) => { const u = needUser(req, res); if (!u) return; const b = await readJSON(req, res); if (!b) return;
-  if (!catalog.byId.has(b.productId)) return fail(req, res, 422, 'Unknown product.');
-  const qty = Number.isInteger(b.qty) ? b.qty : 1; if (qty < 0 || qty > 10) return fail(req, res, 422, 'Quantity must be between 0 and 10.');
-  if (b.set) db.cartSet(owner(u), b.productId, qty); else db.cartAdd(owner(u), b.productId, Math.max(1, qty));
-  sendJSON(req, res, 200, { ok: true, cart: cartView(u) }); });
-route('DELETE', /^\/api\/cart\/([^/]{2,120})$/, async (req, res, m) => { const u = needUser(req, res); if (!u) return; db.cartSet(owner(u), decodeURIComponent(m[1]), 0); sendJSON(req, res, 200, { ok: true, cart: cartView(u) }); });
-route('DELETE', /^\/api\/cart$/, async (req, res) => { const u = needUser(req, res); if (!u) return; db.clearCart(owner(u)); sendJSON(req, res, 200, { ok: true, cart: cartView(u) }); });
 route('GET', /^\/api\/history$/, async (req, res) => { const u = needUser(req, res); if (!u) return; const o = owner(u);
   sendJSON(req, res, 200, { ok: true, searches: db.listSearches(o), analyses: db.listAnalyses(o), feedback: db.listFeedback(o) }); });
 route('DELETE', /^\/api\/history\/searches\/([\w-]{8,64})$/, async (req, res, m) => { const u = needUser(req, res); if (!u) return; db.deleteSearch(owner(u), m[1]); sendJSON(req, res, 200, { ok: true }); });
@@ -317,6 +307,11 @@ route('POST', /^\/api\/research\/compare$/, async (req, res) => { if (!needAdmin
 
 /* ---------------- server ---------------- */
 const KNOWN_PAGE = (p) => PAGES[p] || p === '/app' || p.startsWith('/app/') || p === '/research' || p.startsWith('/gifts/');
+const ctx = { route, sendJSON, fail, readJSON, needUser, needAdmin, baseUrl, getCatalog: () => catalog, reloadCatalog, parseCookies: require('./src/auth').parseCookies, isHttps: require('./src/auth').isHttps,
+  currentUser: (req) => auth.currentUser(req), log };
+require('./src/routes-shop')(ctx);
+// legacy URL from the referral-era site
+const REDIRECTS = { '/discover-gifts': '/shop', '/app/discover': '/gift-finder', '/app/tiktok': '/app/gift-finder/tiktok' };
 
 const server = http.createServer(async (req, res) => {
   const t0 = Date.now();
@@ -336,13 +331,20 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     if (pathname === '/robots.txt') {
       res.writeHead(200, { 'Content-Type': MIME['.txt'], ...secHeaders(req) });
-      return res.end(`User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /api/\nDisallow: /research\nDisallow: /auth/\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`);
+      return res.end(`User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /api/\nDisallow: /research\nDisallow: /auth/\nDisallow: /admin\nDisallow: /consent/\nDisallow: /pay/\nDisallow: /orders/\nDisallow: /checkout/\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`);
     }
     if (pathname === '/sitemap.xml') {
       const base = baseUrl(req); const day = (catalog.builtAt || new Date().toISOString().slice(0, 10));
-      const urls = [...PUBLIC_SITEMAP.map((p) => [p, p === '/' ? '1.0' : '0.8']), ...catalog.products.map((p) => [`/gifts/${encodeURIComponent(p.id)}`, '0.6'])];
+      const urls = [...PUBLIC_SITEMAP.map((p) => [p, p === '/' ? '1.0' : '0.8']), ...store.DEPARTMENTS.map((d) => [`/shop/${d.id}`, '0.7']), ...store.listRows().map((p) => [`/gifts/${encodeURIComponent(p.id)}`, '0.6'])];
       res.writeHead(200, { 'Content-Type': MIME['.xml'], ...secHeaders(req) });
       return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, pr]) => `  <url><loc>${esc(base + u)}</loc><lastmod>${day}</lastmod><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`);
+    }
+    if (REDIRECTS[pathname]) { res.writeHead(301, { Location: REDIRECTS[pathname] }); return res.end(); }
+    const inv = pathname.match(/^\/orders\/([\w-]{6,40})\/invoice$/);
+    if (inv) {
+      const u = auth.currentUser(req); const o = orders.getOrderByNumber(inv[1]);
+      if (!u || !o || (o.user_id !== u.id && u.role !== 'admin')) { res.writeHead(404, { 'Content-Type': MIME['.html'], ...secHeaders(req) }); return res.end('Not found'); }
+      res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store', ...secHeaders(req) }); return res.end(await orders.invoiceHtml(o));
     }
     if (pathname !== '/' && serveStatic(req, res, pathname)) return undefined;
     const page = renderPage(req, KNOWN_PAGE(pathname) || pathname === '/' ? pathname : pathname);
@@ -355,8 +357,11 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+let sweeper = null;
 async function start(port = PORT) {
   await db.init();
+  reloadCatalog();
+  if (!sweeper) sweeper = setInterval(() => { try { orders.sweepExpired(); consent.sweep(); } catch (e) { log('error', 'sweep failed', { error: e.message }); } }, 60e3).unref();
   return new Promise((resolve) => server.listen(port, '0.0.0.0', () => {
     log('info', `GiftCompass running on port ${server.address().port}`, { db: db.DB_PATH, products: catalog.products.length, env: process.env.NODE_ENV || 'development' });
     catalog.ensureEmbeddings().then((ok) => log('info', ok ? `Sentence-BERT ready (${emb.state.source}); ${catalog.products.length} products embedded in ${catalog.embeddingMs} ms` : `Sentence-BERT unavailable: ${emb.state.error}. BM25 fallback in use.`)).catch(() => {});
@@ -370,4 +375,4 @@ if (require.main === module) {
   process.on('SIGINT', () => stop('SIGINT')); process.on('SIGTERM', () => stop('SIGTERM'));
   process.on('unhandledRejection', (e) => log('error', 'unhandledRejection', { error: String(e && e.stack || e).slice(0, 2000) }));
 }
-module.exports = { server, start, catalog };
+module.exports = { server, start, getCatalog: () => catalog };

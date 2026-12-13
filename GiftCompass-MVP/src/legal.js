@@ -5,13 +5,13 @@
  * The server renders these documents into the HTML of /terms and /privacy (so they can be read
  * without JavaScript and by crawlers or reviewers), and /api/legal/:doc returns the same HTML to
  * the single-page app. Every statement about data must match the code. When behaviour changes in
- * src/db.js, src/auth.js, src/tiktok.js or server.js, update this file in the same commit.
+ * src/db.js, src/auth.js, src/tiktok.js, src/orders.js, src/consent.js, src/payments.js or server.js, update this file in the same commit.
  *
  * Inline markup: **bold**, [label](url). Everything else is HTML-escaped.
  */
 
-const UPDATED = '8 December 2026';
-const UPDATED_ISO = '2026-12-08';
+const UPDATED = '13 December 2026';
+const UPDATED_ISO = '2026-12-13';
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const inline = (s) => esc(s)
@@ -33,201 +33,174 @@ function contactBlocks(subject) {
 }
 
 /* ------------------------------------------------------------------ privacy */
-function privacy({ tiktokLoginEnabled }) {
+function sellerLine(store) {
+  const s = store ? store.getSetting('seller') : {};
+  const parts = [s.name || 'GiftCompass', s.cr_number ? `CR ${s.cr_number}` : null, s.vat_number ? `VAT ${s.vat_number}` : null, s.address || null].filter(Boolean);
+  return parts.length > 1 ? ` (${parts.join(', ')})` : '';
+}
+function privacy({ tiktokLoginEnabled, store }) {
   return {
     key: 'privacy',
     title: 'Privacy policy',
-    intro: 'This policy explains what GiftCompass collects when you use the site, why, where it is kept, who else is involved and how you can delete it. It describes how the service actually works today; where a feature is optional or switched off, we say so.',
+    intro: `This policy explains what GiftCompass${sellerLine(store)} collects when you shop with us or use the AI Gift Finder, why, where it is kept, who else is involved and how you can delete it. It describes how the service actually works today; where a feature is optional or switched off, we say so.`,
     sections: [
       { id: 'information-we-collect', h: 'Information we collect', b: [
-        'We only collect what you type in, upload or choose to connect, plus the minimum needed to keep you signed in and protect the service:',
+        'We collect what you type in, upload or choose to connect, plus what is needed to sell and deliver your order and keep the service secure:',
         { list: [
-          '**Account details** – the name and email address you register with, and your password, which is stored only as a salted scrypt hash (we cannot read it).',
-          '**Gift questionnaire answers** – see [Gift preferences and questionnaire answers](#gift-preferences).',
-          '**Recipients you save** – a name you choose for the person, the relationship, and the questionnaire answers you saved with them.',
-          '**Recommendation history** – which gifts were recommended for each search, your thumbs-up or thumbs-down feedback on them, your wishlist and your cart.',
-          '**TikTok-based interests** – the list of interests extracted when you analyse TikTok content (not the content itself). See [TikTok data](#tiktok-data).',
-          '**Session information** – a sign-in session record that includes your browser’s user-agent string (shortened to 200 characters).'
-        ] },
-        'We do not ask for, collect or store payment card details, delivery addresses, phone numbers, precise location, contacts or photos. GiftCompass does not take payments: purchases happen on the retailer’s website.'
+          '**Account details** – your name, email address and password (stored only as a salted scrypt hash), your membership ID, and optionally your mobile number, language and marketing preference.',
+          '**Orders** – the items, prices, discounts, VAT, your contact details (name, email, Saudi mobile number), the delivery address and instructions, gift-wrapping choice and gift message, and the order’s status history.',
+          '**Saved addresses** – delivery addresses you choose to save.',
+          '**Payment records** – the payment provider’s reference, status and payment method type (for example “mada”). **We never receive or store card numbers, expiry dates or security codes**; you enter them on the payment provider’s page.',
+          '**Gift questionnaire answers, saved people, recommendation history, wishlist and cart** – see [Gift preferences](#gift-preferences).',
+          '**TikTok gift requests** – see [TikTok consent requests](#tiktok-data).',
+          '**Notifications** shown in your account, and a log of emails/SMS we tried to send (with the address or number masked).',
+          '**Session information** – a sign-in session record including your browser’s user-agent string.'
+        ] }
       ] },
       { id: 'account-information', h: 'Account and authentication information', b: [
-        'When you register we store your name, email address, password hash, account role (customer, or admin for the GiftCompass team), the date you joined and the time of your last sign-in.',
-        'When you sign in we create a session. Your browser holds a random session token in a cookie; the database stores only a SHA-256 hash of that token, its creation and expiry time (30 days) and your browser’s user-agent string. Signing out deletes the session. Changing your password signs out your other devices.',
-        'If you request a password reset and email sending is configured on the server, we email you a one-time link that expires after one hour. Only a hash of the reset token is stored.',
-        'To slow down password guessing and spam sign-ups, the server counts recent sign-up, sign-in and reset attempts per IP address. These counters are kept in memory only, are never written to the database and disappear when the server restarts.'
+        'When you sign in we create a session. Your browser holds a random session token in a cookie; the database stores only a SHA-256 hash of it, its expiry (30 days) and your browser’s user-agent. Changing your password signs out your other devices.',
+        'Password-reset and email-confirmation links are single-use, expire (1 hour and 2 days respectively) and are stored only as hashes. They are sent only if email sending is configured on the server.',
+        'Sign-up, sign-in and reset attempts are counted per IP address in memory to slow down abuse; these counters are never written to the database.'
+      ] },
+      { id: 'orders-payments', h: 'Orders, payment and delivery', b: [
+        'We use your order details to take payment, prepare and gift-wrap the order, deliver it, send you order and shipping updates, handle returns and refunds, and issue VAT invoices.',
+        'Payments are processed by our payment provider (currently configured: Moyasar, a Saudi payment company, when enabled). You are redirected to its secure payment page; it returns to us only the payment status, amount and a reference. We confirm every payment by asking the provider directly, never from the browser.',
+        'Your name, mobile number and delivery address are shared with the delivery company we use for your order, only to deliver it.',
+        'Order and invoice records are financial records. If you delete your account we keep them for the period required by Saudi tax law, but replace your name, contact details, address and gift message with “Deleted customer” and keep only the amounts, items and city.'
       ] },
       { id: 'gift-preferences', h: 'Gift preferences and questionnaire answers', b: [
-        'To recommend gifts, you describe the person you are buying for: your relationship, the occasion, their age group, interests and personality, preferred gift styles and types, things they want, already own or should avoid, your budget, and an optional free-text note.',
-        'Each time you request recommendations, we store these answers (the free-text note is limited to 500 characters) together with the list of gifts we recommended, so you can see your history and so your feedback can be linked to the right search. If you choose to save the person as a recipient, the answers are also stored with that recipient.',
-        'Please do not enter sensitive personal details about other people (for example health, religion or exact addresses). The questionnaire does not need them.',
-        'While you fill in the questionnaire, your answers and your latest results are kept in your browser’s session storage so a page refresh does not lose them. Session storage is cleared when you close the tab, and when you sign out.'
+        'To recommend gifts you describe the person you are buying for: relationship, occasion, age group, interests, personality, styles, things to avoid, budget and an optional note. We store these answers with the gifts we recommended so you can see your history. If you save the person, the answers are stored with them.',
+        'Please do not enter sensitive details about other people (for example health, religion or exact addresses). The questionnaire does not need them.',
+        'Your in-progress answers and latest results are kept in your browser’s session storage and cleared when you close the tab or sign out.'
       ] },
-      { id: 'tiktok-data', h: 'TikTok data we access', b: [
-        'GiftCompass can suggest interests from TikTok content. We only read content that you actively give us, and only after you confirm that you have permission to use it. There are up to four ways to do this:',
+      { id: 'tiktok-data', h: 'TikTok consent requests', b: [
+        'A buyer can ask someone for permission to use their TikTok interests to choose a gift. This only works with that person’s explicit consent, and buying never depends on it.',
         { list: [
-          '**Pasting captions** – the text you paste is analysed on our server.',
-          '**Public video links** – for each link you add, our server asks TikTok’s public oEmbed service for that video’s title and caption. This sends the video link to TikTok. Only public videos can be read.',
-          '**A TikTok data file** – if you upload a data file you downloaded from TikTok, the server reads only captions, video descriptions, bio text and hashtags. It skips sections about messages, comments, sign-ins, devices, payments, purchases, IP addresses, addresses, email, phone numbers, contacts, searches, blocks and follows.',
-          `**Sign in with TikTok** – ${tiktokLoginEnabled ? 'available on this site.' : 'not currently enabled on this site.'} When it is enabled, TikTok shows you exactly what GiftCompass is asking for and you must approve it. We request the scopes user.info.basic and video.list, and read the titles and descriptions of up to 20 of the most recent videos on the account you sign in with. Read about tokens in [TikTok access tokens](#tiktok-tokens).`
-        ] },
-        'We do not access likes, favourites, reposts, watch history, followers, following, messages, drafts or private videos, and we never post anything to TikTok.',
-        'Whatever the method, the TikTok text is processed and then discarded. **The captions, links and files you submit are not stored.** What we keep is the result of the analysis: the list of detected interests and how many characters were analysed, which are saved to your analysis history so you can use them for recommendations.'
+          '**For the person invited:** we deliver the request to a GiftCompass account (by member ID, or to an email address the account holder has confirmed), or by email or SMS when those channels are configured. You can decline without an account. If you decline, the buyer cannot send you another request; you can also opt out of all future requests.',
+          '**We do not store the email address or phone number the buyer entered for you.** We keep only a keyed fingerprint (HMAC) of it so we can honour your decline and prevent repeat requests. The invitation link is random, expires, works once, and only its hash is stored.',
+          '**If you accept,** you choose what to share: interests you pick yourself, captions you paste, links to your public videos (we fetch their captions from TikTok’s public oEmbed service), a TikTok data file (we read only captions, descriptions, bio and hashtags), or ' + (tiktokLoginEnabled ? 'Sign in with TikTok.' : 'Sign in with TikTok once it is enabled (it is not enabled on this site yet).'),
+          '**With Sign in with TikTok** we request only user.info.basic and video.list, read the titles and descriptions of your own recent public videos once, then revoke the access token. TikTok does not offer apps access to reposts, likes, favourites, messages or watch history, so we never access them. While a token exists it is stored encrypted (AES-256-GCM) and it is deleted after use. We never ask for or store TikTok passwords.',
+          '**What is kept:** the shared text is analysed and discarded. We keep the interest categories you approved, the list of what you shared (for example “captions”), the scopes you granted and the timestamps of your decisions.',
+          '**What the buyer sees:** only the request status and gift suggestions from our store, with general reasons. Never your TikTok data, username, captions or the interest list. If the buyer chose to be anonymous, we do not tell you who they are.',
+          '**Withdrawing:** you can withdraw at any time from your account or from the private link we show you after accepting. Withdrawing deletes your interests and the recommendations based on them; you can also delete the request entirely.'
+        ] }
       ] },
       { id: 'how-we-process', h: 'How we process your information', b: [
-        'We use your information only to run GiftCompass for you: to sign you in and keep your account secure, generate gift recommendations, show your history, recipients, wishlist and cart, and improve the results you see from your feedback.',
-        '**How recommendations are produced.** Your answers and any analysed text are processed on our own server by GiftCompass’s recommendation engine. It uses natural-language processing, including an AI language model that runs on our own server, to understand what you described (including things to avoid) and match it with products in our catalogue. Your text is not sent to any third-party AI service.',
-        'Recommendations are generated automatically. They do not have any legal or similarly significant effect on you, and you are always free to ignore them.',
-        'We do not sell your personal information, we do not use it for advertising, and we do not build marketing profiles from it.'
+        'We use your information to run the shop and the gift finder: to sign you in, sell and deliver orders, manage membership tiers, generate recommendations, show your history, and keep the service secure.',
+        '**Recommendations** are produced on our own server by our natural-language-processing engine, including an AI language model that runs on our server. Your text is not sent to a third-party AI service. Recommendations have no legal effect on you.',
+        '**Membership tiers** are calculated automatically from your completed, non-refunded purchases.',
+        '**Marketing** emails are sent only if you opted in, and you can opt out in Account settings. We do not sell your personal information or use it for third-party advertising.'
       ] },
       { id: 'storage-security', h: 'Data storage and security', b: [
-        'Your data is stored in a SQLite database on a persistent disk attached to our application server, which is hosted by [Railway](https://railway.com). The database is not shared with other applications.',
-        'Measures in place today:',
+        'Data is stored in a database on a persistent disk attached to our application server, hosted by [Railway](https://railway.com).',
         { list: [
-          'The site is served over HTTPS, and browsers are told to use HTTPS only (HSTS).',
-          'Passwords are stored as salted scrypt hashes, and session and password-reset tokens are stored only as SHA-256 hashes.',
-          'The session cookie is HttpOnly (not readable by page scripts) and SameSite=Lax, and is marked Secure on HTTPS.',
-          'Requests that change data must come from our own site (cross-site request forgery checks), and sign-up, sign-in and password-reset attempts are rate limited.',
-          'A strict Content Security Policy allows scripts, styles, fonts and connections only from our own domain.',
-          'Each account can only read and change its own data.'
+          'HTTPS with HSTS; a strict Content Security Policy; cross-site request checks on every change.',
+          'Passwords as salted scrypt hashes; session, reset, invitation and consent tokens stored only as hashes.',
+          'TikTok tokens encrypted with a server-held key; contact details for consent requests stored only as keyed fingerprints.',
+          'Each account can only read and change its own data; the admin area is limited to GiftCompass staff.'
         ] },
-        'The database file itself is not separately encrypted by GiftCompass, and the application does not make its own backup copies of it. Our server logs record, for requests to our API, the method, path, response status and response time, plus error details when something fails. They do not record your IP address or the content of your requests.',
-        'No method of storing or sending data is completely secure, so we cannot guarantee absolute security. We have not obtained any security certification.'
+        'The database file is not separately encrypted at rest by GiftCompass, and the application does not make its own backups. No method of storing data is completely secure.'
       ] },
-      { id: 'third-party-sharing', h: 'Third-party sharing', b: [
+      { id: 'third-party-sharing', h: 'Who else receives data', b: [
         'We do not sell or rent your data. Information reaches other companies only in these cases:',
         { list: [
-          '**Railway** hosts our server and the disk where the database is stored, so it processes all data held by GiftCompass on our behalf.',
-          '**TikTok** receives the video links you submit (to fetch public captions through oEmbed), and, if you use Sign in with TikTok, the sign-in requests described above. TikTok’s use of data is covered by [TikTok’s Privacy Policy](https://www.tiktok.com/legal/privacy-policy).',
-          '**Email provider** – if password-reset email is configured, your email address and the reset link are passed to the email (SMTP) provider that delivers it.',
-          '**Retailers** – product photos are loaded directly from the retailers’ own image servers, so those servers can see your IP address and browser information, as with any website image. When you click “Buy from retailer”, you leave GiftCompass and the retailer’s own privacy policy applies. We do not send retailers your account details or your questionnaire answers.'
+          '**Railway** – hosts our server and database.',
+          '**Payment provider** (Moyasar, when enabled) – receives the order amount, order number and the card or wallet details you enter on its page.',
+          '**Delivery companies** – receive the recipient name, mobile number and address for the order they deliver.',
+          '**Email and SMS providers** (when configured: an SMTP service or Resend for email; Twilio or Unifonic for SMS) – receive the message and the address or number it goes to.',
+          '**TikTok** – receives video links you submit (oEmbed) and, if you use Sign in with TikTok, the sign-in and revoke requests. See [TikTok’s Privacy Policy](https://www.tiktok.com/legal/privacy-policy).',
+          '**Product images** may load from the brand’s or supplier’s image server, which can see your IP address as with any web image.'
         ] },
-        'We may also disclose information if the law requires it, or to protect the safety of our users or the service.'
-      ] },
-      { id: 'tiktok-tokens', h: 'TikTok access tokens and how they are protected', b: [
-        'When you complete Sign in with TikTok, TikTok gives our server an access token for the scopes you approved. Our server uses it straight away to read the video titles and descriptions described above, then immediately asks TikTok to revoke it.',
-        { list: [
-          'Access tokens are never stored in our database and never sent to your browser. They exist only in the server’s memory for the few seconds the request takes.',
-          'Our TikTok app secret is held only on the server, as a configuration setting, and is never included in pages, scripts or logs.',
-          'Each sign-in uses a random, single-use “state” value that expires after 10 minutes, to protect against forged sign-in attempts.',
-          'The video text that was read is held in server memory until your browser collects it (at most 10 minutes), then analysed and discarded like pasted captions.'
-        ] },
-        'You can also remove GiftCompass from the list of authorised apps in your TikTok settings at any time.'
+        'We may also disclose information when the law requires it.'
       ] },
       { id: 'retention-deletion', h: 'Data retention and deletion', b: [
-        'We keep your account and the data you create for as long as your account exists, unless you delete it sooner. We do not delete inactive accounts automatically.',
         { list: [
-          'Recommendation history, analyses, saved recipients, feedback, wishlist and cart: until you delete them, delete all your data, or delete your account.',
-          'Sign-in sessions: until you sign out, or 30 days after they were created.',
-          'Password-reset links: valid for one hour or until used.',
-          'TikTok captions, links and data files: not stored; discarded once analysed.',
-          'Rate-limit counters: in memory only, cleared when the server restarts.'
-        ] },
-        'Deletion takes effect in our live database immediately. Logs kept by our hosting provider follow that provider’s own retention period.'
+          'Account, addresses, recommendations, wishlist and cart: until you delete them or your account.',
+          'Orders and invoices: kept as financial records; anonymised when you delete your account (see above).',
+          'Unpaid orders: cancelled automatically when the reservation time ends; the record remains for our order history.',
+          'TikTok consent requests: until the recipient deletes them or either account is deleted. Invitations expire after the period shown in the request.',
+          'TikTok captions, links and files: not stored. TikTok tokens: deleted after the one-time read.',
+          'Sessions: up to 30 days. Message log: masked entries kept for troubleshooting.'
+        ] }
       ] },
       { id: 'your-rights', h: 'Your rights and account deletion', b: [
-        'You stay in control of your information. From [Account settings](/app/account) you can:',
-        { list: [
-          'change your name and password;',
-          'delete individual searches and analyses from your history, and individual recipients, wishlist and cart items;',
-          'use **Delete my recommendations, analyses, wishlist and cart** to remove all your recommendation history, analyses, feedback, saved recipients, wishlist and cart in one step;',
-          'use **Delete my account** to permanently delete your account together with everything above, all your sign-in sessions and any password-reset records. This cannot be undone.'
-        ] },
-        'Depending on where you live, you may also have legal rights to access a copy of your data, correct it, object to or restrict how it is used, or complain to a data protection authority. To make a request that you cannot complete yourself in Account settings, use the contact details below.'
+        'Under Saudi Arabia’s Personal Data Protection Law you can ask to access, correct or delete your personal data, and withdraw consent. From [Account settings](/app/account) you can edit your details, delete your recommendations, wishlist and cart, manage TikTok permissions, and delete your account.',
+        'Account deletion is available once no order is being prepared or delivered. It deletes your account, addresses, recommendations, consent requests and sessions, and anonymises your orders as described above. For anything else, contact us using the details below.'
       ] },
       { id: 'cookies-analytics', h: 'Cookies and analytics', b: [
-        'GiftCompass uses a single essential cookie, gc_session, which keeps you signed in. It is set only when you register or sign in, lasts up to 30 days and is removed when you sign out or delete your account. Because it is strictly necessary for signing in, we do not show a cookie banner.',
-        'In your browser’s session storage we keep your in-progress questionnaire, your latest results and the state of the TikTok analysis page, so they survive a page refresh. This is cleared when you close the tab or sign out.',
-        'We do not use analytics tools, advertising or tracking cookies, social-media pixels or third-party scripts. Our fonts are served from our own domain.'
+        'We use two essential cookies: **gc_session** keeps you signed in (up to 30 days), and **gc_consent** keeps a guest’s place in a TikTok consent request (up to 2 hours). Your language choice is kept in your browser’s local storage.',
+        'We do not use analytics tools, advertising or tracking cookies, social-media pixels or third-party scripts. Sales and stock reports in our admin area are calculated from our own order records.'
       ] },
-      { id: 'children', h: 'Children', b: [
-        'GiftCompass is not directed at children, and we do not knowingly collect information from children. If you believe a child has created an account, contact us and we will delete it.'
-      ] },
-      { id: 'changes', h: 'Changes to this policy', b: [
-        'If we change how GiftCompass handles data, we will update this policy and the “Last updated” date at the top before the change takes effect.'
-      ] },
+      { id: 'children', h: 'Children', b: ['GiftCompass is not directed at children, and only adults may place orders or respond to TikTok consent requests.'] },
+      { id: 'changes', h: 'Changes to this policy', b: ['If we change how GiftCompass handles data, we will update this policy and the “Last updated” date before the change takes effect.'] },
       { id: 'contact', h: 'Contact', b: contactBlocks('this policy or your data') }
     ]
   };
 }
 
 /* ------------------------------------------------------------------ terms */
-function terms() {
+function terms({ store }) {
+  const vat = store ? Math.round(Number(store.getSetting('vat_rate')) * 100) : 15;
   return {
     key: 'terms',
-    title: 'Terms of use',
-    intro: 'These terms govern your use of the GiftCompass website and its gift-recommendation features. Please read them together with our [Privacy policy](/privacy), which explains how we handle your information.',
+    title: 'Terms of use and sale',
+    intro: `These terms govern your use of the GiftCompass website and your purchases from GiftCompass${sellerLine(store)}. Please read them with our [Privacy policy](/privacy).`,
     sections: [
       { id: 'acceptance', h: 'Acceptance of terms', b: [
-        'By creating an account or using GiftCompass, you agree to these terms. If you do not agree, please do not use the service.',
-        'You must be legally able to enter into this agreement where you live. If you are under the age of majority, use GiftCompass only with the permission and supervision of a parent or guardian.'
+        'By creating an account, using GiftCompass or placing an order, you agree to these terms. You must be at least 18 years old, or the age of majority where you live, to place an order.'
       ] },
-      { id: 'the-service', h: 'Description of GiftCompass and its AI recommendations', b: [
-        'GiftCompass helps you choose gifts. You describe the person you are buying for – by answering a questionnaire, or by sharing TikTok content you have permission to use – and GiftCompass suggests products from its catalogue of items sold by third-party brands and retailers, with prices in Saudi riyals (SAR).',
-        'Suggestions are produced automatically by our recommendation engine, which uses natural-language processing, including an AI language model that runs on our own server, to match your description with products. No third-party AI service is used.',
-        'GiftCompass is not a shop. We do not sell products, take payments, or handle delivery, returns or warranties. When you click “Buy from retailer”, you complete your purchase on the retailer’s own website under the retailer’s terms. The cart in GiftCompass is a planning list only.'
+      { id: 'the-service', h: 'Who we are and what we sell', b: [
+        'GiftCompass is an online gift retailer. We buy products from brands and their suppliers, hold them in our own stock, and sell, wrap and deliver them ourselves. When you buy on GiftCompass, your contract of sale is with GiftCompass, and you pay GiftCompass.',
+        'Brand names and logos identify the manufacturer of a product. Unless a product page says so, GiftCompass is not an official partner of, or endorsed by, those brands.',
+        'The AI Gift Finder suggests products from our own catalogue. Suggestions are generated automatically and may not suit the recipient; check age suitability, allergies and ingredients before buying.'
       ] },
-      { id: 'accounts', h: 'User accounts', b: [
-        'You need an account to get recommendations and to save recipients, wishlists and a cart. Browsing the public gift catalogue does not require an account.',
-        { list: [
-          'Give accurate registration details and keep your email address up to date so you can reset your password.',
-          'Keep your password confidential and do not share your account. You are responsible for activity under your account.',
-          'Tell us promptly if you believe your account has been used without your permission, and change your password.'
-        ] },
-        'You can delete your account at any time from [Account settings](/app/account).'
+      { id: 'prices', h: 'Prices, availability and orders', b: [
+        `Prices are in Saudi riyals (SAR) and include VAT at ${vat}% unless stated otherwise. Delivery and gift-wrapping fees are shown before you pay.`,
+        'Products can only be bought while in stock. When you place an order we reserve the items for a limited time while you pay; if payment is not completed in time, the reservation is released and the order is cancelled.',
+        'Your order is accepted when we confirm your payment. If a pricing error or stock problem means we cannot fulfil it, we will tell you and refund you in full.',
+        'Member discounts and promo codes do not combine: the better of the two is applied automatically. Promo codes have their own conditions and may be withdrawn.'
       ] },
-      { id: 'acceptable-use', h: 'Acceptable use', b: [
-        'You agree not to:',
-        { list: [
-          'submit content you do not have the right to use, including another person’s private or non-public content;',
-          'enter sensitive personal information about other people (such as health, religion, financial or exact location details), or anything unlawful, harassing, hateful or infringing;',
-          'try to access another person’s account or data, or bypass security, rate limits or other technical restrictions;',
-          'scrape, copy or harvest the catalogue or recommendations in bulk, or use automated tools to overload the service;',
-          'reverse-engineer, disrupt or interfere with the service, or introduce malicious code;',
-          'use GiftCompass in breach of any applicable law or of the terms of any third-party service you connect, including TikTok.'
-        ] }
+      { id: 'payment', h: 'Payment', b: [
+        'Payment is taken online through our payment provider’s secure page (for example mada, Visa, Mastercard or Apple Pay, depending on what is enabled). We do not store card details. Cash on delivery is not offered at the moment.',
+        'An order is marked paid only after our payment provider confirms it to our server.'
       ] },
-      { id: 'ai-disclaimer', h: 'Disclaimer about AI-generated recommendations', b: [
-        'Recommendations are suggestions only. They are generated automatically from the information you provide and may be inaccurate, incomplete, unsuitable or not to the recipient’s taste. They are not professional advice of any kind.',
-        { list: [
-          'Interests suggested from TikTok content are automatic guesses from text and can be wrong. You can review and edit them before getting recommendations.',
-          'Prices, availability, product details and delivery are set by each retailer and can change after we last checked. The retailer’s website is always the final source.',
-          'Check that a gift is appropriate and safe for the recipient, including age suitability, allergies and ingredients, before buying.'
-        ] },
-        'You are responsible for the decision to buy a product and for any purchase you make.'
+      { id: 'delivery', h: 'Delivery and gift wrapping', b: [
+        'We deliver within Saudi Arabia to the cities listed on our [delivery page](/delivery), with the fees and estimated times shown there and at checkout. Estimated times are not guaranteed.',
+        'Make sure the delivery address and mobile number are correct; the delivery company will use them to reach the recipient.',
+        'Gift wrapping and gift messages are prepared by our team. Please keep messages respectful; we may decline to print messages that are offensive or unlawful.'
       ] },
-      { id: 'third-party-services', h: 'Third-party services, including TikTok', b: [
-        'GiftCompass links to and relies on services we do not control, including retailers’ websites and TikTok. Your use of those services is governed by their own terms and privacy policies, and we are not responsible for their content, products, availability or practices.',
-        'GiftCompass is an independent service. It is not affiliated with, endorsed by or sponsored by TikTok or by the brands and retailers whose products appear in the catalogue. Brand and product names belong to their respective owners.',
-        'When you analyse TikTok content or use Sign in with TikTok (where available), you must also follow [TikTok’s Terms of Service](https://www.tiktok.com/legal/terms-of-service). You can revoke GiftCompass’s access from your TikTok settings at any time. How we handle TikTok data is described in our [Privacy policy](/privacy#tiktok-data).'
+      { id: 'returns', h: 'Cancellations, returns and refunds', b: [
+        'Unpaid orders can be cancelled from your account. Once paid, contact us as soon as possible; we can cancel and refund an order that has not shipped.',
+        'You may return unused items in their original condition within 7 days of delivery, in line with Saudi e-commerce rules. For hygiene and safety reasons, opened beauty, fragrance and personal-care items, personalised items and perishable food cannot be returned unless they are faulty or not as described.',
+        'Faulty or incorrect items: tell us within 7 days of delivery and we will replace or refund them, including delivery costs.',
+        'Refunds go back to the original payment method once the return is received and checked. Banks may take several days to show the refund.'
       ] },
-      { id: 'intellectual-property', h: 'Intellectual property', b: [
-        'The GiftCompass name, logo, site design, software and original text are owned by GiftCompass and protected by intellectual-property laws. You may use the service for your own personal, non-commercial gift planning, but you may not copy, modify, distribute or create derivative works from it without our permission.',
-        'Product names, images and descriptions belong to the respective brands and retailers and are shown to help you find their products.',
-        'You keep any rights you have in the content you submit. You give us permission to process it only as needed to provide the service to you, as described in our Privacy policy.'
+      { id: 'membership', h: 'Membership', b: [
+        'Every account has a membership ID and digital card. Tiers and their benefits are shown on the [membership page](/membership) and are based on completed, non-refunded purchases within the stated period. We may change tiers and benefits for the future; benefits already applied to a paid order are not withdrawn.'
       ] },
-      { id: 'liability', h: 'Limitation of liability', b: [
-        'GiftCompass is provided “as is” and “as available”. To the fullest extent permitted by law, we make no warranties, express or implied, about the service, including that it will be uninterrupted or error-free or that recommendations will meet your needs.',
-        'To the fullest extent permitted by law, GiftCompass will not be liable for any indirect, incidental, special or consequential loss, or for any loss arising from products you buy from retailers, from retailers’ or TikTok’s actions, or from your reliance on recommendations. GiftCompass is free to use, and our total liability to you for any claim relating to the service is limited to the amount you have paid us to use it, which is zero.',
-        'Nothing in these terms limits any liability that cannot be limited by law, or any rights you have as a consumer that cannot be waived.'
+      { id: 'tiktok-requests', h: 'TikTok gift requests', b: [
+        'You may send a TikTok consent request only to someone you know, who would expect to hear from you through the contact you enter. You must not use it to contact people who have asked not to be contacted, to harass anyone, or to collect information about them.',
+        'The recipient decides whether to take part. You receive only gift suggestions, never their TikTok data. Requests are limited per day, expire, and cannot be repeated after a decline. We may suspend accounts that misuse this feature.',
+        'GiftCompass is not affiliated with or endorsed by TikTok. TikTok’s own [Terms of Service](https://www.tiktok.com/legal/terms-of-service) apply to the recipient’s TikTok account.'
       ] },
-      { id: 'termination', h: 'Termination', b: [
-        'You can stop using GiftCompass at any time and delete your account from [Account settings](/app/account).',
-        'We may suspend or close an account, or restrict access to the service, if you breach these terms, if we need to protect users or the service, or if we stop offering the service. When an account is closed, its data is deleted as described in our [Privacy policy](/privacy#retention-deletion).',
-        'Sections that by their nature should continue after termination, such as the disclaimers and limitation of liability, will continue to apply.'
+      { id: 'accounts', h: 'Accounts and acceptable use', b: [
+        'Keep your password confidential and your details accurate. Do not try to access other people’s accounts or data, bypass security, scrape the site in bulk, or interfere with the service.'
       ] },
-      { id: 'changes', h: 'Changes to these terms', b: [
-        'We may update these terms as GiftCompass changes. We will update the “Last updated” date at the top of this page before changes take effect. If you keep using GiftCompass after that, the updated terms apply; if you do not agree with them, stop using the service and delete your account.'
+      { id: 'liability', h: 'Liability', b: [
+        'Nothing in these terms limits your rights as a consumer under Saudi law, including your rights for faulty products.',
+        'To the extent the law allows, GiftCompass is not liable for indirect or consequential loss, and our liability for an order is limited to the amount you paid for it.'
       ] },
-      { id: 'contact', h: 'Contact information', b: contactBlocks('these terms') }
+      { id: 'law', h: 'Governing law', b: ['These terms are governed by the laws of the Kingdom of Saudi Arabia.'] },
+      { id: 'changes', h: 'Changes to these terms', b: ['We may update these terms. The version in force when you place an order applies to that order.'] },
+      { id: 'contact', h: 'Contact information', b: contactBlocks('these terms or an order') }
     ]
   };
 }
 
 /* ------------------------------------------------------------------ render */
 function doc(name, opts = {}) {
-  if (name === 'privacy') return privacy({ tiktokLoginEnabled: !!opts.tiktokLoginEnabled });
-  if (name === 'terms') return terms();
+  if (name === 'privacy') return privacy({ tiktokLoginEnabled: !!opts.tiktokLoginEnabled, store: opts.store });
+  if (name === 'terms') return terms({ store: opts.store });
   return null;
 }
 function blockHtml(b) {
@@ -236,7 +209,7 @@ function blockHtml(b) {
   return '';
 }
 function toHtml(d) {
-  const other = d.key === 'privacy' ? '<a href="/terms">Terms of use</a>' : '<a href="/privacy">Privacy policy</a>';
+  const other = d.key === 'privacy' ? '<a href="/terms">Terms of use and sale</a>' : '<a href="/privacy">Privacy policy</a>';
   return `<article class="legal" data-legal="${d.key}">`
     + `<header class="legal-head"><span class="eyebrow">Legal</span><h1>${esc(d.title)}</h1>`
     + `<p class="muted">Last updated: <time datetime="${UPDATED_ISO}">${UPDATED}</time></p>`

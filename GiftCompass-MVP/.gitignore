@@ -9,6 +9,9 @@ data/giftcompass.db
 data/giftcompass.db.tmp
 *.db-journal
 
+# development email outbox (EMAIL_TRANSPORT=outbox)
+data/outbox/
+
 # secrets
 .env
 .env.*
