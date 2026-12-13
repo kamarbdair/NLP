@@ -1,5 +1,7 @@
 # GiftCompass launch checklist
 
+> **Current state:** the public Railway deployment runs in **demo mode** (`GC_DEMO=1`, see README). It has demonstration stock, simulated payments, simulated email and a shared demo admin. Everything below is what is still needed to switch from that demo to real trading (`GC_DEMO=0`).
+
 This list covers what must be in place before GiftCompass takes real orders. The admin overview (`/admin`) shows a live **Needs attention** box for most of these items.
 
 ## 1. Integration status (13 December 2026)
