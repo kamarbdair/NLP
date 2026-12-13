@@ -13,13 +13,13 @@ function h(tag, attrs, ...kids) {
     else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
     else if (k === 'html') e.innerHTML = v;            // only used with static strings written in this file
     else if (v === true) e.setAttribute(k, '');
-    else e.setAttribute(k, v);
+    else e.setAttribute(k, ['placeholder', 'aria-label', 'title'].includes(k) ? t(String(v)) : v);
   }
-  for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  for (const k of kids.flat(Infinity)) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(t(String(k))));
   return e;
 }
-function fill(el, ...kids) { el.replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false).map((k) => (k.nodeType ? k : document.createTextNode(String(k))))); return el; }
-const sar = (n) => `SAR ${Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+function fill(el, ...kids) { el.replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false).map((k) => (k.nodeType ? k : document.createTextNode(t(String(k)))))); return el; }
+const sar = (n) => (isAr() ? `${Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ر.س` : `SAR ${Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`);
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 const ss = { get(k, d) { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } }, del(k) { try { sessionStorage.removeItem(k); } catch { /* ignore */ } } };
 
@@ -41,11 +41,11 @@ function busy(btn, on, label) {
   else { btn.disabled = false; if (btn.dataset.label != null) btn.innerHTML = btn.dataset.label; }
 }
 let toastT;
-function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = `toast${err ? ' err' : ''}`; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3500); }
-function setTitle(t) { document.title = t ? `${t} | GiftCompass` : 'GiftCompass – Find the Perfect Gift in Saudi Arabia'; }
+function toast(msg, err) { const el = $('#toast'); el.textContent = t(msg); el.className = `toast${err ? ' err' : ''}`; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3800); }
+function setTitle(x) { document.title = x ? `${t(x)} | GiftCompass` : 'GiftCompass – Personalised Gifts, Wrapped and Delivered in Saudi Arabia'; }
 
 /* ================= state ================= */
-const S = { user: null, options: null, products: null, wishlist: new Set(), cartCount: 0, results: ss.get('gc_results', null) };
+const S = { user: null, options: null, products: null, wishlist: new Set(), cartCount: 0, unread: 0, config: null, results: ss.get('gc_results', null) };
 const RELS = [['partner', 'Partner or spouse', '❤️'], ['parent', 'Parent', '👪'], ['child', 'Son or daughter', '🧒'], ['sibling', 'Brother or sister', '🧑‍🤝‍🧑'], ['friend', 'Friend', '🤝'], ['colleague', 'Colleague', '💼'], ['family_friend', 'Relative', '🏡']];
 const AGES = [['child', 'Under 13'], ['teen', '13–17'], ['young_adult', '18–29'], ['adult', '30–59'], ['senior', '60+']];
 const GENDERS = [['female', 'Female'], ['male', 'Male'], ['unspecified', 'Prefer not to say']];
@@ -58,17 +58,21 @@ const INTERESTS = [['tech', 'Technology', '💻'], ['gaming', 'Gaming', '🎮'],
 const INTEREST_LABEL = Object.fromEntries(INTERESTS.map(([k, l]) => [k, l]));
 const AVOID = [['scent', 'Fragrances'], ['food', 'Food & sweets'], ['caffeine', 'Coffee'], ['electronics', 'Electronics'], ['wearable', 'Clothing & jewelry'], ['decor', 'Decor items']];
 const label = (list, k) => ((list.find((x) => x[0] === k) || [])[1] || k);
-const CATEGORY_TILES = [['tech', 'Tech & Gadgets'], ['beauty', 'Beauty'], ['fragrance', 'Fragrance'], ['gaming', 'Gaming'], ['fitness', 'Fitness & Sports'], ['photography', 'Photography'],
-  ['reading', 'Books'], ['jewelry', 'Jewelry'], ['home_decor', 'Home'], ['music', 'Music & Audio'], ['art', 'Art'], ['cooking', 'Food & Coffee']];
-const FEATURED = ['jarir-619064', 'sephora-P1000215789', 'swarovski-030714455107', 'nike-NKHM6803-005', 'jarir-608919', 'faces-031418111443', 'jarir-689544', 'bateel-palm'];
-
 /* ================= router ================= */
+// Pages live in app.js (discovery) and store.js (shop, checkout, account, consent, admin). They are looked up by name
+// at render time, so the two files can be loaded in either order.
 const ROUTES = [
-  [/^\/$/, pageHome], [/^\/discover-gifts$/, pageDiscover], [/^\/gifts\/(.+)$/, pageProduct], [/^\/how-it-works$/, pageHow], [/^\/about$/, pageAbout],
-  [/^\/privacy$/, pagePrivacy], [/^\/terms$/, pageTerms], [/^\/sign-in$/, pageSignIn], [/^\/register$/, pageRegister], [/^\/forgot-password$/, pageForgot], [/^\/reset-password$/, pageReset],
-  [/^\/app$/, pageDashboard, true], [/^\/app\/discover$/, pageChoose, true], [/^\/app\/questionnaire$/, pageQuestionnaire, true], [/^\/app\/tiktok$/, pageTikTok, true],
-  [/^\/app\/results$/, pageResults, true], [/^\/app\/wishlist$/, pageWishlist, true], [/^\/app\/cart$/, pageCart, true], [/^\/app\/recipients$/, pageRecipients, true],
-  [/^\/app\/history$/, pageHistory, true], [/^\/app\/account$/, pageAccount, true], [/^\/research$/, pageResearch, true]
+  [/^\/$/, 'pageHome'], [/^\/shop$/, 'pageShop'], [/^\/shop\/([\w-]+)$/, 'pageShop'], [/^\/categories$/, 'pageCategories'], [/^\/gifts\/(.+)$/, 'pageProduct'],
+  [/^\/gift-finder$/, 'pageGiftFinder'], [/^\/membership$/, 'pageMembershipInfo'], [/^\/how-it-works$/, 'pageHow'], [/^\/about$/, 'pageAbout'], [/^\/delivery$/, 'pageDelivery'],
+  [/^\/privacy$/, 'pagePrivacy'], [/^\/terms$/, 'pageTerms'], [/^\/sign-in$/, 'pageSignIn'], [/^\/register$/, 'pageRegister'], [/^\/forgot-password$/, 'pageForgot'], [/^\/reset-password$/, 'pageReset'],
+  [/^\/verify-email$/, 'pageVerifyEmail'], [/^\/consent\/review\/([\w-]{8,64})$/, 'pageConsentRecipient'], [/^\/consent\/manage\/([\w-]{20,80})$/, 'pageConsentManage'], [/^\/consent\/([\w-]{20,80})$/, 'pageConsentPublic'],
+  [/^\/app$/, 'pageDashboard', true], [/^\/app\/questionnaire$/, 'pageQuestionnaire', true], [/^\/app\/gift-finder\/tiktok$/, 'pageConsentBuyer', true],
+  [/^\/app\/results$/, 'pageResults', true], [/^\/app\/wishlist$/, 'pageWishlist', true], [/^\/app\/cart$/, 'pageCart', true], [/^\/app\/checkout$/, 'pageCheckout', true],
+  [/^\/checkout\/return$/, 'pageCheckoutReturn', true], [/^\/pay\/test\/([\w-]{10,60})$/, 'pageTestPay', true],
+  [/^\/app\/orders$/, 'pageOrders', true], [/^\/app\/orders\/([\w-]{6,40})$/, 'pageOrder', true], [/^\/app\/membership$/, 'pageMembership', true], [/^\/app\/addresses$/, 'pageAddresses', true],
+  [/^\/app\/notifications$/, 'pageNotifications', true], [/^\/app\/consent$/, 'pageConsentInbox', true], [/^\/app\/consent\/([\w-]{8,64})$/, 'pageConsentRecipient', true],
+  [/^\/app\/recipients$/, 'pageRecipients', true], [/^\/app\/history$/, 'pageHistory', true], [/^\/app\/account$/, 'pageAccount', true],
+  [/^\/admin$/, 'pageAdmin', true], [/^\/admin\/([\w-]+)$/, 'pageAdmin', true], [/^\/research$/, 'pageResearch', true]
 ];
 function navigate(url, replace) { if (replace) history.replaceState({}, '', url); else history.pushState({}, '', url); render(); }
 let renderedUrl = '';
@@ -90,53 +94,62 @@ function render() {
     if (!m) continue;
     if (priv && !S.user) { navigate(`/sign-in?next=${encodeURIComponent(path + location.search)}`, true); return; }
     fill(app, ); window.scrollTo({ top: 0 }); highlightNav(path);
-    fn(app, q, m);
+    (window[fn] || globalThis[fn] || pageNotFound)(app, q, m);
     app.focus({ preventScroll: true });
     return;
   }
+  pageNotFound(app);
+}
+function pageNotFound(app) {
   fill(app, h('section', { class: 'wrap section center' }, h('h1', null, 'Page not found'), h('p', { class: 'muted' }, "The page you're looking for doesn't exist."), h('a', { class: 'btn btn-primary', href: '/' }, 'Go home')));
   setTitle('Page not found');
 }
-function highlightNav(path) { document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', (a.dataset.nav === 'home' && path === '/') || path === `/${a.dataset.nav}`)); }
+function highlightNav(path) { document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', (a.dataset.nav === 'home' && path === '/') || (a.dataset.nav !== 'home' && (path === `/${a.dataset.nav}` || path.startsWith(`/${a.dataset.nav}/`))))); }
 
 /* ================= header ================= */
 function closeMenus() { $('#mobileMenu').hidden = true; $('#menuToggle').setAttribute('aria-expanded', 'false'); document.querySelectorAll('.dropdown').forEach((d) => d.remove()); }
 $('#menuToggle').addEventListener('click', () => { const m = $('#mobileMenu'); m.hidden = !m.hidden; $('#menuToggle').setAttribute('aria-expanded', String(!m.hidden)); });
 document.addEventListener('click', (e) => { if (!e.target.closest('.user-menu')) document.querySelectorAll('.dropdown').forEach((d) => d.remove()); });
 async function logout() { try { await api('/api/auth/logout', { method: 'POST', body: {} }); } catch { /* ignore */ } S.user = null; S.wishlist.clear(); S.cartCount = 0; ss.del('gc_results'); ss.del('gc_quiz'); ss.del('gc_tt'); renderHeader(); navigate('/'); toast('You have been signed out.'); }
+const NAV = [['/', 'Home', 'home'], ['/gift-finder', 'AI Gift Finder', 'gift-finder'], ['/shop', 'Shop', 'shop'], ['/categories', 'Categories', 'categories'], ['/membership', 'Membership', 'membership'], ['/about', 'About Us', 'about']];
 function renderHeader() {
+  const nav = $('#mainNav'); fill(nav, ...NAV.map(([href, l, k]) => h('a', { href, 'data-nav': k }, l))); highlightNav(location.pathname);
   const box = $('#headerActions'); fill(box, );
-  const mm = $('#mobileMenu'); fill(mm, ...['/', '/discover-gifts', '/how-it-works', '/about'].map((p, i) => h('a', { href: p }, ['Home', 'Discover Gifts', 'How It Works', 'About'][i])));
+  const mm = $('#mobileMenu'); fill(mm, ...NAV.map(([href, l]) => h('a', { href }, l)));
+  const langBtn = h('button', { class: 'lang-btn', title: isAr() ? 'English' : 'العربية', onclick: () => { setLang(isAr() ? 'en' : 'ar'); if (S.user) api('/api/account/details', { method: 'POST', body: { lang: LANG } }).catch(() => {}); renderHeader(); render(); } }, isAr() ? 'EN' : 'ع');
+  const badge = (n) => (n ? h('span', { class: 'badge' }, n) : null);
+  const cartLink = h('a', { class: 'icon-link', href: '/app/cart', 'aria-label': 'Cart', title: 'Cart' }, '🛍', badge(S.cartCount));
   if (!S.user) {
-    box.append(h('a', { class: 'btn btn-ghost btn-sm', href: '/sign-in' }, 'Sign In'), h('a', { class: 'btn btn-primary btn-sm', href: '/register' }, 'Get Started'));
-    mm.append(h('a', { href: '/sign-in' }, 'Sign In'), h('a', { href: '/register' }, 'Get Started'));
+    box.append(langBtn, cartLink, h('a', { class: 'btn btn-ghost btn-sm', href: '/sign-in' }, 'Sign In'), h('a', { class: 'btn btn-primary btn-sm hide-sm', href: '/register' }, 'Create Account'));
+    mm.append(h('a', { href: '/sign-in' }, 'Sign In'), h('a', { href: '/register' }, 'Create Account'), h('a', { href: '/app/cart' }, 'Cart'));
     return;
   }
-  const badge = (n) => (n ? h('span', { class: 'badge' }, n) : null);
   const ini = S.user.name.split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
-  const userBtn = h('button', { class: 'user-btn', 'aria-haspopup': 'true' }, h('span', { class: 'avatar' }, ini), S.user.name.split(' ')[0]);
+  const userBtn = h('button', { class: 'user-btn', 'aria-haspopup': 'true' }, h('span', { class: 'avatar' }, ini), h('span', { class: 'hide-sm' }, t('My Account')));
   userBtn.addEventListener('click', (e) => {
     e.stopPropagation(); const wrapEl = userBtn.parentElement; const open = wrapEl.querySelector('.dropdown'); if (open) { open.remove(); return; }
-    wrapEl.append(h('div', { class: 'dropdown' }, h('a', { href: '/app' }, 'Dashboard'), h('a', { href: '/app/discover' }, 'Find a gift'), h('a', { href: '/app/recipients' }, 'My people'),
-      h('a', { href: '/app/history' }, 'Past recommendations'), h('a', { href: '/app/account' }, 'Account settings'), S.user.role === 'admin' ? h('a', { href: '/research' }, 'Research area') : null,
+    wrapEl.append(h('div', { class: 'dropdown' }, h('div', { class: 'dd-head' }, h('strong', null, S.user.name), h('span', { class: 'tiny' }, S.user.membershipId || '')),
+      h('a', { href: '/app' }, 'Dashboard'), h('a', { href: '/app/orders' }, 'My orders'), h('a', { href: '/app/membership' }, 'Membership'), h('a', { href: '/app/gift-finder/tiktok' }, 'Gift requests'),
+      h('a', { href: '/app/consent' }, 'Requests for you'), h('a', { href: '/app/recipients' }, 'My people'), h('a', { href: '/app/addresses' }, 'Addresses'), h('a', { href: '/app/account' }, 'Account settings'),
+      S.user.role === 'admin' ? h('a', { href: '/admin', class: 'dd-admin' }, 'Admin') : null, S.user.role === 'admin' ? h('a', { href: '/research' }, 'Research area') : null,
       h('button', { onclick: logout }, 'Sign out')));
   });
-  box.append(h('a', { class: 'btn btn-rose btn-sm', href: '/app/discover' }, 'Find a Gift'),
-    h('a', { class: 'icon-link', href: '/app/wishlist', 'aria-label': 'Wishlist' }, '♡', badge(S.wishlist.size)),
-    h('a', { class: 'icon-link', href: '/app/cart', 'aria-label': 'Cart' }, '🛍', badge(S.cartCount)),
+  box.append(langBtn, h('a', { class: 'icon-link', href: '/app/notifications', 'aria-label': 'Notifications', title: 'Notifications' }, '🔔', badge(S.unread)),
+    h('a', { class: 'icon-link hide-sm', href: '/app/wishlist', 'aria-label': 'Wishlist', title: 'Wishlist' }, '♡', badge(S.wishlist.size)), cartLink,
     h('div', { class: 'user-menu' }, userBtn));
-  mm.append(h('a', { href: '/app' }, 'Dashboard'), h('a', { href: '/app/discover' }, 'Find a gift'), h('a', { href: '/app/wishlist' }, `Wishlist (${S.wishlist.size})`), h('a', { href: '/app/cart' }, `Cart (${S.cartCount})`),
-    h('a', { href: '/app/account' }, 'Account'), h('button', { onclick: logout }, 'Sign out'));
+  mm.append(h('a', { href: '/app' }, 'Dashboard'), h('a', { href: '/app/orders' }, 'My orders'), h('a', { href: '/app/membership' }, 'Membership'), h('a', { href: '/app/wishlist' }, `${t('Wishlist')} (${S.wishlist.size})`),
+    h('a', { href: '/app/cart' }, `${t('Cart')} (${S.cartCount})`), h('a', { href: '/app/account' }, 'Account settings'), S.user.role === 'admin' ? h('a', { href: '/admin' }, 'Admin') : null, h('button', { onclick: logout }, 'Sign out'));
 }
 async function refreshUserData() {
   if (!S.user) return;
-  try { const [w, c] = await Promise.all([api('/api/wishlist'), api('/api/cart')]); S.wishlist = new Set(w.items.map((i) => i.productId)); S.cartCount = c.cart.itemCount; renderHeader(); } catch { /* ignore */ }
+  try { const [w, c, n] = await Promise.all([api('/api/wishlist'), api('/api/cart'), api('/api/notifications')]); S.wishlist = new Set(w.items.map((i) => i.productId)); S.cartCount = c.cart.itemCount; S.unread = n.unread; renderHeader(); } catch { /* ignore */ }
 }
 
 /* ================= product UI ================= */
-async function products() { if (!S.products) S.products = (await api('/api/products')).products; return S.products; }
+async function products() { if (!S.products) S.products = (await api('/api/products?per=120')).products; return S.products; }
 function img(p, cls) {
-  const i = h('img', { src: p.image, alt: `${p.brand} ${p.name}`, loading: 'lazy', referrerpolicy: 'no-referrer', class: cls || null });
+  if (!p.image) return h('span', { class: 'ph', 'aria-hidden': 'true' }, p.emoji || '🎁');
+  const i = h('img', { src: p.image, alt: `${p.brand ? `${p.brand} ` : ''}${p.name}`, loading: 'lazy', referrerpolicy: 'no-referrer', class: cls || null });
   i.addEventListener('error', () => i.replaceWith(h('span', { class: 'ph', 'aria-hidden': 'true' }, p.emoji || '🎁')));
   return i;
 }
@@ -151,76 +164,45 @@ async function toggleWish(p, btn) {
     renderHeader(); toast(on ? 'Saved to your wishlist' : 'Removed from your wishlist');
   } catch (e) { toast(e.message, true); }
 }
-async function addToCart(p, btn) {
+async function addToCart(p, btn, qty = 1) {
   if (!S.user) return requireLogin();
-  busy(btn, true, 'Adding');
-  try { const r = await api('/api/cart', { method: 'POST', body: { productId: p.id, qty: 1 } }); S.cartCount = r.cart.itemCount; renderHeader(); toast(`Added to cart · ${r.cart.itemCount} item${r.cart.itemCount === 1 ? '' : 's'}`); }
+  if (p.stockStatus === 'out_of_stock') { toast('Out of stock', true); return; }
+  busy(btn, true, t('Adding'));
+  try { const r = await api('/api/cart', { method: 'POST', body: { productId: p.id, qty } }); S.cartCount = r.cart.itemCount; renderHeader(); toast(tf('Added to cart · {n} items', { n: r.cart.itemCount })); }
   catch (e) { toast(e.message, true); } finally { busy(btn, false); }
+}
+function priceTag(p, cls = 'pprice') {
+  return h('span', { class: cls }, sar(p.priceSAR), p.onSale ? h('s', { class: 'was' }, sar(p.regularPriceSAR)) : null);
+}
+function stockTag(p) {
+  if (p.stockStatus === 'out_of_stock') return h('span', { class: 'stock out' }, 'Out of stock');
+  if (p.stockStatus === 'low_stock') return h('span', { class: 'stock low' }, tf('Only {n} left', { n: p.lowStockLeft }));
+  return h('span', { class: 'stock in' }, 'In stock');
 }
 function productCard(p, opts = {}) {
   const heart = h('button', { class: 'heart', 'aria-label': 'Save to wishlist', 'aria-pressed': String(S.wishlist.has(p.id)), title: 'Save to wishlist' }, S.wishlist.has(p.id) ? '♥' : '♡');
   heart.addEventListener('click', () => toggleWish(p, heart));
-  const cartBtn = h('button', { class: 'btn btn-ghost' }, 'Add to cart'); cartBtn.addEventListener('click', () => addToCart(p, cartBtn));
-  return h('article', { class: 'pcard fade-in' },
-    opts.badge ? h('span', { class: 'match-pill' }, opts.badge) : null, heart,
+  const out = p.stockStatus === 'out_of_stock';
+  const cartBtn = h('button', { class: `btn ${out ? 'btn-ghost' : 'btn-primary'}`, disabled: out }, out ? 'Out of stock' : 'Add to cart'); cartBtn.addEventListener('click', () => addToCart(p, cartBtn));
+  return h('article', { class: `pcard fade-in${out ? ' is-out' : ''}` },
+    opts.badge ? h('span', { class: 'match-pill' }, opts.badge) : p.onSale ? h('span', { class: 'match-pill sale' }, 'Sale') : null, heart,
     h('a', { class: 'pimg', href: `/gifts/${encodeURIComponent(p.id)}` }, img(p)),
     h('div', { class: 'pbody' },
-      h('span', { class: 'pbrand' }, p.brand),
-      h('a', { class: 'pname', href: `/gifts/${encodeURIComponent(p.id)}`, title: p.name }, p.name),
-      h('span', { class: 'pprice' }, sar(p.priceSAR)),
-      h('span', { class: 'pretailer' }, `Sold by ${p.retailer}`),
+      p.brand ? h('span', { class: 'pbrand' }, p.brand) : null,
+      h('a', { class: 'pname', href: `/gifts/${encodeURIComponent(p.id)}`, title: p.name }, isAr() && p.nameAr ? p.nameAr : p.name),
+      h('div', { class: 'prow' }, priceTag(p), stockTag(p)),
       opts.why ? h('p', { class: 'pwhy' }, opts.why) : null,
-      h('div', { class: 'pactions' }, h('a', { class: 'btn btn-primary', href: p.url, target: '_blank', rel: 'noopener noreferrer sponsored' }, 'View Product'), opts.noCart ? null : cartBtn)));
+      h('div', { class: 'pactions' }, opts.noCart ? null : cartBtn)));
 }
 const grid = (list, opts) => h('div', { class: 'grid-products' }, list.map((p) => productCard(p, typeof opts === 'function' ? opts(p) : opts)));
 function skeletonGrid(n = 8) { return h('div', { class: 'grid-products' }, Array.from({ length: n }, () => h('div', { class: 'skeleton', style: { height: '360px' } }))); }
+async function storeConfig() { if (!S.config) S.config = await api('/api/store/config'); return S.config; }
 
 /* ================= public pages ================= */
-function pageHome(app) {
-  setTitle();
-  const collage = h('div', { class: 'hero-collage' }, Array.from({ length: 4 }, () => h('div', { class: 'collage-tile skeleton' })));
-  const cats = h('div', { class: 'cat-grid' }); const featured = h('div', null, skeletonGrid(8));
-  const startHref = S.user ? '/app/discover' : '/register?next=/app/discover';
-  app.append(
-    h('section', { class: 'hero' }, h('div', { class: 'wrap hero-grid' },
-      h('div', { class: 'fade-in' },
-        h('span', { class: 'eyebrow' }, 'Personalised gift discovery'),
-        h('h1', null, 'Find the Perfect Gift. ', h('em', null, 'Make Every Moment Special.')),
-        h('p', { class: 'hero-lead' }, 'Discover thoughtful, personalized gifts based on the people you love, their interests, and what makes them unique.'),
-        h('div', { class: 'hero-cta' }, h('a', { class: 'btn btn-primary btn-lg', href: startHref }, 'Find the Perfect Gift'), h('a', { class: 'btn btn-ghost btn-lg', href: '/discover-gifts' }, 'Explore Gifts')),
-        h('div', { class: 'hero-trust' }, h('span', null, '✓ Real products from trusted retailers'), h('span', null, '✓ Prices in SAR'), h('span', null, '✓ Free to use'))),
-      collage)),
-    h('section', { class: 'section' }, h('div', { class: 'wrap' },
-      h('div', { class: 'section-head' }, h('div', null, h('span', { class: 'eyebrow' }, 'Shop by interest'), h('h2', null, 'Popular gift categories')), h('a', { class: 'btn btn-ghost', href: '/discover-gifts' }, 'View all gifts')),
-      cats)),
-    h('section', { class: 'section alt' }, h('div', { class: 'wrap' },
-      h('div', { class: 'section-head' }, h('div', null, h('span', { class: 'eyebrow' }, 'For every moment'), h('h2', null, 'Gifts for every occasion')), h('p', null, 'Pick the occasion and we will tailor ideas to the person and your budget.')),
-      h('div', { class: 'occ-grid' }, OCCASIONS.slice(0, 12).map(([k, l, e]) => h('a', { class: 'occ', href: S.user ? `/app/questionnaire?occasion=${k}` : `/register?next=${encodeURIComponent(`/app/questionnaire?occasion=${k}`)}` }, h('span', { class: 'e' }, e), l))))),
-    h('section', { class: 'section' }, h('div', { class: 'wrap' },
-      h('div', { class: 'section-head' }, h('div', null, h('span', { class: 'eyebrow' }, 'Loved brands'), h('h2', null, 'Featured gifts')), h('p', null, 'From Apple and Fujifilm to Swarovski, Estée Lauder and Nike, sold by retailers that deliver across Saudi Arabia.')),
-      featured,
-      h('div', { class: 'brand-strip', style: { marginTop: '34px' } }, ['Apple', 'Sony', 'LEGO', 'Nike', 'Swarovski', 'Estée Lauder', 'Huda Beauty', 'Fujifilm', 'Bateel', 'Rituals', 'Bath & Body Works', 'Canon'].map((b) => h('span', null, b))))),
-    h('section', { class: 'section alt' }, h('div', { class: 'wrap' },
-      h('div', { class: 'center', style: { marginBottom: '30px' } }, h('span', { class: 'eyebrow' }, 'How GiftCompass helps'), h('h2', null, 'Gifting made personal and simple')),
-      h('div', { class: 'steps' },
-        stepCard(1, 'Tell us about them', 'Answer a few friendly questions, or let us discover their interests from TikTok content they choose to share.'),
-        stepCard(2, 'Get ideas that fit', 'We match their personality, interests, the occasion and your budget to real products from trusted brands.'),
-        stepCard(3, 'Save, compare and buy', 'Save favourites, build a cart, and buy directly from the retailer with one click.')))),
-    h('section', { class: 'section' }, h('div', { class: 'wrap' }, h('div', { class: 'cta-band' },
-      h('div', null, h('h2', null, 'Ready to find something they will love?'), h('p', null, 'It takes about two minutes. Create a free account to save the people you shop for and your favourite ideas.')),
-      h('div', { style: { textAlign: 'right' } }, h('a', { class: 'btn btn-rose btn-lg', href: startHref }, 'Find the Perfect Gift'))))));
-  products().then((ps) => {
-    const byId = Object.fromEntries(ps.map((p) => [p.id, p]));
-    const pick = ['jarir-619064', 'swarovski-030714455107', 'sephora-P10064930', 'jarir-689544'].map((id) => byId[id]).filter(Boolean);
-    fill(collage, ...pick.map((p, i) => h('a', { class: 'collage-tile', href: `/gifts/${encodeURIComponent(p.id)}` }, img(p), h('span', { class: 'collage-tag' }, ['Photography', 'Jewelry', 'Beauty', 'Tech'][i]))));
-    fill(cats, ...CATEGORY_TILES.map(([k, l]) => { const p = ps.find((x) => x.interests[0] === k) || ps.find((x) => x.interests.includes(k));
-      return h('a', { class: 'cat-tile', href: `/discover-gifts?interest=${k}` }, h('div', { class: 'cat-img' }, p ? img(p) : null), h('strong', null, l)); }));
-    fill(featured, grid(FEATURED.map((id) => byId[id]).filter(Boolean)));
-  }).catch((e) => { fill(featured, h('div', { class: 'empty' }, e.message)); });
-}
-const stepCard = (n, t, d) => h('div', { class: 'step-card' }, h('div', { class: 'step-num' }, n), h('h3', null, t), h('p', { class: 'muted' }, d));
-
-function filterPanel(state, facets, onChange, { relevance } = {}) {
+const stepCard = (n, ti, d) => h('div', { class: 'step-card' }, h('div', { class: 'step-num' }, n), h('h3', null, ti), h('p', { class: 'muted' }, d));
+const faq = (q, a) => h('details', { class: 'panel faq' }, h('summary', null, q), h('p', { class: 'muted' }, a));
+/* Results-page filters (client side over the recommended products) */
+function filterPanel(state, facets, onChange) {
   const panel = h('aside', { class: 'filters', id: 'filters' });
   const list = (title, key, values) => h('div', null, h('h4', null, title), h('div', { class: 'filter-list' }, values.map((v) => {
     const cb = h('input', { type: 'checkbox', value: v }); cb.checked = state[key].has(v);
@@ -231,114 +213,21 @@ function filterPanel(state, facets, onChange, { relevance } = {}) {
   const mx = h('input', { class: 'input', type: 'number', min: 0, placeholder: 'Max', value: state.max ?? '' });
   const upd = () => { state.min = mn.value === '' ? null : Number(mn.value); state.max = mx.value === '' ? null : Number(mx.value); onChange(); };
   mn.addEventListener('change', upd); mx.addEventListener('change', upd);
-  panel.append(
-    h('div', null, h('h4', null, 'Price (SAR)'), h('div', { class: 'price-inputs' }, mn, mx)),
-    list('Category', 'category', facets.category), list('Brand', 'brand', facets.brand), list('Retailer', 'retailer', facets.retailer),
-    h('button', { class: 'btn btn-ghost btn-sm', onclick: () => { state.category.clear(); state.brand.clear(); state.retailer.clear(); state.min = null; state.max = null; onChange(true); } }, 'Clear filters'));
-  void relevance;
+  const inStock = h('input', { type: 'checkbox' }); inStock.checked = !!state.inStock; inStock.addEventListener('change', () => { state.inStock = inStock.checked; onChange(); });
+  panel.append(h('div', null, h('h4', null, 'Price (SAR)'), h('div', { class: 'price-inputs' }, mn, mx)), h('label', { class: 'check small' }, inStock, 'In stock only'),
+    list('Category', 'category', facets.category), list('Brand', 'brand', facets.brand),
+    h('button', { class: 'btn btn-ghost btn-sm', onclick: () => { state.category.clear(); state.brand.clear(); state.min = null; state.max = null; state.inStock = false; onChange(true); } }, 'Clear filters'));
   return panel;
 }
 function applyFilters(list, st) {
-  let out = list.filter((p) => (!st.category.size || st.category.has(p.category)) && (!st.brand.size || st.brand.has(p.brand)) && (!st.retailer.size || st.retailer.has(p.retailer))
+  let out = list.filter((p) => (!st.category.size || st.category.has(p.category)) && (!st.brand.size || st.brand.has(p.brand)) && (!st.inStock || p.stockStatus !== 'out_of_stock')
     && (st.min == null || p.priceSAR >= st.min) && (st.max == null || p.priceSAR <= st.max));
   if (st.sort === 'price_asc') out = out.slice().sort((a, b) => a.priceSAR - b.priceSAR);
   if (st.sort === 'price_desc') out = out.slice().sort((a, b) => b.priceSAR - a.priceSAR);
   return out;
 }
-const facetsOf = (list) => ({ category: [...new Set(list.map((p) => p.category))].sort(), brand: [...new Set(list.map((p) => p.brand))].sort(), retailer: [...new Set(list.map((p) => p.retailer))].sort() });
+const facetsOf = (list) => ({ category: [...new Set(list.map((p) => p.category))].sort(), brand: [...new Set(list.map((p) => p.brand).filter(Boolean))].sort() });
 
-function pageDiscover(app, q) {
-  setTitle('Explore Gifts');
-  const interest = q.get('interest');
-  const st = { category: new Set(q.get('category') ? [q.get('category')] : []), brand: new Set(), retailer: new Set(), min: null, max: null, sort: 'featured', term: q.get('q') || '' };
-  const body = h('div', null, skeletonGrid());
-  const search = h('input', { class: 'input', type: 'search', placeholder: 'Search gifts, brands or retailers', value: st.term, style: { maxWidth: '360px' }, 'aria-label': 'Search gifts' });
-  const sort = h('select', { class: 'input', style: { width: 'auto' }, 'aria-label': 'Sort' }, h('option', { value: 'featured' }, 'Featured'), h('option', { value: 'price_asc' }, 'Price: low to high'), h('option', { value: 'price_desc' }, 'Price: high to low'));
-  app.append(h('section', { class: 'section', style: { paddingTop: '40px' } }, h('div', { class: 'wrap' },
-    h('div', { class: 'section-head' }, h('div', null, h('span', { class: 'eyebrow' }, 'Discover gifts'), h('h1', { style: { fontSize: 'clamp(1.9rem,4vw,2.8rem)' } }, interest ? `${INTEREST_LABEL[interest] || 'Gift'} gifts` : 'Explore gifts')),
-      h('p', null, 'Real products from trusted retailers. Want ideas picked for someone specific? ', h('a', { href: S.user ? '/app/discover' : '/register?next=/app/discover' }, 'Get personalised recommendations'), '.')),
-    body)));
-  products().then((all) => {
-    let base = interest ? all.filter((p) => p.interests.includes(interest)) : all;
-    const facets = facetsOf(base);
-    const out = h('div');
-    const draw = () => {
-      let list = applyFilters(base, { ...st, sort: sort.value });
-      const t = search.value.trim().toLowerCase();
-      if (t) list = list.filter((p) => `${p.name} ${p.brand} ${p.category} ${p.retailer}`.toLowerCase().includes(t));
-      fill(out, h('div', { class: 'toolbar' }, h('span', { class: 'muted' }, `${list.length} gift${list.length === 1 ? '' : 's'}`), h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap' } }, search, sort, filtersToggle)),
-        list.length ? grid(list) : h('div', { class: 'empty' }, 'No gifts match these filters. Try clearing some of them.'));
-    };
-    const filtersToggle = h('button', { class: 'btn btn-ghost btn-sm filters-toggle', onclick: () => $('#filters').classList.toggle('open') }, 'Filters');
-    let panel = filterPanel(st, facets, function onC(reset) { if (reset) { const np = filterPanel(st, facets, onC); panel.replaceWith(np); panel = np; } draw(); });
-    search.addEventListener('input', draw); sort.addEventListener('change', draw);
-    fill(body, h('div', { class: 'results-layout' }, panel, out)); draw();
-  }).catch((e) => fill(body, h('div', { class: 'empty' }, e.message)));
-}
-
-async function pageProduct(app, q, m) {
-  const id = decodeURIComponent(m[1]);
-  const box = h('div', { class: 'wrap' }, h('div', { class: 'pdp' }, h('div', { class: 'pdp-img skeleton' }), h('div', null, h('div', { class: 'skeleton', style: { height: '300px' } }))));
-  app.append(box);
-  try {
-    const { product: p, notice } = await api(`/api/products/${encodeURIComponent(id)}`);
-    setTitle(`${p.name} – ${p.brand}`);
-    const heart = h('button', { class: 'btn btn-ghost btn-lg', 'aria-pressed': String(S.wishlist.has(p.id)) }, S.wishlist.has(p.id) ? '♥ Saved' : '♡ Save to wishlist');
-    heart.addEventListener('click', async () => { await toggleWish(p); heart.textContent = S.wishlist.has(p.id) ? '♥ Saved' : '♡ Save to wishlist'; });
-    const cartBtn = h('button', { class: 'btn btn-ghost btn-lg' }, 'Add to cart'); cartBtn.addEventListener('click', () => addToCart(p, cartBtn));
-    const all = await products();
-    const similar = all.filter((x) => x.id !== p.id && (x.category === p.category || x.interests[0] === p.interests[0])).slice(0, 4);
-    fill(box, 
-      h('nav', { class: 'small muted', style: { paddingTop: '24px' } }, h('a', { href: '/discover-gifts' }, 'Gifts'), ' / ', h('a', { href: `/discover-gifts?category=${encodeURIComponent(p.category)}` }, p.category)),
-      h('div', { class: 'pdp fade-in' },
-        h('div', { class: 'pdp-img' }, img(p)),
-        h('div', null,
-          h('span', { class: 'pbrand' }, p.brand), h('h1', null, p.name), h('div', { class: 'price' }, sar(p.priceSAR)),
-          p.description ? h('p', { class: 'muted' }, p.description) : null,
-          h('div', { class: 'pdp-actions' }, h('a', { class: 'btn btn-primary btn-lg', href: p.url, target: '_blank', rel: 'noopener noreferrer sponsored' }, `Buy from ${p.retailer} ↗`), cartBtn, heart),
-          h('dl', { class: 'kv' }, h('dt', null, 'Sold by'), h('dd', null, p.retailer), h('dt', null, 'Brand'), h('dd', null, p.brand), h('dt', null, 'Category'), h('dd', null, p.category),
-            h('dt', null, 'Price checked'), h('dd', null, new Date(p.priceCheckedOn).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })),
-            h('dt', null, 'Availability'), h('dd', null, availabilityText(p)), h('dt', null, 'Delivery'), h('dd', null, `Shown at checkout on ${p.retailer}'s website`)),
-          h('p', { class: 'notice', style: { marginTop: '20px' } }, notice))),
-      similar.length ? h('section', { style: { paddingBottom: '50px' } }, h('h2', null, 'You may also like'), grid(similar)) : null);
-  } catch (e) { fill(box, h('div', { class: 'section center' }, h('h1', null, 'Gift not found'), h('p', { class: 'muted' }, e.message), h('a', { class: 'btn btn-primary', href: '/discover-gifts' }, 'Explore gifts'))); setTitle('Gift not found'); }
-}
-function availabilityText(p) {
-  const a = String(p.availability || '');
-  if (/instock|in stock|available|add to cart/i.test(a)) return `Listed as available on ${p.retailer} when we checked`;
-  if (/no out-of-stock/i.test(a)) return `No out-of-stock label on ${p.retailer} when we checked`;
-  return `Check on ${p.retailer}`;
-}
-
-function pageHow(app) {
-  setTitle('How It Works');
-  app.append(h('section', { class: 'section' }, h('div', { class: 'wrap narrow center' },
-    h('span', { class: 'eyebrow' }, 'How it works'), h('h1', null, 'Thoughtful gifts in three simple steps'),
-    h('p', { class: 'hero-lead', style: { margin: '0 auto 30px' } }, 'GiftCompass understands the person you are shopping for and suggests real gifts you can buy today.')),
-    h('div', { class: 'wrap' }, h('div', { class: 'steps' },
-      stepCard(1, 'Describe the person', 'Choose the questionnaire, or share TikTok captions, public video links or a TikTok data file they gave you. Tell us the occasion and your budget.'),
-      stepCard(2, 'Review what we understood', 'We pick out interests, hobbies, wishes and dislikes, including things like “not into perfume”. You can switch any of them off or add more.'),
-      stepCard(3, 'Choose and buy', 'Get gift ideas with a clear reason for each. Save favourites, add to your cart, and buy from the retailer’s own website.'))),
-    h('div', { class: 'wrap narrow', style: { marginTop: '50px' } },
-      h('h2', null, 'Good to know'),
-      faq('Who sells the products?', 'Every gift is sold by the retailer shown on the card, such as Jarir, Sephora, FACES, Nike, Decathlon, Swarovski, Bateel or Rituals. GiftCompass does not sell products or take payments; “Buy from retailer” takes you to their product page.'),
-      faq('Are prices up to date?', 'Prices are read from the retailer’s website and show the date they were checked. Retailers change prices and stock, so always confirm on their page.'),
-      faq('What happens with TikTok content?', 'Only content you are allowed to use is analysed, after you confirm consent. The text is processed and then discarded; only the list of interests is saved to your account, and you can delete it any time.'),
-      faq('Is it free?', 'Yes. Creating an account and getting recommendations is free.'),
-      h('div', { class: 'center', style: { margin: '40px 0 20px' } }, h('a', { class: 'btn btn-primary btn-lg', href: S.user ? '/app/discover' : '/register?next=/app/discover' }, 'Find the Perfect Gift')))));
-}
-const faq = (q, a) => h('details', { class: 'panel', style: { marginBottom: '12px', padding: '18px 22px', boxShadow: 'none' } }, h('summary', { style: { fontWeight: 650, cursor: 'pointer' } }, q), h('p', { class: 'muted', style: { margin: '10px 0 0' } }, a));
-function pageAbout(app) {
-  setTitle('About');
-  app.append(h('section', { class: 'section' }, h('div', { class: 'wrap narrow' },
-    h('span', { class: 'eyebrow' }, 'About GiftCompass'), h('h1', null, 'We help you give gifts that feel personal'),
-    h('p', { class: 'hero-lead' }, 'Choosing a gift for someone else is hard: you know them, but maybe not every hobby, every wish or every thing they already own.'),
-    h('p', null, 'GiftCompass starts with the person. You tell us about them, or share content they have chosen to share, and we look for real products from trusted brands and Saudi retailers that match their interests, the occasion and your budget, with a short reason for each suggestion.'),
-    h('p', null, 'We do not sell products ourselves and we never take payments. When you find the right gift, you buy it directly from the retailer’s website.'),
-    h('h2', { style: { marginTop: '36px' } }, 'Our promises'),
-    h('ul', null, h('li', null, 'Real products only, with the retailer and the date the price was checked.'), h('li', null, 'Your budget is always respected.'), h('li', null, 'Things they dislike are never suggested.'), h('li', null, 'Your data stays yours: delete it any time from your account.')),
-    h('p', { class: 'small muted', style: { marginTop: '30px' } }, 'GiftCompass started as a Natural Language Processing project and uses language technology to understand descriptions and social-media captions.'))));
-}
 // Legal pages: the text comes from the server (src/legal.js), the same HTML that /privacy and /terms
 // serve without JavaScript, so the two can never disagree.
 const LEGAL_CACHE = {};
@@ -356,13 +245,13 @@ async function pageLegal(app, key, title) {
   }
 }
 function pagePrivacy(app) { return pageLegal(app, 'privacy', 'Privacy Policy'); }
-function pageTerms(app) { return pageLegal(app, 'terms', 'Terms of Use'); }
+function pageTerms(app) { return pageLegal(app, 'terms', 'Terms of Use and Sale'); }
 
 /* ================= auth pages ================= */
 async function authSide() {
-  const side = h('div', { class: 'auth-side' }, h('span', { class: 'eyebrow', style: { color: '#E9B9BF' } }, 'GiftCompass'), h('h2', null, 'Gifts that feel like them.'), h('p', null, 'Save the people you shop for, keep a wishlist, and buy from trusted retailers.'));
+  const side = h('div', { class: 'auth-side' }, h('span', { class: 'eyebrow', style: { color: '#E9B9BF' } }, 'GiftCompass'), h('h2', null, 'Gifts that feel like them.'), h('p', null, 'Shop authentic gifts, track your orders, earn membership benefits and save the people you shop for.'));
   const imgs = h('div', { class: 'imgs' }); side.append(imgs);
-  products().then((ps) => { fill(imgs, ...['jarir-619064', 'sephora-P10064930', 'swarovski-030714455107', 'jarir-608919', 'nike-NKHM6803-005', 'bateel-palm'].map((id) => ps.find((p) => p.id === id)).filter(Boolean).map((p) => h('div', null, img(p))));
+  products().then((ps) => { fill(imgs, ...ps.filter((p) => p.image).slice(0, 6).map((p) => h('div', null, img(p))));
   }).catch(() => {});
   return side;
 }
@@ -415,7 +304,7 @@ async function pageRegister(app, q) {
     if (!agree.checked) problems.push('Please accept the Terms and Privacy Policy.');
     if (problems.length) { err.textContent = problems.join(' '); return; }
     busy(btn, true, 'Creating account');
-    try { const r = await api('/api/auth/register', { method: 'POST', body: { name: name.value, email: email.value, password: pw.value } }); S.user = r.user; S.wishlist.clear(); S.cartCount = 0; renderHeader(); toast(`Welcome to GiftCompass, ${r.user.name.split(' ')[0]}!`); navigate(q.get('next') ? nextUrl(q) : '/app/discover', true); }
+    try { const r = await api('/api/auth/register', { method: 'POST', body: { name: name.value, email: email.value, password: pw.value } }); S.user = r.user; S.wishlist.clear(); S.cartCount = 0; renderHeader(); toast(`Welcome to GiftCompass, ${r.user.name.split(' ')[0]}!`); navigate(q.get('next') ? nextUrl(q) : '/app', true); }
     catch (ex) { err.textContent = ex.message; busy(btn, false); }
   });
   app.append(h('div', { class: 'auth-wrap' }, await authSide(), h('div', { class: 'auth-main' }, h('div', { class: 'auth-card fade-in' },
@@ -449,27 +338,30 @@ async function pageDashboard(app) {
   const first = S.user.name.split(' ')[0];
   const content = h('div', null, h('div', { class: 'skeleton', style: { height: '300px', marginTop: '26px' } }));
   app.append(h('section', { class: 'section', style: { paddingTop: '36px' } }, h('div', { class: 'wrap' },
-    h('div', { class: 'dash-hero fade-in' }, h('div', null, h('h1', null, `Welcome, ${first}`), h('p', null, 'Who are we finding a gift for today?')),
-      h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap' } }, h('a', { class: 'btn btn-rose btn-lg', href: '/app/discover' }, 'Discover gifts'), h('a', { class: 'btn btn-ghost btn-lg', href: '/discover-gifts' }, 'Browse all'))),
+    h('div', { class: 'dash-hero fade-in' }, h('div', null, h('h1', null, tf('Welcome, {n}', { n: first })), h('p', null, 'Who are we finding a gift for today?')),
+      h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap' } }, h('a', { class: 'btn btn-rose btn-lg', href: '/gift-finder' }, 'AI Gift Finder'), h('a', { class: 'btn btn-ghost btn-lg', href: '/shop' }, 'Shop'))),
     content)));
   try {
     const d = await api('/api/dashboard');
     S.wishlist = new Set(d.wishlist.map((w) => w.productId)); S.cartCount = d.cart.itemCount; renderHeader();
+    const m = d.membership;
     fill(content, h('div', { class: 'dash-grid' },
       h('div', null,
-        h('div', { class: 'panel' }, h('div', { class: 'section-head', style: { marginBottom: '6px' } }, h('h3', null, 'Your people'), h('a', { class: 'btn btn-ghost btn-sm', href: '/app/recipients' }, 'Manage')),
+        h('div', { class: 'panel' }, h('div', { class: 'section-head', style: { marginBottom: '6px' } }, h('h3', null, 'Recent orders'), h('a', { class: 'btn btn-ghost btn-sm', href: '/app/orders' }, 'View all')),
+          d.orders.length ? d.orders.map((o) => orderRow(o)) : h('p', { class: 'muted' }, 'No orders yet.')),
+        h('div', { class: 'panel', style: { marginTop: '22px' } }, h('div', { class: 'section-head', style: { marginBottom: '6px' } }, h('h3', null, 'Your people'), h('a', { class: 'btn btn-ghost btn-sm', href: '/app/recipients' }, 'Manage')),
           d.recipients.length ? d.recipients.slice(0, 5).map((r) => recipientRow(r)) : h('p', { class: 'muted' }, 'Save the people you shop for when you complete the questionnaire, and come back any time for new ideas.')),
         h('div', { class: 'panel', style: { marginTop: '22px' } }, h('div', { class: 'section-head', style: { marginBottom: '6px' } }, h('h3', null, 'Recent recommendations'), h('a', { class: 'btn btn-ghost btn-sm', href: '/app/history' }, 'See all')),
           d.searches.length ? d.searches.slice(0, 5).map((s) => searchRow(s)) : h('p', { class: 'muted' }, 'Your recommendations will appear here.'))),
       h('div', null,
-        h('div', { class: 'panel' }, h('div', { class: 'section-head', style: { marginBottom: '6px' } }, h('h3', null, 'Wishlist'), h('a', { class: 'btn btn-ghost btn-sm', href: '/app/wishlist' }, `View (${d.wishlist.length})`)),
+        m ? h('a', { class: 'mini-card', href: '/app/membership', style: { '--tier': (m.tier && m.tier.color) || '#E9C6CF' } }, h('span', { class: 'tiny' }, 'GiftCompass'), h('strong', null, m.tier ? t(m.tier.name) : t('Member')), h('span', { class: 'mono' }, m.membershipId)) : null,
+        h('div', { class: 'panel', style: { marginTop: '22px' } }, h('div', { class: 'section-head', style: { marginBottom: '6px' } }, h('h3', null, 'Wishlist'), h('a', { class: 'btn btn-ghost btn-sm', href: '/app/wishlist' }, `${t('View all')} (${d.wishlist.length})`)),
           d.wishlist.length ? d.wishlist.slice(0, 4).map((w) => miniRow(w.product)) : h('p', { class: 'muted' }, 'Tap ♡ on any gift to save it here.')),
-        h('div', { class: 'panel', style: { marginTop: '22px' } }, h('div', { class: 'section-head', style: { marginBottom: '6px' } }, h('h3', null, 'Cart'), h('a', { class: 'btn btn-ghost btn-sm', href: '/app/cart' }, 'Open cart')),
-          d.cart.itemCount ? [h('p', null, `${d.cart.itemCount} item${d.cart.itemCount === 1 ? '' : 's'} · `, h('strong', null, sar(d.cart.totalSAR))), h('p', { class: 'small muted' }, `From ${d.cart.retailers.map((r) => r.retailer).join(', ')}`)] : h('p', { class: 'muted' }, 'Your cart is empty.')),
-        h('div', { class: 'panel', style: { marginTop: '22px' } }, h('h3', null, 'Account'), h('p', { class: 'muted small' }, S.user.email), h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('a', { class: 'btn btn-ghost btn-sm', href: '/app/account' }, 'Settings'), h('button', { class: 'btn btn-ghost btn-sm', onclick: logout }, 'Sign out'))))));
+        h('div', { class: 'panel', style: { marginTop: '22px' } }, h('div', { class: 'section-head', style: { marginBottom: '6px' } }, h('h3', null, 'Cart'), h('a', { class: 'btn btn-ghost btn-sm', href: '/app/cart' }, 'Checkout')),
+          d.cart.itemCount ? h('p', null, tf('{n} items', { n: d.cart.itemCount }), ' · ', h('strong', null, sar(d.cart.totalSAR))) : h('p', { class: 'muted' }, 'Your cart is empty.')))));
   } catch (e) { fill(content, h('div', { class: 'empty', style: { marginTop: '26px' } }, e.message)); }
 }
-const miniRow = (p) => h('div', { class: 'list-row' }, h('a', { class: 'thumb', href: `/gifts/${encodeURIComponent(p.id)}` }, img(p)), h('div', { class: 'grow' }, h('div', { class: 'title small' }, p.name), h('div', { class: 'small muted' }, `${sar(p.priceSAR)} · ${p.retailer}`)));
+const miniRow = (p) => h('div', { class: 'list-row' }, h('a', { class: 'thumb', href: `/gifts/${encodeURIComponent(p.id)}` }, img(p)), h('div', { class: 'grow' }, h('div', { class: 'title small' }, p.name), h('div', { class: 'small muted' }, sar(p.priceSAR), ' · ', stockTag(p))));
 function profileSummary(p) { return [label(RELS, p.relationship), label(OCCASIONS, p.occasion), (p.interests || []).map((i) => INTEREST_LABEL[i] || i).join(', '), `SAR ${p.minBudget}–${p.maxBudget}`].filter(Boolean).join(' · '); }
 function recipientRow(r) {
   const go = h('button', { class: 'btn btn-primary btn-sm' }, 'Find gifts');
@@ -480,20 +372,6 @@ function searchRow(s) {
   const go = h('button', { class: 'btn btn-ghost btn-sm' }, 'View again');
   go.addEventListener('click', async () => { busy(go, true, 'Loading'); try { await runRecommendation({ ...s.profile, recipientId: s.recipientId }, s.source); } catch (e) { toast(e.message, true); busy(go, false); } });
   return h('div', { class: 'list-row' }, h('span', { class: 'tag' }, s.source === 'tiktok' ? 'TikTok' : 'Questions'), h('div', { class: 'grow' }, h('div', { class: 'title small' }, profileSummary(s.profile)), h('div', { class: 'tiny' }, new Date(s.createdAt).toLocaleString())), go);
-}
-
-function pageChoose(app) {
-  setTitle('Discover Gifts');
-  const art = h('div', { class: 'method-art' }); const art2 = h('div', { class: 'method-art' });
-  app.append(h('section', { class: 'section', style: { paddingTop: '44px' } }, h('div', { class: 'wrap' },
-    h('div', { class: 'center', style: { marginBottom: '34px' } }, h('span', { class: 'eyebrow' }, 'Start here'), h('h1', { style: { fontSize: 'clamp(1.9rem,4vw,2.8rem)' } }, 'How would you like to discover the perfect gift?')),
-    h('div', { class: 'method-grid' },
-      h('article', { class: 'method a fade-in' }, art, h('div', { class: 'method-body' }, h('h2', { style: { fontSize: '1.6rem' } }, 'Personalized questionnaire'),
-        h('p', { class: 'muted' }, "Tell us about the person, and we'll find gifts that match their personality, interests, and preferences."), h('a', { class: 'btn btn-primary btn-lg', href: '/app/questionnaire' }, 'Start Questionnaire'))),
-      h('article', { class: 'method b fade-in' }, art2, h('div', { class: 'method-body' }, h('h2', { style: { fontSize: '1.6rem' } }, 'TikTok interest analyzer'),
-        h('p', { class: 'muted' }, 'Let GiftCompass discover their interests from TikTok content they choose to share, then find gifts inspired by their personality.'), h('a', { class: 'btn btn-rose btn-lg', href: '/app/tiktok' }, 'Analyze Interests')))))));
-  products().then((ps) => { const pick = (ids) => ids.map((id) => ps.find((p) => p.id === id)).filter(Boolean).map((p) => h('div', null, img(p)));
-    fill(art, ...pick(['jarir-608919', 'faces-031418111443', 'jarir-517619'])); fill(art2, ...pick(['jarir-619064', 'sephora-P10064930', 'jarir-667896'])); }).catch(() => {});
 }
 
 /* ---------------- questionnaire ---------------- */
@@ -577,7 +455,7 @@ function pageQuestionnaire(app, q) {
         row('Preferences', [Q.practical, Q.kind, Q.price].filter((x) => x && x !== 'both').join(', '), 6), row('Avoid', [Q.dislikes, ...Q.avoid.map((a) => label(AVOID, a))].filter(Boolean).join(', '), 6)),
         Q.recipientName ? h('label', { class: 'check', style: { marginTop: '16px' } }, saveCb, `Save ${Q.recipientName} to My people so I can get new ideas later`) : null);
     }
-    const back = h('button', { class: 'btn btn-ghost', onclick: () => { if (Q.step === 1) navigate('/app/discover'); else { Q.step--; draw(); } } }, Q.step === 1 ? 'Back' : '← Back');
+    const back = h('button', { class: 'btn btn-ghost', onclick: () => { if (Q.step === 1) navigate('/gift-finder'); else { Q.step--; draw(); } } }, 'Back');
     const next = h('button', { class: 'btn btn-primary btn-lg', onclick: async () => {
       const e = qError(Q, Q.step); if (e) { err.textContent = e; return; }
       if (Q.step < TOTAL) { Q.step++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -585,7 +463,7 @@ function pageQuestionnaire(app, q) {
       busy(next, true, 'Finding gifts');
       try { await runRecommendation(quizToProfile(Q), 'questionnaire'); } catch (ex) { err.textContent = ex.message; busy(next, false); }
     } }, Q.step === TOTAL ? 'Find Gifts' : 'Continue');
-    fill(host, h('div', { class: 'stepper-head' }, h('span', null, `Step ${Q.step} of ${TOTAL}`), h('button', { class: 'btn-link', onclick: () => { Object.assign(Q, blankQ()); draw(); } }, 'Start over')),
+    fill(host, h('div', { class: 'stepper-head' }, h('span', null, `${isAr() ? 'الخطوة' : 'Step'} ${Q.step} / ${TOTAL}`), h('button', { class: 'btn-link', onclick: () => { Object.assign(Q, blankQ()); draw(); } }, 'Start over')),
       h('div', { class: 'progress' }, h('div', { style: { width: `${(Q.step / TOTAL) * 100}%` } })),
       h('div', { class: 'panel' }, body, err, h('div', { class: 'nav-row' }, back, next)));
   };
@@ -614,162 +492,24 @@ async function runRecommendation(profile, source) {
   navigate('/app/results');
 }
 
-/* ---------------- TikTok analyzer ---------------- */
-let TT_STATUS = null;
-function pageTikTok(app, q) {
-  setTitle('TikTok Interest Analyzer');
-  const T = Object.assign({ step: 1, tab: 'paste', captions: '', urls: '', exportJson: '', exportName: '', consent: false, sessionTexts: [], analysis: null, edit: null,
-    gift: { recipientName: '', saveRecipient: true, relationship: null, occasion: null, ageGroup: null, gender: 'unspecified', minBudget: null, maxBudget: null, practical: null, price: null } }, ss.get('gc_tt', {}));
-  const save = () => { const { exportJson, ...rest } = T; ss.set('gc_tt', { ...rest, exportJson: exportJson.length < 800000 ? exportJson : '' }); };
-  const host = h('div', { class: 'wrap', style: { maxWidth: '900px' } }); app.append(h('section', { class: 'section', style: { paddingTop: '36px' } }, host));
-  if (q.get('loginkit') === 'not_configured') toast('Sign in with TikTok is not available yet. Please use another option.', true);
-  if (q.get('session')) api(`/api/tiktok/session/${encodeURIComponent(q.get('session'))}`).then((s) => { T.sessionTexts = s.texts; T.tab = 'login'; save(); draw(); toast(`${s.texts.length} captions received from TikTok.`); }).catch((e) => toast(e.message, true));
-  if (!TT_STATUS) api('/api/tiktok/status').then((s) => { TT_STATUS = s; if (T.step === 1 && T.tab === 'login') draw(); }).catch(() => {});
-  const err = h('p', { class: 'error', role: 'alert' });
-  const head = () => [h('div', { class: 'stepper-head' }, h('span', null, `Step ${T.step} of 3`), h('button', { class: 'btn-link', onclick: () => { Object.assign(T, { step: 1, captions: '', urls: '', exportJson: '', exportName: '', analysis: null, edit: null, sessionTexts: [] }); save(); draw(); } }, 'Start over')),
-    h('div', { class: 'progress' }, h('div', { style: { width: `${(T.step / 3) * 100}%` } }))];
-  function draw() {
-    err.textContent = '';
-    if (T.step === 1) return drawInput();
-    if (T.step === 2) return drawReview();
-    return drawGift();
-  }
-  function drawInput() {
-    const tabBody = h('div');
-    const tabs = [['paste', 'Paste captions'], ['links', 'Video links'], ['export', 'TikTok data file'], ['login', 'Sign in with TikTok']];
-    const bar = h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([k, l]) => h('button', { class: 'tab', role: 'tab', 'aria-selected': String(T.tab === k), onclick: () => { T.tab = k; save(); draw(); } }, l)));
-    if (T.tab === 'paste') {
-      const ta = h('textarea', { class: 'input', style: { minHeight: '200px' }, id: 'captions', maxlength: 20000, placeholder: 'Paste captions, video descriptions, hashtags or their bio. One per line, for example:\nMorning V60 with Ethiopian beans ☕ #coffeetok\nGRWM for Eid 💄 my skincare routine\nNot into perfume, it gives me headaches' });
-      ta.value = T.captions; ta.addEventListener('input', () => { T.captions = ta.value; save(); });
-      tabBody.append(ta, h('p', { class: 'hint' }, 'You can include captions of videos they posted or reposted, if you can see them or they shared them with you. English and Arabic are supported.'));
-    } else if (T.tab === 'links') {
-      const ta = h('textarea', { class: 'input', id: 'urls', style: { minHeight: '120px' }, placeholder: 'https://www.tiktok.com/@creator/video/1234567890123456789\nOne public video link per line (up to 10)' });
-      ta.value = T.urls; ta.addEventListener('input', () => { T.urls = ta.value; save(); });
-      tabBody.append(ta, h('p', { class: 'hint' }, 'We read public videos through TikTok’s official embed service. If TikTok does not return a caption for a video, we will tell you so you can paste it instead. Profile links and usernames cannot be used: TikTok does not give apps access to an account’s activity or reposts from a username.'));
-    } else if (T.tab === 'export') {
-      const file = h('input', { type: 'file', accept: '.json,application/json', id: 'exportFile', class: 'input' });
-      const info = h('p', { class: 'hint' }, T.exportName ? `Loaded: ${T.exportName}` : 'In the TikTok app: Profile › ☰ › Settings and privacy › Account › Download your data › choose JSON. The person can share the file with you.');
-      file.addEventListener('change', () => { const f = file.files[0]; if (!f) return; if (f.size > 2500000) { info.textContent = 'This file is larger than 2.5 MB. Please share only user_data.json.'; return; }
-        const rd = new FileReader(); rd.onload = () => { T.exportJson = String(rd.result); T.exportName = `${f.name} (${Math.round(f.size / 1024)} KB)`; info.textContent = `Loaded: ${T.exportName}`; save(); }; rd.readAsText(f); });
-      tabBody.append(file, info, h('p', { class: 'tiny' }, 'We read post descriptions, captions, the bio and hashtag names. Messages, comments, login, device, location and search history are skipped.'));
-    } else {
-      const ok = TT_STATUS && TT_STATUS.loginKit.configured;
-      tabBody.append(h('p', null, 'The person signs in with their own TikTok account and agrees to share captions of their public videos. GiftCompass only reads them once.'),
-        ok ? h('a', { class: 'btn btn-primary', href: '/auth/tiktok/login' }, 'Sign in with TikTok') : h('button', { class: 'btn btn-primary', disabled: true }, 'Sign in with TikTok'),
-        ok ? null : h('p', { class: 'hint' }, 'This option is coming soon. Please use one of the other options for now.'),
-        T.sessionTexts.length ? h('p', { class: 'ok' }, `${T.sessionTexts.length} captions received and ready to analyse.`) : null);
-    }
-    const consent = h('input', { type: 'checkbox', id: 'consent' }); consent.checked = T.consent; consent.addEventListener('change', () => { T.consent = consent.checked; save(); });
-    const go = h('button', { class: 'btn btn-primary btn-lg', id: 'analyzeBtn' }, 'Analyze Interests');
-    go.addEventListener('click', async () => {
-      err.textContent = '';
-      const body = { consent: T.consent, captions: T.captions, urls: T.urls.split(/\s+/).filter(Boolean), exportJson: T.exportJson, sessionTexts: T.sessionTexts };
-      if (!body.captions.trim() && !body.urls.length && !body.exportJson && !body.sessionTexts.length) { err.textContent = 'Please add some captions, a video link or a TikTok data file first.'; return; }
-      if (!T.consent) { err.textContent = 'Please confirm you have permission to use this content.'; return; }
-      busy(go, true, 'Analyzing');
-      try {
-        const a = await api('/api/tiktok/analyze', { method: 'POST', body });
-        T.analysis = { interests: a.interests, keywords: a.keywords, wishes: a.wishes, dislikes: a.dislikes, avoid: a.avoid, styles: a.styles, profile: a.profile, analysisId: a.analysisId, sources: a.sources, stats: a.stats };
-        T.edit = { interests: a.interests.map((i) => ({ id: i.id, on: a.profile.interests.includes(i.id) })), wishes: a.profile.wishes, dislikes: [...a.profile.dislikes], avoid: [...a.profile.avoid] };
-        T.step = 2; save(); draw(); window.scrollTo({ top: 0 });
-      } catch (ex) {
-        err.textContent = ex.message;
-        if (ex.data && ex.data.sources) err.append(h('ul', { class: 'small' }, ex.data.sources.filter((s) => !s.ok).map((s) => h('li', null, s.url ? `${s.url}: ${s.error}` : s.error))));
-        busy(go, false);
-      }
-    });
-    fill(host, ...head(), h('div', { class: 'panel fade-in' },
-      h('h1', { class: 'q-title' }, 'Discover their interests from TikTok'), h('p', { class: 'q-sub' }, 'Share TikTok content they post or repost, and we will find the interests behind it.'),
-      bar, tabBody,
-      h('div', { class: 'consent' }, h('label', { class: 'check', for: 'consent' }, consent, h('span', null, h('strong', null, 'I have permission to use this content. '), 'It is public or the person shared it with me, and I will use it only to choose a gift for them.')),
-        h('p', { class: 'tiny', style: { margin: '8px 0 0 28px' } }, 'The content is analysed and then discarded. Only the interests we find are saved to your account, and you can delete them at any time.')),
-      err, h('div', { class: 'nav-row' }, h('a', { class: 'btn btn-ghost', href: '/app/discover' }, 'Back'), go)));
-  }
-  function drawReview() {
-    const A = T.analysis; const E = T.edit;
-    const list = h('div');
-    const drawList = () => {
-      fill(list, );
-      if (!E.interests.length) list.append(h('div', { class: 'empty' }, 'We could not find clear interests in this content. Add some below, or go back and share more captions.'));
-      for (const it of E.interests) {
-        const det = A.interests.find((x) => x.id === it.id);
-        const tg = h('button', { class: 'toggle', 'aria-pressed': String(it.on), 'aria-label': `Use ${INTEREST_LABEL[it.id] || it.id}`, onclick: () => { it.on = !it.on; save(); drawList(); } });
-        list.append(h('div', { class: `interest-card${it.on ? '' : ' off'}` }, h('span', { style: { fontSize: '1.5rem' } }, (INTERESTS.find((x) => x[0] === it.id) || [])[2] || '•'),
-          h('div', { style: { flex: 1, minWidth: 0 } }, h('strong', null, INTEREST_LABEL[it.id] || cap(it.id)),
-            det ? h('div', { class: 'evidence' }, `Found in: ${det.evidence.map((e) => e.replace(/^semantic: /, '')).join(' · ')}`) : h('div', { class: 'evidence' }, 'Added by you')),
-          det ? h('div', { title: `${Math.round(det.confidence * 100)}% confidence` }, h('div', { class: 'conf-bar' }, h('i', { style: { width: `${Math.round(det.confidence * 100)}%` } })), h('div', { class: 'tiny' }, `${Math.round(det.confidence * 100)}% sure`)) : null, tg));
-      }
-    };
-    drawList();
-    const add = h('select', { class: 'input', style: { width: 'auto' } }, h('option', { value: '' }, '+ Add an interest'), ...INTERESTS.filter(([k]) => !E.interests.some((x) => x.id === k)).map(([k, l]) => h('option', { value: k }, l)));
-    add.addEventListener('change', () => { if (!add.value) return; E.interests.push({ id: add.value, on: true }); save(); drawReview(); });
-    const wish = h('input', { class: 'input', maxlength: 150, value: E.wishes || '', placeholder: 'e.g. a new camera lens' }); wish.addEventListener('input', () => { E.wishes = wish.value; save(); });
-    const dis = h('input', { class: 'input', maxlength: 200, value: E.dislikes.join(', '), placeholder: 'e.g. perfume' }); dis.addEventListener('input', () => { E.dislikes = dis.value.split(',').map((x) => x.trim()).filter(Boolean); save(); });
-    const next = h('button', { class: 'btn btn-primary btn-lg', onclick: () => { if (!E.interests.some((x) => x.on)) { err.textContent = 'Keep or add at least one interest.'; return; } T.step = 3; save(); draw(); window.scrollTo({ top: 0 }); } }, 'Looks good, continue');
-    fill(host, ...head(), h('div', { class: 'panel fade-in' },
-      h('h1', { class: 'q-title' }, 'Here’s what we found'), h('p', { class: 'q-sub' }, 'Switch off anything that is not right, or add interests we missed.'),
-      list, h('div', { style: { marginTop: '14px' } }, add),
-      A.keywords.length ? h('div', { class: 'q-block' }, h('span', { class: 'q-label' }, 'Topics mentioned'), h('div', null, A.keywords.slice(0, 12).map((k) => h('span', { class: 'tag' }, k.term)))) : null,
-      h('div', { class: 'q-block' }, h('span', { class: 'q-label' }, 'Things they want'), wish, A.wishes.length ? null : h('p', { class: 'hint' }, 'Nothing specific found. You can type something.')),
-      h('div', { class: 'q-block' }, h('span', { class: 'q-label' }, 'Things they dislike (we will never suggest these)'), dis),
-      err, h('div', { class: 'nav-row' }, h('button', { class: 'btn btn-ghost', onclick: () => { T.step = 1; save(); draw(); } }, '← Back'), next)));
-  }
-  function drawGift() {
-    const G = T.gift;
-    const nm = h('input', { class: 'input', maxlength: 60, placeholder: 'e.g. Sara (optional)', value: G.recipientName }); nm.addEventListener('input', () => { G.recipientName = nm.value; save(); });
-    const mn = h('input', { class: 'input', type: 'number', min: 0, placeholder: 'Min', value: G.minBudget ?? '' }); const mx = h('input', { class: 'input', type: 'number', min: 0, placeholder: 'Max', value: G.maxBudget ?? '' });
-    const chips = chipRow(BUDGETS.map(([a, b, l]) => [`${a}-${b}`, l]), (v) => v === `${G.minBudget}-${G.maxBudget}`, (v) => { const [a, b] = v.split('-').map(Number); G.minBudget = a; G.maxBudget = b; mn.value = a; mx.value = b; save(); });
-    const upd = () => { G.minBudget = mn.value === '' ? null : Number(mn.value); G.maxBudget = mx.value === '' ? null : Number(mx.value); save(); }; mn.addEventListener('input', upd); mx.addEventListener('input', upd);
-    const saveCb = h('input', { type: 'checkbox' }); saveCb.checked = G.saveRecipient; saveCb.addEventListener('change', () => { G.saveRecipient = saveCb.checked; save(); });
-    const go = h('button', { class: 'btn btn-primary btn-lg' }, 'Find Gifts');
-    go.addEventListener('click', async () => {
-      const qq = { relationship: G.relationship, occasion: G.occasion, minBudget: G.minBudget, maxBudget: G.maxBudget, interests: ['x'], otherInterest: '' };
-      const e = qError(qq, 1) || qError(qq, 2) || qError(qq, 3); if (e) { err.textContent = e; return; }
-      const E = T.edit; const A = T.analysis;
-      const styles = [G.practical, G.price].filter((x) => x && x !== 'both');
-      busy(go, true, 'Finding gifts');
-      try {
-        await runRecommendation({ relationship: G.relationship, occasion: G.occasion, ageGroup: G.ageGroup, gender: G.gender, minBudget: G.minBudget, maxBudget: G.maxBudget,
-          interests: E.interests.filter((x) => x.on).map((x) => x.id).slice(0, 6), personalities: [], styles, giftTypes: [], wishes: (E.wishes || '').slice(0, 200), owned: '', avoid: E.avoid,
-          dislikes: E.dislikes, freeText: A.profile.freeText, keywords: A.profile.keywords, analysisId: A.analysisId,
-          recipientName: G.recipientName.trim(), saveRecipient: !!(G.saveRecipient && G.recipientName.trim()) }, 'tiktok');
-      } catch (ex) { err.textContent = ex.message; busy(go, false); }
-    });
-    const B = (t, ...k) => h('div', { class: 'q-block' }, h('span', { class: 'q-label' }, t), ...k);
-    fill(host, ...head(), h('div', { class: 'panel fade-in' },
-      h('h1', { class: 'q-title' }, 'A few gift details'), h('p', { class: 'q-sub' }, 'So we can match the right products.'),
-      B('Their name or nickname', nm),
-      B('Your relationship', choiceGrid(RELS.map(([k, l, e]) => [k, l, null, e]), (v) => G.relationship === v, (v) => { G.relationship = v; save(); })),
-      B('Occasion', chipRow(OCCASIONS.map(([k, l, e]) => [k, l, e]), (v) => G.occasion === v, (v) => { G.occasion = v; save(); })),
-      B('Budget', chips, h('div', { class: 'price-inputs', style: { maxWidth: '320px', marginTop: '10px' } }, mn, mx)),
-      B('Age range', chipRow(AGES, (v) => G.ageGroup === v, (v) => { G.ageGroup = v; save(); })),
-      B('Gender (optional)', chipRow(GENDERS, (v) => G.gender === v, (v) => { G.gender = v; save(); })),
-      B('Practical or sentimental?', chipRow([['practical', 'Practical'], ['sentimental', 'Sentimental'], ['both', 'Either']], (v) => G.practical === v, (v) => { G.practical = v; save(); })),
-      B('Luxury or affordable?', chipRow([['luxurious', 'Luxury'], ['affordable', 'Affordable'], ['both', 'No preference']], (v) => G.price === v, (v) => { G.price = v; save(); })),
-      h('label', { class: 'check', style: { marginTop: '18px' } }, saveCb, 'Save this person to My people'),
-      err, h('div', { class: 'nav-row' }, h('button', { class: 'btn btn-ghost', onclick: () => { T.step = 2; save(); draw(); } }, '← Back'), go)));
-  }
-  draw();
-}
-
 /* ---------------- results ---------------- */
 function pageResults(app) {
   setTitle('Your Gift Recommendations');
   const R = S.results;
-  if (!R) { app.append(h('section', { class: 'section' }, h('div', { class: 'wrap narrow center' }, h('h1', null, 'No recommendations yet'), h('p', { class: 'muted' }, 'Start with the questionnaire or the TikTok analyzer.'), h('a', { class: 'btn btn-primary', href: '/app/discover' }, 'Find a gift')))); return; }
+  if (!R) { app.append(h('section', { class: 'section' }, h('div', { class: 'wrap narrow center' }, h('h1', null, 'No recommendations yet'), h('p', { class: 'muted' }, 'Start with the AI Gift Finder questionnaire.'), h('a', { class: 'btn btn-primary', href: '/gift-finder' }, 'AI Gift Finder')))); return; }
   const d = R.response; const p = d.profile;
   const items = d.results.map((r) => ({ ...r.product, _r: r }));
-  const st = { category: new Set(), brand: new Set(), retailer: new Set(), min: null, max: null, sort: 'relevance' };
+  const st = { category: new Set(), brand: new Set(), min: null, max: null, inStock: false, sort: 'relevance' };
   const out = h('div');
   const sort = h('select', { class: 'input', style: { width: 'auto' }, 'aria-label': 'Sort results' }, h('option', { value: 'relevance' }, 'Best match'), h('option', { value: 'price_asc' }, 'Price: low to high'), h('option', { value: 'price_desc' }, 'Price: high to low'));
   const whyOf = (r) => { const pick = r.reasons.filter((x) => !/^SAR /.test(x) && !/Sentence-BERT|Shares the words/.test(x)); const sem = r.semantic && r.semantic.similarity >= 0.35 ? `Closely matches “${r.semantic.phrase}”` : null; return [pick[0], sem || pick[1]].filter(Boolean).join(' · ') || r.summary; };
   const filtersToggle = h('button', { class: 'btn btn-ghost btn-sm filters-toggle', onclick: () => $('#filters').classList.toggle('open') }, 'Filters');
   const draw = () => {
     const list = applyFilters(items, { ...st, sort: sort.value });
-    const filtered = st.category.size || st.brand.size || st.retailer.size || st.min != null || st.max != null || sort.value !== 'relevance';
+    const filtered = st.category.size || st.brand.size || st.inStock || st.min != null || st.max != null || sort.value !== 'relevance';
     const top = filtered ? list : list.filter((x) => x._r.group === 'top');
     const alt = filtered ? [] : list.filter((x) => x._r.group !== 'top');
-    fill(out, h('div', { class: 'toolbar' }, h('span', { class: 'muted' }, `${list.length} gift${list.length === 1 ? '' : 's'} picked for ${R.recipientName || label(RELS, p.relationship).toLowerCase()}`), h('div', { style: { display: 'flex', gap: '10px' } }, sort, filtersToggle)),
+    fill(out, h('div', { class: 'toolbar' }, h('span', { class: 'muted' }, tf('{n} gifts', { n: list.length })), h('div', { style: { display: 'flex', gap: '10px' } }, sort, filtersToggle)),
       list.length ? [top.length ? [h('h2', { style: { fontSize: '1.5rem' } }, filtered ? 'Matching gifts' : 'Top matches'), grid(top, (x) => ({ why: whyOf(x._r), badge: !filtered && x._r.rank <= 3 ? 'Top pick' : null }))] : null,
         alt.length ? [h('h2', { style: { fontSize: '1.5rem', marginTop: '40px' } }, 'More ideas you might like'), grid(alt, (x) => ({ why: whyOf(x._r) }))] : null]
         : h('div', { class: 'empty' }, 'No gifts match these filters.'));
@@ -780,11 +520,11 @@ function pageResults(app) {
   const tags = [label(OCCASIONS, p.occasion), `${sar(p.minBudget)} – ${sar(p.maxBudget)}`, ...p.interests.map((i) => INTEREST_LABEL[i] || i), ...(d.query.dislikeLemmas || []).map((x) => `No ${x}`)];
   app.append(h('section', { class: 'section', style: { paddingTop: '36px' } }, h('div', { class: 'wrap' },
     h('div', { class: 'summary-bar' },
-      h('div', null, h('span', { class: 'eyebrow' }, 'Your recommendations'), h('h1', { style: { fontSize: 'clamp(1.6rem,3.4vw,2.3rem)', margin: '0 0 8px' } }, `Gifts for ${R.recipientName || label(RELS, p.relationship).toLowerCase()}`),
+      h('div', null, h('span', { class: 'eyebrow' }, 'Your recommendations'), h('h1', { style: { fontSize: 'clamp(1.6rem,3.4vw,2.3rem)', margin: '0 0 8px' } }, tf('Gifts for {n}', { n: R.recipientName || t(label(RELS, p.relationship)) })),
         h('div', null, tags.map((t, i) => h('span', { class: `tag${i > 1 && i <= 1 + p.interests.length ? ' rose' : ''}` }, t)))),
-      h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap' } }, h('a', { class: 'btn btn-ghost', href: R.input.source === 'tiktok' ? '/app/tiktok' : '/app/questionnaire' }, 'Edit answers'), h('a', { class: 'btn btn-ghost', href: '/app/discover' }, 'New search'))),
-    d.results.length ? h('div', { class: 'results-layout' }, panel, out) : h('div', { class: 'empty' }, 'We could not find gifts for these answers within your budget. Try a wider budget or fewer exclusions.', h('br'), h('a', { class: 'btn btn-primary', style: { marginTop: '14px' }, href: R.input.source === 'tiktok' ? '/app/tiktok' : '/app/questionnaire' }, 'Edit answers')),
-    h('p', { class: 'notice', style: { marginTop: '30px' } }, d.notice))));
+      h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap' } }, h('a', { class: 'btn btn-ghost', href: '/app/questionnaire' }, 'Edit answers'), h('a', { class: 'btn btn-ghost', href: '/app/questionnaire?new=1' }, 'New search'))),
+    d.results.length ? h('div', { class: 'results-layout' }, panel, out) : h('div', { class: 'empty' }, 'We could not find gifts for these answers within your budget. Try a wider budget or fewer exclusions.', h('br'), h('a', { class: 'btn btn-primary', style: { marginTop: '14px' }, href: '/app/questionnaire' }, 'Edit answers')),
+    d.results.length && !d.inStockCount ? h('p', { class: 'notice', style: { marginTop: '30px' } }, 'These are the best matches in our catalogue, but none of them is in stock right now. Save them to your wishlist and check back soon.') : null)));
   if (d.results.length) draw();
 }
 
@@ -796,35 +536,9 @@ async function pageWishlist(app) {
   try {
     const { items } = await api('/api/wishlist');
     S.wishlist = new Set(items.map((i) => i.productId)); renderHeader();
-    fill(body, items.length ? grid(items.map((i) => i.product)) : h('div', { class: 'empty' }, h('p', null, 'Your wishlist is empty. Tap ♡ on any gift to save it.'), h('a', { class: 'btn btn-primary', href: '/app/discover' }, 'Find gifts')));
+    fill(body, items.length ? grid(items.map((i) => i.product)) : h('div', { class: 'empty' }, h('p', null, 'Your wishlist is empty. Tap ♡ on any gift to save it.'), h('a', { class: 'btn btn-primary', href: '/shop' }, 'Shop')));
   } catch (e) { fill(body, h('div', { class: 'empty' }, e.message)); }
 }
-async function pageCart(app) {
-  setTitle('Cart');
-  const body = h('div', null, h('div', { class: 'skeleton', style: { height: '300px' } }));
-  app.append(h('section', { class: 'section', style: { paddingTop: '36px' } }, h('div', { class: 'wrap' }, h('div', { class: 'section-head' }, h('div', null, h('span', { class: 'eyebrow' }, 'Your selection'), h('h1', { style: { fontSize: 'clamp(1.8rem,4vw,2.6rem)' } }, 'Cart'))), body)));
-  const drawCart = (cart) => {
-    S.cartCount = cart.itemCount; renderHeader();
-    if (!cart.lines.length) { fill(body, h('div', { class: 'empty' }, h('p', null, 'Your cart is empty.'), h('a', { class: 'btn btn-primary', href: '/discover-gifts' }, 'Explore gifts'))); return; }
-    const setQty = async (l, qty) => { try { const r = await api('/api/cart', { method: 'POST', body: { productId: l.productId, qty, set: true } }); drawCart(r.cart); } catch (e) { toast(e.message, true); } };
-    fill(body, h('div', { class: 'cart-layout' },
-      h('div', null, cart.retailers.map((g) => h('div', { class: 'panel retailer-group' },
-        h('div', { class: 'section-head', style: { marginBottom: '4px' } }, h('h3', { style: { margin: 0 } }, `From ${g.retailer}`), h('strong', null, sar(g.subtotalSAR))),
-        g.lines.map((l) => h('div', { class: 'list-row' }, h('a', { class: 'thumb', href: `/gifts/${encodeURIComponent(l.product.id)}` }, img(l.product)),
-          h('div', { class: 'grow' }, h('div', { class: 'title' }, l.product.name), h('div', { class: 'small muted' }, `${l.product.brand} · ${sar(l.product.priceSAR)} each`),
-            h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginTop: '8px', flexWrap: 'wrap' } },
-              h('div', { class: 'qty' }, h('button', { 'aria-label': 'Decrease quantity', onclick: () => setQty(l, l.qty - 1) }, '−'), h('span', null, l.qty), h('button', { 'aria-label': 'Increase quantity', onclick: () => setQty(l, Math.min(10, l.qty + 1)) }, '+')),
-              h('button', { class: 'btn-link small', onclick: () => setQty(l, 0) }, 'Remove'))),
-          h('div', { style: { textAlign: 'right' } }, h('div', { style: { fontWeight: 700, marginBottom: '8px' } }, sar(l.qty * l.product.priceSAR)),
-            h('a', { class: 'btn btn-primary btn-sm', href: l.product.url, target: '_blank', rel: 'noopener noreferrer sponsored' }, `Buy from ${l.product.retailer} ↗`))))))),
-      h('aside', { class: 'panel' }, h('h3', null, 'Summary'),
-        h('div', { class: 'review' }, cart.retailers.map((g) => h('div', null, h('span', null, g.retailer), h('span', null, sar(g.subtotalSAR)))), h('div', null, h('strong', null, `Total (${cart.itemCount} item${cart.itemCount === 1 ? '' : 's'})`), h('strong', null, sar(cart.totalSAR)))),
-        h('p', { class: 'small muted', style: { marginTop: '14px' } }, 'GiftCompass does not sell these products or take payment. Use “Buy from” on each item to complete your purchase on the retailer’s website, where delivery fees and the final price are shown.'),
-        h('button', { class: 'btn btn-ghost btn-block', onclick: async () => { try { const r = await api('/api/cart', { method: 'DELETE' }); drawCart(r.cart); toast('Cart cleared'); } catch (e) { toast(e.message, true); } } }, 'Clear cart'))));
-  };
-  try { const { cart } = await api('/api/cart'); drawCart(cart); } catch (e) { fill(body, h('div', { class: 'empty' }, e.message)); }
-}
-
 /* ---------------- recipients, history, account ---------------- */
 async function pageRecipients(app) {
   setTitle('My People');
@@ -868,26 +582,6 @@ async function pageHistory(app) {
     } catch (e) { fill(body, h('div', { class: 'empty' }, e.message)); }
   };
   load();
-}
-function pageAccount(app) {
-  setTitle('Account Settings');
-  const msg = (el, t, ok) => { el.textContent = t; el.className = ok ? 'ok' : 'error'; };
-  const nameIn = h('input', { class: 'input', value: S.user.name, maxlength: 60 }); const m1 = h('p');
-  const saveName = h('button', { class: 'btn btn-primary' }, 'Save'); saveName.addEventListener('click', async () => { busy(saveName, true, 'Saving'); try { const r = await api('/api/account/profile', { method: 'POST', body: { name: nameIn.value } }); S.user = r.user; renderHeader(); msg(m1, 'Saved.', true); } catch (e) { msg(m1, e.message); } finally { busy(saveName, false); } });
-  const cur = h('input', { class: 'input', type: 'password', autocomplete: 'current-password' }); const nw = h('input', { class: 'input', type: 'password', autocomplete: 'new-password' }); const m2 = h('p');
-  const savePw = h('button', { class: 'btn btn-primary' }, 'Change password'); savePw.addEventListener('click', async () => { busy(savePw, true, 'Saving'); try { await api('/api/account/password', { method: 'POST', body: { currentPassword: cur.value, newPassword: nw.value } }); cur.value = ''; nw.value = ''; msg(m2, 'Password changed. Other devices have been signed out.', true); } catch (e) { msg(m2, e.message); } finally { busy(savePw, false); } });
-  const m3 = h('p');
-  const delData = h('button', { class: 'btn btn-danger' }, 'Delete my recommendations, analyses, wishlist and cart');
-  delData.addEventListener('click', () => confirmBox(delData, 'This removes all saved people, recommendations, analyses, wishlist items and cart items. It cannot be undone.', async () => { const r = await api('/api/my-data', { method: 'DELETE' }); S.wishlist.clear(); S.cartCount = 0; ss.del('gc_results'); renderHeader(); msg(m3, `Deleted ${Object.values(r.deleted).reduce((a, b) => a + b, 0)} items.`, true); }));
-  const delAcc = h('button', { class: 'btn btn-danger' }, 'Delete my account');
-  delAcc.addEventListener('click', () => confirmBox(delAcc, 'This permanently deletes your account and everything in it.', async () => { await api('/api/account', { method: 'DELETE' }); S.user = null; S.wishlist.clear(); S.cartCount = 0; ss.del('gc_results'); renderHeader(); toast('Your account has been deleted.'); navigate('/'); }));
-  app.append(h('section', { class: 'section', style: { paddingTop: '36px' } }, h('div', { class: 'wrap', style: { maxWidth: '720px' } },
-    h('span', { class: 'eyebrow' }, 'Account'), h('h1', { style: { fontSize: 'clamp(1.8rem,4vw,2.6rem)' } }, 'Account settings'),
-    h('div', { class: 'panel' }, h('h3', null, 'Profile'), h('p', { class: 'muted small' }, `Signed in as ${S.user.email}`), h('div', { class: 'field' }, h('label', null, 'Name'), nameIn), saveName, m1),
-    h('div', { class: 'panel', style: { marginTop: '20px' } }, h('h3', null, 'Password'), h('div', { class: 'field' }, h('label', null, 'Current password'), cur), h('div', { class: 'field' }, h('label', null, 'New password'), nw, h('span', { class: 'hint' }, 'At least 8 characters, with a letter and a number.')), savePw, m2),
-    h('div', { class: 'panel', style: { marginTop: '20px' } }, h('h3', null, 'Your data'), h('p', { class: 'muted small' }, 'GiftCompass never stores the TikTok content you analyse, only the interests found. You can delete everything here.'),
-      h('div', { style: { display: 'grid', gap: '10px', justifyItems: 'start' } }, delData, delAcc), m3),
-    h('div', { style: { marginTop: '20px' } }, h('button', { class: 'btn btn-ghost', onclick: logout }, 'Sign out')))));
 }
 function confirmBox(anchor, text, action) {
   if (anchor.nextElementSibling && anchor.nextElementSibling.classList.contains('notice')) return;
@@ -935,10 +629,10 @@ async function pageResearch(app) {
 function pageResearchReload() { render(); }
 
 /* ================= boot ================= */
-(async function boot() {
+window.addEventListener('DOMContentLoaded', async function boot() {
   $('#year').textContent = new Date().getFullYear();
-  try { const me = await api('/api/auth/me'); S.user = me.user; } catch { S.user = null; }
+  try { const me = await api('/api/auth/me'); S.user = me.user; S.unread = me.unread || 0; if (S.user && S.user.lang && !localStorage.getItem('gc_lang')) setLang(S.user.lang); } catch { S.user = null; }
   renderHeader();
   if (S.user) refreshUserData();
   render();
-})();
+});

@@ -172,4 +172,4 @@ function resetPassword(body) {
 function clientIp(req) { return String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'unknown'; }
 
 module.exports = { hashPassword, verifyPassword, register, login, logout, changePassword, forgotPassword, resetPassword, currentUser, sessionToken,
-  csrfOk, mailConfigured, validateRegistration, passwordProblem, clearCookie, COOKIE };
+  csrfOk, mailConfigured, validateRegistration, passwordProblem, clearCookie, COOKIE, parseCookies, isHttps };

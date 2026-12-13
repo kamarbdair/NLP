@@ -67,9 +67,15 @@ async function init() {
     }
     db.run('INSERT OR REPLACE INTO meta VALUES (?, ?)', ['schema_version', String(v + 1)]);
   }
+  for (const [name, list] of extraMigrations) migrate(name, list);
+  for (const fn of initHooks) fn();
   flush();
   return db;
 }
+const extraMigrations = [];
+const initHooks = [];
+function registerMigrations(name, list) { extraMigrations.push([name, list]); }
+function onInit(fn) { initHooks.push(fn); }
 function schemaVersion() { return Number((one('SELECT value FROM meta WHERE key = ?', ['schema_version']) || {}).value || 0); }
 
 function persist() {
@@ -92,6 +98,27 @@ function all(sql, params = []) {
 }
 function one(sql, params = []) { return all(sql, params)[0] || null; }
 function run(sql, params = []) { db.run(sql, params); persist(); }
+/** Run fn inside one SQLite transaction. sql.js is synchronous and Node is single-threaded, so a synchronous fn
+ *  cannot interleave with another request; the transaction gives all-or-nothing rollback on error. */
+let inTx = false;
+function tx(fn) {
+  if (inTx) return fn();
+  db.run('BEGIN'); inTx = true;
+  try { const out = fn(); db.run('COMMIT'); inTx = false; persist(); return out; } catch (e) { inTx = false; try { db.run('ROLLBACK'); } catch { /* ignore */ } throw e; }
+}
+function exec(sql) { db.exec(sql); persist(); }
+/** Extra migration lists keyed by name (meta key `<name>_version`). Every statement must be idempotent. */
+function migrate(name, list) {
+  const key = `${name}_version`;
+  const version = Number((one('SELECT value FROM meta WHERE key = ?', [key]) || {}).value || 0);
+  for (let v = version; v < list.length; v++) {
+    for (const stmt of list[v].split(/;\s*\n/).map((x) => x.trim()).filter(Boolean)) {
+      try { db.run(stmt); } catch (e) { if (!/duplicate column/i.test(e.message)) throw e; }
+    }
+    db.run('INSERT OR REPLACE INTO meta VALUES (?, ?)', [key, String(v + 1)]);
+  }
+  persist();
+}
 const now = () => new Date().toISOString();
 const newId = () => crypto.randomUUID();
 const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
@@ -102,7 +129,7 @@ function createUser({ email, name, passwordHash, role = 'customer' }) {
   run('INSERT INTO users (id, email, name, password_hash, role, created_at) VALUES (?,?,?,?,?,?)', [id, email, name, passwordHash, role, now()]);
   return getUser(id);
 }
-function getUser(id) { return one('SELECT id, email, name, role, created_at AS createdAt, last_login_at AS lastLoginAt FROM users WHERE id = ?', [id]); }
+function getUser(id) { return one('SELECT id, email, name, role, created_at AS createdAt, last_login_at AS lastLoginAt, phone, membership_id AS membershipId, lang FROM users WHERE id = ?', [id]); }
 function getUserByEmail(email) { return one('SELECT id, email, name, role, password_hash AS passwordHash FROM users WHERE email = ?', [email]); }
 function updateUser(id, { name, passwordHash, role }) {
   if (name != null) run('UPDATE users SET name = ? WHERE id = ?', [name, id]);
@@ -140,11 +167,14 @@ function consumeReset(token) {
   run('UPDATE password_resets SET used = 1 WHERE token_hash = ?', [sha256(token)]);
   return r.userId;
 }
+const userDeleteHooks = [];
+function onUserDelete(fn) { userDeleteHooks.push(fn); }
 function deleteUser(id) {
   const owner = `u:${id}`;
   const counts = deleteAll(owner);
   run('DELETE FROM sessions WHERE user_id = ?', [id]);
   run('DELETE FROM password_resets WHERE user_id = ?', [id]);
+  for (const fn of userDeleteHooks) fn(id);
   run('DELETE FROM users WHERE id = ?', [id]);
   return counts;
 }
@@ -226,7 +256,7 @@ function counts() {
 }
 
 module.exports = {
-  init, flush, schemaVersion, DB_PATH,
+  init, flush, schemaVersion, DB_PATH, all, one, run, tx, exec, migrate, now, newId, sha256, onUserDelete, registerMigrations, onInit, isReady: () => !!db,
   createUser, getUser, getUserByEmail, updateUser, touchLogin, createSession, sessionUser, deleteSession, deleteUserSessions, createReset, consumeReset, deleteUser,
   saveRecipient, listRecipients, getRecipient, deleteRecipient,
   addSearch, listSearches, getSearch, addAnalysis, listAnalyses,

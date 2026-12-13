@@ -1,43 +1,75 @@
+/* Browser walk-through of the store (desktop, Arabic/RTL, mobile).
+ *
+ * Start a throwaway server with the sandbox payment provider first, e.g.
+ *   GC_DB_PATH=/tmp/e2e.db PAYMENT_PROVIDER=test ALLOW_TEST_PAYMENTS=1 ADMIN_EMAILS=admin@example.com \
+ *   EMAIL_TRANSPORT=outbox GC_OUTBOX_DIR=/tmp/e2e-outbox PORT=3999 node server.js
+ * then: BASE=http://localhost:3999 SHOTS=/tmp/e2e-shots node scripts/e2e.js
+ * Never point it at production: it registers users and places sandbox orders. */
 const { chromium, devices } = require('playwright');
-const B = process.env.BASE || 'http://localhost:3123';
+const fs = require('fs');
+const B = process.env.BASE || 'http://localhost:3999';
+const SH = (process.env.SHOTS || 'e2e-shots') + '/';
+fs.mkdirSync(SH, { recursive: true });
+
 (async () => {
-  const browser = await chromium.launch();
-  const errs = [];
-  const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
-  const page = await ctx.newPage();
-  page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
-  page.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-  const step = async (n, f) => { try { await f(); console.log('PASS', n); } catch (e) { console.log('FAIL', n, e.message.split('\n')[0]); await page.screenshot({ path: `fail-${n.replace(/\W+/g, '_')}.png` }); } };
-  await step('home', async () => { await page.goto(B + '/'); await page.waitForSelector('.grid-products .pcard'); await page.waitForSelector('.cat-tile img'); await page.screenshot({ path: 'home.png', fullPage: true }); });
-  await step('explore filters', async () => { await page.click('text=Explore Gifts'); await page.waitForURL('**/discover-gifts'); await page.waitForSelector('.pcard'); const n0 = await page.locator('.pcard').count();
-    await page.locator('.filters label', { hasText: 'Sephora' }).first().click(); const n1 = await page.locator('.pcard').count(); if (!(n1 < n0 && n1 > 0)) throw new Error(`${n0}->${n1}`);
-    await page.selectOption('select[aria-label=Sort]', 'price_asc'); await page.click('text=Clear filters'); if ((await page.locator('.pcard').count()) !== n0) throw new Error('clear'); await page.screenshot({ path: 'explore.png' }); });
-  await step('product page', async () => { await page.goto(B + '/gifts/jarir-619064'); await page.waitForSelector('.pdp h1'); await page.screenshot({ path: 'pdp.png' }); });
-  await step('register', async () => { await page.goto(B + '/'); await page.click('header >> text=Get Started'); await page.fill('#name', 'Layla Test'); await page.fill('#email', `e2e${Date.now()}@example.com`); await page.fill('#password', 'gift1234'); await page.check('#agree'); await page.click('button:has-text("Create Account")'); await page.waitForURL('**/app/discover'); await page.waitForSelector('text=How would you like to discover the perfect gift?'); await page.screenshot({ path: 'choose.png' }); });
-  await step('questionnaire', async () => {
-    await page.click('text=Start Questionnaire'); await page.waitForURL('**/app/questionnaire');
-    await page.click('button:has-text("Continue")'); await page.waitForSelector('.error:has-text("relationship")');
-    await page.fill('input[placeholder^="e.g. Sara"]', 'Noura'); await page.click('.choice:has-text("Brother or sister")'); await page.click('.chip:has-text("18–29")'); await page.click('.chip:has-text("Female")'); await page.screenshot({ path: 'q1.png' });
-    await page.click('button:has-text("Continue")'); await page.click('.choice:has-text("Graduation")'); await page.click('button:has-text("Continue")');
-    await page.click('.chip:has-text("SAR 250–500")'); await page.click('button:has-text("Continue")');
-    await page.click('.chip:has-text("Beauty")'); await page.click('.chip:has-text("Fragrances")'); await page.click('button:has-text("Continue")');
-    await page.fill('textarea', 'She loves skincare and makeup tutorials, and is always trying new lipsticks.'); await page.click('button:has-text("Continue")');
-    await page.fill('input[placeholder="e.g. perfume, anything electronic"]', 'anything electronic'); await page.click('button:has-text("Continue")');
-    await page.click('a:has-text("Edit") >> nth=1'); await page.waitForSelector('text=What\'s the occasion?'); for (let i = 0; i < 5; i++) await page.click('button:has-text("Continue")');
-    await page.screenshot({ path: 'q7.png' }); await page.click('button:has-text("Find Gifts")'); await page.waitForURL('**/app/results'); await page.waitForSelector('.pcard');
-    const prices = await page.$$eval('.pprice', (a) => a.map((x) => Number(x.textContent.replace(/[^\d.]/g, '')))); if (prices.some((p) => p < 250 || p > 500)) throw new Error('budget ' + prices);
-    await page.screenshot({ path: 'results.png', fullPage: true }); console.log('  results:', (await page.$$eval('.pname', (a) => a.map((x) => x.textContent.slice(0, 40)))).join(' | '));
+  const br = await chromium.launch();
+  const ctx = await br.newContext({ viewport: { width: 1360, height: 900 } });
+  const pg = await ctx.newPage();
+  const errs = []; let failed = 0;
+  await ctx.route(/^(?!http:\/\/(localhost|127\.0\.0\.1))/, (r) => r.abort()); // stay offline: no external calls
+  pg.on('pageerror', (e) => errs.push(`${pg.url()} PAGEERROR ${e.message}`));
+  pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(`${pg.url()} console ${m.text()}`); });
+  const step = async (n, f) => { try { await f(); console.log('PASS', n); } catch (e) { failed++; console.log('FAIL', n, e.message.split('\n')[0]); await pg.screenshot({ path: `${SH}fail-${n.replace(/\W+/g, '_')}.png` }).catch(() => {}); } };
+  const go = async (p, shot) => { await pg.goto(B + p); await pg.waitForLoadState('networkidle'); if (shot) await pg.screenshot({ path: SH + shot + '.png' }); };
+  const api = (method, path, body) => pg.evaluate(async ([m, u, b]) => { const r = await fetch(u, { method: m, headers: { 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined }); return { status: r.status, data: await r.json().catch(() => null) }; }, [method, path, body]);
+
+  await step('public pages', async () => {
+    for (const [p, s] of [['/', 'home'], ['/shop', 'shop'], ['/categories'], ['/gift-finder'], ['/membership', 'membership'], ['/about'], ['/how-it-works'], ['/delivery'], ['/privacy'], ['/terms']]) await go(p, s);
+    await go('/shop'); await pg.waitForSelector('.pcard');
   });
-  await step('wishlist+cart', async () => { await page.locator('.pcard .heart').first().click(); await page.waitForSelector('.icon-link .badge'); await page.locator('.pcard button:has-text("Add to cart")').first().click(); await page.waitForTimeout(500);
-    await page.goto(B + '/app/wishlist'); await page.waitForSelector('.pcard'); await page.goto(B + '/app/cart'); await page.waitForSelector('.retailer-group'); await page.click('button[aria-label="Increase quantity"]'); await page.waitForSelector('.qty span:text("2")'); await page.screenshot({ path: 'cart.png' }); });
-  await step('tiktok', async () => { await page.goto(B + '/app/tiktok'); await page.fill('#captions', 'Morning V60 pour over #coffeetok\nNew Fujifilm photo walk 📷\nمش بحب العطور أبداً'); await page.check('#consent'); await page.click('#analyzeBtn'); await page.waitForSelector('.interest-card'); await page.screenshot({ path: 'tt2.png' });
-    await page.click('text=Looks good, continue'); await page.click('.choice:has-text("Friend")'); await page.click('.chip:has-text("Birthday")'); await page.click('.chip:has-text("SAR 100–250")'); await page.click('button:has-text("Find Gifts")'); await page.waitForURL('**/app/results'); await page.waitForSelector('.pcard');
-    console.log('  tiktok results:', (await page.$$eval('.pname', (a) => a.slice(0, 8).map((x) => x.textContent.slice(0, 35)))).join(' | ')); });
-  await step('dashboard+history+recipients', async () => { await page.goto(B + '/app'); await page.waitForSelector('text=Noura'); await page.screenshot({ path: 'dash.png' }); await page.goto(B + '/app/history'); await page.waitForSelector('.list-row'); await page.goto(B + '/app/recipients'); await page.waitForSelector('text=Noura'); });
-  await step('logout+guard', async () => { await page.goto(B + '/app/account'); await page.click('main button:has-text("Sign out")'); await page.waitForURL(B + '/'); await page.goto(B + '/app/cart'); await page.waitForURL('**/sign-in?next=*'); });
-  const m = await browser.newContext({ ...devices['iPhone 13'] }); const mp = await m.newPage(); mp.on('pageerror', (e) => errs.push('M ' + e.message));
-  await step('mobile', async () => { await mp.goto(B + '/'); await mp.waitForSelector('.pcard'); await mp.screenshot({ path: 'm-home.png' }); await mp.click('#menuToggle'); await mp.waitForSelector('#mobileMenu a'); await mp.goto(B + '/discover-gifts'); await mp.waitForSelector('.pcard'); const w = await mp.evaluate(() => document.documentElement.scrollWidth); if (w > 400) throw new Error('overflow ' + w); });
-  console.log('console errors:', errs.filter((e) => !/Failed to load resource/.test(e)).slice(0, 10));
-  console.log('resource errors:', errs.filter((e) => /Failed to load resource/.test(e)).length);
-  await browser.close();
-})();
+  let pid;
+  await step('register admin + receive stock', async () => {
+    await go('/');
+    const r = await api('POST', '/api/auth/register', { name: 'Admin Test', email: process.env.E2E_ADMIN || 'admin@example.com', password: 'Passw0rd!x', acceptTerms: true });
+    if (r.status !== 200 && r.status !== 201) throw new Error('register ' + r.status);
+    pid = (await api('GET', '/api/products?q=coffee')).data.products[0].id;
+    const s = await api('POST', `/api/admin/products/${encodeURIComponent(pid)}/stock`, { delta: 10, reason: 'received' });
+    if (s.status !== 200) throw new Error('stock ' + s.status + ' (is ADMIN_EMAILS set?)');
+  });
+  await step('product → cart → checkout → sandbox payment → order', async () => {
+    await go(`/gifts/${encodeURIComponent(pid)}`, 'product');
+    await pg.click('.pd-buy .btn-rose'); await pg.waitForSelector('.icon-link .badge');
+    await go('/app/cart', 'cart'); await go('/app/checkout');
+    await pg.fill('input[placeholder="05XXXXXXXX"]', '0551234567');
+    const addr = pg.locator('.addr-form'); const inputs = addr.locator('input.input');
+    await inputs.nth(0).fill('Sara'); await inputs.nth(1).fill('0551112222');
+    await addr.locator('select').selectOption('Riyadh'); await inputs.nth(3).fill('Al Olaya'); await inputs.nth(4).fill('King Fahd Road 123'); await inputs.nth(6).fill('12345');
+    await pg.locator('.wrap-opt').nth(1).click(); await pg.fill('textarea[maxlength="300"]', 'Happy birthday!');
+    await pg.locator('.sticky input[type=checkbox]').check(); await pg.screenshot({ path: SH + 'checkout.png', fullPage: true });
+    await pg.click('.sticky .btn-rose'); await pg.waitForURL('**/pay/test/**');
+    await pg.click('text=Approve test payment'); await pg.waitForURL('**/checkout/return**');
+    await pg.click('text=View order'); await pg.waitForURL('**/app/orders/**'); await pg.waitForSelector('text=Paid');
+    await pg.screenshot({ path: SH + 'order.png', fullPage: true });
+  });
+  await step('account pages', async () => {
+    for (const p of ['/app', '/app/orders', '/app/membership', '/app/addresses', '/app/notifications', '/app/account', '/app/wishlist', '/app/gift-finder/tiktok', '/app/consent', '/app/questionnaire']) await go(p);
+  });
+  await step('admin tabs', async () => {
+    for (const t of ['overview', 'products', 'inventory', 'orders', 'customers', 'membership', 'shipping', 'wrapping', 'promotions', 'analytics', 'consent', 'settings', 'messages']) { await go('/admin/' + t, 'admin-' + t); await pg.waitForSelector('.admin-tabs'); }
+  });
+  await step('arabic / rtl', async () => {
+    await pg.evaluate(() => localStorage.setItem('gc_lang', 'ar')); await go('/', 'home-ar');
+    if ((await pg.getAttribute('html', 'dir')) !== 'rtl') throw new Error('dir not rtl');
+    const w = await pg.evaluate(() => document.documentElement.scrollWidth); if (w > 1360) throw new Error('horizontal overflow ' + w);
+    await go('/shop', 'shop-ar'); await pg.evaluate(() => localStorage.setItem('gc_lang', 'en'));
+  });
+  const m = await br.newContext({ ...devices['iPhone 13'] }); const mp = await m.newPage(); mp.on('pageerror', (e) => errs.push('mobile ' + e.message));
+  await m.route(/^(?!http:\/\/(localhost|127\.0\.0\.1))/, (r) => r.abort());
+  await step('mobile', async () => {
+    for (const p of ['/', '/shop']) { await mp.goto(B + p); await mp.waitForLoadState('networkidle'); await mp.screenshot({ path: SH + 'm' + p.replace(/\W/g, '-') + '.png' });
+      const w = await mp.evaluate(() => document.documentElement.scrollWidth); if (w > 400) throw new Error(`overflow ${w} on ${p}`); }
+  });
+  console.log('page errors:', errs.length ? '\n' + errs.join('\n') : 'none');
+  await br.close();
+  process.exit(failed || errs.length ? 1 : 0);
+})().catch((e) => { console.error('FAIL', e); process.exit(1); });

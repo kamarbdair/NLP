@@ -8,3 +8,4 @@ GiftCompass-MVP/.env.*
 GiftCompass-MVP/docs/screenshots
 GiftCompass-MVP/docs/archive-mvp-v0.2
 **/*.log
+GiftCompass-MVP/data/outbox

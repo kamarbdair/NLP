@@ -6,3 +6,4 @@ data/giftcompass.db*
 docs/screenshots
 *.log
 .git
+data/outbox

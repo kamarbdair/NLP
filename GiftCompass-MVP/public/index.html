@@ -3,23 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2B1F2A">
+  <meta name="theme-color" content="#F9DDE4">
   <!--HEAD-->
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/store.css">
+  <script src="/lang-boot.js"></script>
 </head>
 <body>
-  <a class="skip" href="#app">Skip to content</a>
+  <a class="skip" href="#app" data-t="Skip to content">Skip to content</a>
+  <div class="topbar"><div class="wrap" data-t="Gift wrapping and delivery across Saudi Arabia · Prices in SAR include VAT">Gift wrapping and delivery across Saudi Arabia · Prices in SAR include VAT</div></div>
   <header class="site-header" id="siteHeader">
     <div class="wrap header-row">
       <a class="brand" href="/" data-link aria-label="GiftCompass home"><img src="/logo.png" alt="" width="36" height="36"><span>GiftCompass</span></a>
       <nav class="main-nav" id="mainNav" aria-label="Main">
-        <a href="/" data-link data-nav="home">Home</a>
-        <a href="/discover-gifts" data-link data-nav="discover-gifts">Discover Gifts</a>
-        <a href="/how-it-works" data-link data-nav="how-it-works">How It Works</a>
-        <a href="/about" data-link data-nav="about">About</a>
+        <a href="/" data-nav="home">Home</a>
+        <a href="/gift-finder" data-nav="gift-finder">AI Gift Finder</a>
+        <a href="/shop" data-nav="shop">Shop</a>
+        <a href="/categories" data-nav="categories">Categories</a>
+        <a href="/membership" data-nav="membership">Membership</a>
+        <a href="/about" data-nav="about">About Us</a>
       </nav>
       <div class="header-actions" id="headerActions"></div>
       <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">☰</button>
@@ -32,14 +37,17 @@
     <div class="wrap footer-grid">
       <div>
         <a class="brand brand-light" href="/" data-link><img src="/logo.png" alt="" width="32" height="32"><span>GiftCompass</span></a>
-        <p class="footer-note">Thoughtful gift ideas from trusted brands and Saudi retailers. GiftCompass recommends products; purchases are completed on the retailer's website.</p>
+        <p class="footer-note" data-t="GiftCompass is an online gift shop. We stock the products we sell, wrap them by hand and deliver them across Saudi Arabia.">GiftCompass is an online gift shop. We stock the products we sell, wrap them by hand and deliver them across Saudi Arabia.</p>
+        <p class="footer-note" id="footerContact"></p>
       </div>
-      <div><h4>Explore</h4><a href="/discover-gifts" data-link>Discover Gifts</a><a href="/how-it-works" data-link>How It Works</a><a href="/about" data-link>About</a></div>
-      <div><h4>Account</h4><a href="/sign-in" data-link>Sign In</a><a href="/register" data-link>Create Account</a><a href="/app/wishlist" data-link>Wishlist</a></div>
-      <div><h4>Legal</h4><a href="/privacy" data-link>Privacy</a><a href="/terms" data-link>Terms</a></div>
+      <div><h4 data-t="Shop">Shop</h4><a href="/shop" data-t="All gifts">All gifts</a><a href="/categories" data-t="Categories">Categories</a><a href="/gift-finder" data-t="AI Gift Finder">AI Gift Finder</a><a href="/membership" data-t="Membership">Membership</a></div>
+      <div><h4 data-t="Help">Help</h4><a href="/how-it-works" data-t="How it works">How it works</a><a href="/delivery" data-t="Delivery, wrapping and returns">Delivery, wrapping and returns</a><a href="/about" data-t="About Us">About Us</a><a href="/app/orders" data-t="My orders">My orders</a></div>
+      <div><h4 data-t="Legal">Legal</h4><a href="/privacy" data-t="Privacy Policy">Privacy Policy</a><a href="/terms" data-t="Terms of Use and Sale">Terms of Use and Sale</a></div>
     </div>
-    <div class="wrap footer-bottom">© <span id="year">2026</span> GiftCompass · Prices are in SAR and set by each retailer; confirm the final price and delivery on the retailer's site.</div>
+    <div class="wrap footer-bottom">© <span id="year">2026</span> GiftCompass · <span data-t="All prices are in Saudi riyals (SAR).">All prices are in Saudi riyals (SAR).</span></div>
   </footer>
+  <script src="/i18n.js"></script>
   <script src="/app.js"></script>
+  <script src="/store.js"></script>
 </body>
 </html>

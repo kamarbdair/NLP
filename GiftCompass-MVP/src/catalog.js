@@ -21,14 +21,25 @@ function productDocument(p) {
     .filter(Boolean).join('. ').replace(/\.\s*\./g, '.');
 }
 
+const EMB_CACHE = new Map();   // document text -> Float32Array, so reloading the catalogue only embeds new or edited products
+
 class Catalog {
-  constructor(file = CATALOG_PATH) {
-    this.file = file;
-    const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
-    this.notice = raw.notice;
-    this.sources = raw.sources;
-    this.builtAt = raw.builtAt;
-    this.products = raw.products.map((p) => { const { raw: _r, ...rest } = p; return rest; });
+  /** @param {string|{products:object[], notice?:string}} source  a catalogue JSON file, or products already loaded (the store) */
+  constructor(source = CATALOG_PATH) {
+    if (typeof source === 'string') {
+      this.file = source;
+      const raw = JSON.parse(fs.readFileSync(source, 'utf8'));
+      this.notice = raw.notice; this.sources = raw.sources; this.builtAt = raw.builtAt;
+      this.load(raw.products);
+    } else {
+      this.file = null; this.notice = source.notice || null; this.sources = source.sources || null; this.builtAt = source.builtAt || null;
+      this.load(source.products);
+    }
+  }
+
+  /** (Re)build the NLP index from a product list. Embeddings are re-used for unchanged product text. */
+  load(products) {
+    this.products = products.map((p) => { const { raw: _r, ...rest } = p; return rest; });
     this.byId = new Map(this.products.map((p) => [p.id, p]));
     for (const p of this.products) {
       p.document = productDocument(p);
@@ -39,15 +50,21 @@ class Catalog {
       addSegmentationWords(pre.tokens);
     }
     this.lexical = new LexicalIndex(this.products.map((p) => p.lemmas));
-    this.embeddings = null;   // Float32Array[] aligned with products, filled by ensureEmbeddings()
-    this.embeddingMs = null;
+    const cached = this.products.map((p) => EMB_CACHE.get(p.document));
+    this.embeddings = cached.length && cached.every(Boolean) ? cached : null;
+    this.embeddingMs = this.embeddings ? 0 : null;
   }
 
   async ensureEmbeddings() {
     if (this.embeddings) return true;
     if (!(await emb.load())) return false;
     const t0 = Date.now();
-    this.embeddings = await emb.embed(this.products.map((p) => p.document.split(/\s+/).slice(0, 180).join(' ')));
+    const missing = this.products.filter((p) => !EMB_CACHE.has(p.document));
+    if (missing.length) {
+      const vecs = await emb.embed(missing.map((p) => p.document.split(/\s+/).slice(0, 180).join(' ')));
+      missing.forEach((p, i) => EMB_CACHE.set(p.document, vecs[i]));
+    }
+    this.embeddings = this.products.map((p) => EMB_CACHE.get(p.document));
     this.embeddingMs = Date.now() - t0;
     return true;
   }
