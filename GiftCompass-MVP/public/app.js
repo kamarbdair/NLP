@@ -635,4 +635,5 @@ window.addEventListener('DOMContentLoaded', async function boot() {
   renderHeader();
   if (S.user) refreshUserData();
   render();
+  try { const c = await storeConfig(); if (c.demo && c.demo.enabled) { document.documentElement.classList.add('is-demo'); const tb = $('.topbar .wrap'); if (tb) { tb.dataset.t = 'Demo store: stock, payments and deliveries are simulated. No card is charged and nothing is shipped.'; tb.textContent = t(tb.dataset.t); } } } catch { /* config is optional for the banner */ }
 });

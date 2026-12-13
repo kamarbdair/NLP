@@ -13,10 +13,21 @@ The NLP from the CS4083 course project still powers the recommendations: negatio
 | Store | Catalogue with stock levels, a cart, gift wrapping and cards, and a checkout with Saudi address and phone formats and 15% VAT. Payments run through Moyasar (Mada, Visa, Mastercard and Apple Pay on Moyasar's hosted page) and are confirmed by the server, never by the browser. Orders carry status history, shipping and tracking, and a tax invoice. Includes promotions and Silver/Gold/Platinum membership. |
 | TikTok | A consent-request system. The buyer asks, the recipient grants or declines, and the recipient picks what to share. Requests go out in-app, or as an anonymous invitation by email, SMS or WhatsApp. The recipient can revoke the request or delete the data at any time. The buyer never sees raw TikTok data. Buying a gift never requires consent. |
 | Languages | English and Arabic, with full right-to-left layout. Admin screens are English only. |
-| Tests | `npm test` runs 50 automated tests, and `scripts/e2e.js` runs a browser walk-through on desktop, in Arabic and on mobile. |
+| Tests | `npm test` runs 55 automated tests, and `scripts/e2e.js` runs a browser walk-through on desktop, in Arabic and on mobile. |
 | Deploy | A Dockerfile and `railway.json`, with a health check at `/api/health` and a persistent volume at `/data`. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) and [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md). |
 
 ---
+
+## Demo mode (the public deployment)
+
+The public Railway deployment runs in **demo mode**, which the Dockerfile turns on with `ENV GC_DEMO=1`. Demo mode does the following (implemented in `src/demo.js`):
+
+- **Stock.** Every product gets *demonstration* stock once. It is recorded in the inventory history as `demo_seed`, and products that sell down are topped up again (`demo_restock`). Stock that an admin has changed is never overwritten.
+- **Payments.** Checkout uses the built-in simulated payment provider: visitors pick "Simulate successful payment" or "Simulate failed payment". No card is asked for and no money moves. Every such order is flagged as a demo/test order, and a banner on every page says so.
+- **Email.** Order and status emails are logged as `simulated` under Admin → Messages; nothing is delivered.
+- **Demo admin.** A shared admin account, `admin@giftcompass.example`, can manage products, prices, stock, orders, customers, shipping, wrapping, membership and promotions. Only the password's scrypt hash is in the repository. For this account, customers' emails, phone numbers and street addresses are masked, and it cannot change its password, delete itself, or open customers' invoices.
+
+To run GiftCompass as a real shop, set `GC_DEMO=0` and configure real provider keys (see `.env.example`).
 
 ## 1. Run locally
 

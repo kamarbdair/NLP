@@ -77,6 +77,7 @@ async function httpJson(url, opts, timeoutMs = 10000) {
 /** Send an email. Returns { status: 'sent'|'failed'|'not_configured'|'outbox', ... } — never throws. */
 async function sendEmail({ to, subject, text, html, template, ref }) {
   const p = emailProvider();
+  if (!p && require('./demo').enabled()) return log('email', 'demo', to, template, ref, 'simulated', null, 'Demo mode: email simulated, not delivered');
   if (!p) return log('email', null, to, template, ref, 'not_configured', null, 'No email provider configured');
   try {
     if (p === 'outbox') {

@@ -41,7 +41,7 @@ function status() {
   const p = provider();
   const live = p === 'moyasar' && env('MOYASAR_SECRET_KEY').startsWith('sk_live_');
   return { provider: p, configured: !!p, testMode: p === 'test' || (p === 'moyasar' && !live),
-    methods: p === 'moyasar' ? ['mada', 'Visa', 'Mastercard', 'Apple Pay', 'STC Pay'] : p === 'test' ? ['Sandbox (no real money)'] : [],
+    methods: p === 'moyasar' ? ['mada', 'Visa', 'Mastercard', 'Apple Pay', 'STC Pay'] : p === 'test' ? ['Simulated demo payment (no real money)'] : [], demo: require('./demo').enabled(),
     reason: p ? null : 'Online payment is not set up yet: set PAYMENT_PROVIDER=moyasar and MOYASAR_SECRET_KEY (see .env.example).' };
 }
 

@@ -148,6 +148,7 @@ function seed() {
   for (const u of db.all('SELECT id FROM users WHERE membership_id IS NULL')) ensureMembershipId(u.id);
 }
 db.onInit(seed);
+db.onInit(() => require('./demo').init());
 
 function ensureMembershipId(userId) {
   const u = db.one('SELECT membership_id FROM users WHERE id = ?', [userId]);

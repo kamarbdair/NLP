@@ -127,6 +127,7 @@ function login(req, body) {
 function logout(req) { db.deleteSession(sessionToken(req)); return { status: 200, cookie: clearCookie(req) }; }
 
 function changePassword(req, user, body) {
+  if (require('./demo').isDemoAdmin(user)) return { status: 403, errors: ['The shared demo admin account cannot change its password.'] };
   const u = db.getUserByEmail(user.email);
   if (!verifyPassword(String((body && body.currentPassword) || ''), u.passwordHash)) return { status: 401, errors: ['Your current password is incorrect.'] };
   const pp = passwordProblem(body.newPassword); if (pp) return { status: 422, errors: [pp] };
@@ -138,7 +139,7 @@ function changePassword(req, user, body) {
 function mailConfigured() { return !!(process.env.SMTP_HOST && process.env.MAIL_FROM); }
 
 async function forgotPassword(req, body, baseUrl) {
-  if (!mailConfigured()) return { status: 503, errors: ['Password reset by email is not set up on this site yet. Please contact support.'], emailConfigured: false };
+  if (!mailConfigured()) return { status: 503, errors: [require('./demo').enabled() ? 'This is a demo site: emails are simulated and not delivered, so password reset by email is not available. Create a new demo account instead.' : 'Password reset by email is not set up on this site yet. Please contact support.'], emailConfigured: false };
   const email = normEmail(body && body.email);
   const ip = clientIp(req);
   if (limited(`reset:${ip}`, 5, 3600e3)) return { status: 429, errors: ['Too many reset requests. Please try again later.'] };
@@ -169,7 +170,8 @@ function resetPassword(body) {
   return { status: 200 };
 }
 
-function clientIp(req) { return String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || 'unknown'; }
+/** Right-most X-Forwarded-For entry: the one appended by the hosting platform's proxy (left-most entries are client-controlled). */
+function clientIp(req) { return String(req.headers['x-forwarded-for'] || '').split(',').map((x) => x.trim()).filter(Boolean).pop() || (req.socket && req.socket.remoteAddress) || 'unknown'; }
 
 module.exports = { hashPassword, verifyPassword, register, login, logout, changePassword, forgotPassword, resetPassword, currentUser, sessionToken,
   csrfOk, mailConfigured, validateRegistration, passwordProblem, clearCookie, COOKIE, parseCookies, isHttps };

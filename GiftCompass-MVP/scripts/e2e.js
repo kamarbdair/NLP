@@ -44,11 +44,11 @@ fs.mkdirSync(SH, { recursive: true });
     const addr = pg.locator('.addr-form'); const inputs = addr.locator('input.input');
     await inputs.nth(0).fill('Sara'); await inputs.nth(1).fill('0551112222');
     await addr.locator('select').selectOption('Riyadh'); await inputs.nth(3).fill('Al Olaya'); await inputs.nth(4).fill('King Fahd Road 123'); await inputs.nth(6).fill('12345');
-    await pg.locator('.wrap-opt').nth(1).click(); await pg.fill('textarea[maxlength="300"]', 'Happy birthday!');
+    await pg.locator('.wrap-opt').nth(1).click(); await pg.fill('textarea[placeholder="Write a short message for the card"]', 'Happy birthday!');
     await pg.locator('.sticky input[type=checkbox]').check(); await pg.screenshot({ path: SH + 'checkout.png', fullPage: true });
     await pg.click('.sticky .btn-rose'); await pg.waitForURL('**/pay/test/**');
-    await pg.click('text=Approve test payment'); await pg.waitForURL('**/checkout/return**');
-    await pg.click('text=View order'); await pg.waitForURL('**/app/orders/**'); await pg.waitForSelector('text=Paid');
+    await pg.click('text=Simulate successful payment'); await pg.waitForURL('**/checkout/return**');
+    await pg.click('text=View order'); await pg.waitForURL('**/app/orders/**'); await pg.waitForSelector('text=Paid'); await pg.waitForSelector('text=Happy birthday!');
     await pg.screenshot({ path: SH + 'order.png', fullPage: true });
   });
   await step('account pages', async () => {

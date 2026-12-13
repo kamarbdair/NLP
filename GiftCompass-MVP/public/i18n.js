@@ -204,3 +204,13 @@ Object.assign(AR_T, {
   'This request comes from {n}, who chose to share their first name.': 'هذا الطلب من {n}، الذي اختار مشاركة اسمه الأول.', 'Thank you! Order {n} is confirmed. We have started preparing it.': 'شكراً لك! تم تأكيد الطلب {n} وبدأنا تجهيزه.',
   'Items are reserved until {t}. Complete the payment before then.': 'المنتجات محجوزة حتى {t}. أكمل الدفع قبل ذلك.', 'Requests expire after {n} days. If they decline, we will not send them another request from you.': 'تنتهي الطلبات بعد {n} أيام. إذا رفض الشخص فلن نرسل له طلباً آخر منك.'
 });
+Object.assign(AR, {
+  'Demo store: stock, payments and deliveries are simulated. No card is charged and nothing is shipped.': 'متجر تجريبي: المخزون والمدفوعات والتوصيل محاكاة. لا تُخصم أي مبالغ ولا يُشحن أي طلب.',
+  'DEMO STORE — payment is simulated. No card is charged and no money moves.': 'متجر تجريبي — الدفع محاكاة. لا تُخصم أي مبالغ من البطاقة.',
+  'Demo payment': 'دفع تجريبي', 'Demo payment page': 'صفحة الدفع التجريبي',
+  'DEMO — simulated payment. No card is charged and no money moves.': 'تجريبي — دفع محاكى. لا تُخصم أي مبالغ.',
+  'This page stands in for a real payment provider (in production: Moyasar with mada, Visa, Mastercard and Apple Pay). No card details are asked for. Choose an outcome to see how GiftCompass handles it.': 'تحل هذه الصفحة محل مزود الدفع الحقيقي (في التشغيل الفعلي: ميسر مع مدى وفيزا وماستركارد وApple Pay). لا نطلب بيانات بطاقة. اختر النتيجة لترى كيف يتعامل GiftCompass معها.',
+  'Simulate successful payment': 'محاكاة دفع ناجح', 'Simulate failed payment': 'محاكاة دفع مرفوض',
+  'DEMO ORDER — simulated payment; no money moved and nothing will be shipped.': 'طلب تجريبي — دفع محاكى؛ لم تُخصم أي أموال ولن يُشحن شيء.',
+  'Simulated demo payment (no real money)': 'دفع تجريبي محاكى (بدون أموال حقيقية)'
+});

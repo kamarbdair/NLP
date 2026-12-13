@@ -323,7 +323,7 @@ async function pageCheckout(app) {
       navigate(`/app/orders/${encodeURIComponent(r.order.number)}`);
     } catch (e) { err.textContent = e.message; if (e.data && e.data.quote) refresh(); busy(place, false); }
   });
-  fill(box, pay.testMode && pay.configured ? h('div', { class: 'test-banner' }, 'TEST MODE — payments go to a sandbox. No money moves.') : null,
+  fill(box, pay.testMode && pay.configured ? h('div', { class: 'test-banner' }, pay.demo ? 'DEMO STORE — payment is simulated. No card is charged and no money moves.' : 'TEST MODE — payments go to a sandbox. No money moves.') : null,
     !pay.configured ? h('div', { class: 'notice' }, h('strong', null, 'Online payment is not available yet. You can still browse and build your cart.')) : null,
     h('div', { class: 'checkout-layout' },
       h('div', null,
@@ -352,7 +352,7 @@ async function pageCheckoutReturn(app, q) {
 }
 
 async function pageTestPay(app, q, m) {
-  setTitle('Sandbox payment');
+  setTitle('Demo payment');
   const ref = m[1]; const sig = q.get('sig') || '';
   const box = h('div', { class: 'narrow' }, loading()); app.append(sec(box));
   let r; try { r = await api(`/api/payments/test/${ref}`); } catch (e) { fill(box, errorBox(e)); return; }
@@ -361,10 +361,10 @@ async function pageTestPay(app, q, m) {
     try { const x = await api(`/api/payments/test/${ref}`, { method: 'POST', body: { sig, outcome } }); navigate(`/checkout/return?order=${encodeURIComponent(x.order)}`, true); }
     catch (e) { toast(e.message, true); busy(btn, false); }
   };
-  const ok = h('button', { class: 'btn btn-primary' }, 'Approve test payment'); ok.addEventListener('click', () => go('approve', ok));
-  const no = h('button', { class: 'btn btn-ghost' }, 'Decline test payment'); no.addEventListener('click', () => go('decline', no));
-  fill(box, h('div', { class: 'test-banner' }, 'TEST MODE — payments go to a sandbox. No money moves.'),
-    h('div', { class: 'panel center' }, h('h1', { class: 'h1s' }, 'Sandbox payment page'), h('p', { class: 'muted' }, 'This page stands in for the payment provider while GiftCompass is in test mode. No card details are asked for and no money moves.'),
+  const ok = h('button', { class: 'btn btn-primary' }, 'Simulate successful payment'); ok.addEventListener('click', () => go('approve', ok));
+  const no = h('button', { class: 'btn btn-ghost' }, 'Simulate failed payment'); no.addEventListener('click', () => go('decline', no));
+  fill(box, h('div', { class: 'test-banner' }, 'DEMO — simulated payment. No card is charged and no money moves.'),
+    h('div', { class: 'panel center' }, h('h1', { class: 'h1s' }, 'Demo payment page'), h('p', { class: 'muted' }, 'This page stands in for a real payment provider (in production: Moyasar with mada, Visa, Mastercard and Apple Pay). No card details are asked for. Choose an outcome to see how GiftCompass handles it.'),
       h('p', null, `${t('Order')} `, h('strong', { class: 'mono' }, r.order), ' · ', h('strong', null, sar(r.amountSAR))), r.status !== 'initiated' ? h('p', { class: 'notice' }, `${t('Status')}: ${r.status}`) : h('div', { class: 'btn-row center' }, ok, no)));
 }
 
@@ -385,7 +385,7 @@ async function pageOrder(app, q, m) {
     if (cancel) cancel.addEventListener('click', () => confirmBox(cancel, t('Cancel this unpaid order and release the items?'), async () => { const r = await api(`/api/orders/${encodeURIComponent(o.number)}/cancel`, { method: 'POST', body: {} }); draw(r.order); }));
     const recheck = o.status === 'pending_payment' ? h('button', { class: 'btn btn-primary btn-sm' }, 'Check payment status') : null;
     if (recheck) recheck.addEventListener('click', async () => { busy(recheck, true); try { const r = await api(`/api/orders/${encodeURIComponent(o.number)}/verify-payment`, { method: 'POST', body: {} }); draw(r.order); if (r.message) toast(r.message); } catch (e) { toast(e.message, true); busy(recheck, false); } });
-    fill(box, head(t('Order'), o.number, `${t('Placed')} ${fmtDate(o.createdAt, true)}`), o.testMode ? h('div', { class: 'test-banner' }, 'TEST ORDER — paid in the sandbox; no money moved.') : null,
+    fill(box, head(t('Order'), o.number, `${t('Placed')} ${fmtDate(o.createdAt, true)}`), o.testMode ? h('div', { class: 'test-banner' }, 'DEMO ORDER — simulated payment; no money moved and nothing will be shipped.') : null,
       h('div', { class: 'btn-row' }, statusPill(o.status, t(o.statusLabel)), recheck, cancel, ['pending_payment', 'cancelled'].includes(o.status) ? null : h('a', { class: 'btn btn-ghost btn-sm', href: `/orders/${encodeURIComponent(o.number)}/invoice`, target: '_blank' }, 'Invoice')),
       o.reservedUntil ? h('p', { class: 'notice small' }, tf('Items are reserved until {t}. Complete the payment before then.', { t: fmtDate(o.reservedUntil, true) })) : null,
       idx >= 0 ? h('ol', { class: 'tracker' }, TRACK_STEPS.map((s, i) => h('li', { class: i <= idx ? 'done' : '' }, t(({ paid: 'Paid', processing: 'Processing', preparing_gift: 'Preparing gift', ready_for_shipment: 'Ready for shipment', shipped: 'Shipped', out_for_delivery: 'Out for delivery', delivered: 'Delivered' })[s])))) : null,
@@ -671,6 +671,7 @@ async function pageAdmin(app, q, m) {
 async function adminOverview(body) {
   const r = await api('/api/admin/overview'); const a = r.analytics; const T = a.totals;
   const warn = [];
+  if (r.demo && r.demo.enabled) warn.push('Demo mode is on (GC_DEMO=1): stock is demonstration inventory, payments are simulated, emails are logged but not delivered. Customer contact details are masked for the shared demo admin account.');
   if (!r.payment.configured) warn.push('Online payments are not configured (PAYMENT_PROVIDER / MOYASAR_SECRET_KEY). Customers cannot check out.');
   else if (r.payment.testMode) warn.push(`Payments are in TEST mode (${r.payment.provider}). No real money is collected.`);
   if (!r.secretKeyConfigured) warn.push('GC_SECRET_KEY is not set; a generated key stored in the database is being used. Set it in production.');

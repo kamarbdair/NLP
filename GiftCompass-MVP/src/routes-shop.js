@@ -12,6 +12,7 @@ const notify = require('./notify');
 const messaging = require('./messaging');
 const secrets = require('./secrets');
 const tiktok = require('./tiktok');
+const demo = require('./demo');
 
 const GUEST_COOKIE = 'gc_consent';
 
@@ -74,7 +75,7 @@ module.exports = function register(ctx) {
   route('GET', /^\/api\/store\/config$/, async (req, res) => {
     const zones = store.listZones();
     sendJSON(req, res, 200, { ok: true, departments: store.DEPARTMENTS.map(({ categories, ...d }) => d), wraps: store.listWraps(), zones: zones.map((z) => ({ name: z.name, cities: z.cities.filter((c) => c !== '*'), feeSAR: z.feeSAR, freeThresholdSAR: z.freeThresholdSAR, etaDays: z.etaDays })),
-      tiers: store.listTiers(), vatRate: store.getSetting('vat_rate'), pricesIncludeVat: store.getSetting('prices_include_vat'), payment: payments.status(), seller: { name: store.getSetting('seller').name, email: store.getSetting('seller').email || null, phone: store.getSetting('seller').phone || null } });
+      tiers: store.listTiers(), vatRate: store.getSetting('vat_rate'), pricesIncludeVat: store.getSetting('prices_include_vat'), payment: payments.status(), demo: require('./demo').status(), seller: { name: store.getSetting('seller').name, email: store.getSetting('seller').email || null, phone: store.getSetting('seller').phone || null } });
   });
 
   /* ---------------- cart ---------------- */
@@ -231,7 +232,7 @@ module.exports = function register(ctx) {
 
   /* ---------------- admin ---------------- */
   const A = (re, method, fn) => route(method, re, async (req, res, m) => { const u = needAdmin(req, res); if (!u) return; return fn(req, res, m, u); });
-  A(/^\/api\/admin\/overview$/, 'GET', async (req, res) => { orders.sweepExpired(); sendJSON(req, res, 200, { ok: true, analytics: orders.analytics(), consent: consent.adminCounts(), payment: payments.status(), channels: messaging.channelStatus(), tiktokLogin: tiktok.loginKitConfig().configured,
+  A(/^\/api\/admin\/overview$/, 'GET', async (req, res) => { orders.sweepExpired(); sendJSON(req, res, 200, { ok: true, demo: demo.status(), analytics: orders.analytics(), consent: consent.adminCounts(), payment: payments.status(), channels: messaging.channelStatus(), tiktokLogin: tiktok.loginKitConfig().configured,
     secretKeyConfigured: secrets.configured(), seeds: { wraps: store.listWraps(true).some((w) => w.isDefaultSeed), zones: store.listZones(true).some((z) => z.isDefaultSeed), tiers: store.listTiers(true).some((t) => t.isDefaultSeed) },
     unpricedCost: db.one("SELECT COUNT(*) AS n FROM products WHERE status='active' AND cost_price IS NULL").n }); });
   A(/^\/api\/admin\/products$/, 'GET', async (req, res) => { const p = q(req); let rows = store.listRows({ includeArchived: true }).map(store.adminProduct);
@@ -245,27 +246,28 @@ module.exports = function register(ctx) {
   A(/^\/api\/admin\/products\/([^/]{2,80})\/stock$/, 'POST', async (req, res, m, u) => { const b = await readJSON(req, res); if (!b) return;
     const r = store.adjustStock(decodeURIComponent(m[1]), b, admin(u)); if (r.errors) return fail(req, res, 422, ...r.errors); sendJSON(req, res, 200, { ok: true, product: r.product }); });
   A(/^\/api\/admin\/stock-movements$/, 'GET', async (req, res) => sendJSON(req, res, 200, { ok: true, movements: store.movements(q(req).get('product') || null) }));
-  A(/^\/api\/admin\/orders$/, 'GET', async (req, res) => { orders.sweepExpired(); const p = q(req); const st = p.get('status');
+  A(/^\/api\/admin\/orders$/, 'GET', async (req, res, m, u) => { orders.sweepExpired(); const p = q(req); const st = p.get('status');
     const rows = db.all(`SELECT * FROM orders ${st ? 'WHERE status = ?' : ''} ORDER BY created_at DESC LIMIT 500`, st ? [st] : []);
-    sendJSON(req, res, 200, { ok: true, orders: rows.map((o) => orders.orderView(o, { admin: true })), statuses: orders.STATUSES.map((s) => ({ id: s, label: orders.STATUS_LABEL[s] })), providers: store.listProviders() }); });
+    sendJSON(req, res, 200, { ok: true, orders: rows.map((o) => orders.orderView(o, { admin: true })).map((o) => (demo.isDemoAdmin(u) ? demo.maskOrder(o) : o)), statuses: orders.STATUSES.map((s) => ({ id: s, label: orders.STATUS_LABEL[s] })), providers: store.listProviders() }); });
   A(/^\/api\/admin\/orders\/([\w-]{8,64})\/status$/, 'POST', async (req, res, m, u) => { const b = await readJSON(req, res); if (!b) return;
-    const r = await orders.setStatus(m[1], b.status, b, admin(u)); if (r.errors) return fail(req, res, r.status, ...r.errors); sendJSON(req, res, 200, { ok: true, order: r.order }); });
+    const r = await orders.setStatus(m[1], b.status, b, admin(u)); if (r.errors) return fail(req, res, r.status, ...r.errors); sendJSON(req, res, 200, { ok: true, order: demo.isDemoAdmin(u) ? demo.maskOrder(r.order) : r.order }); });
   A(/^\/api\/admin\/orders\/([\w-]{8,64})\/tracking$/, 'POST', async (req, res, m, u) => { const b = await readJSON(req, res); if (!b) return;
-    const r = await orders.setTracking(m[1], b, admin(u)); if (r.errors) return fail(req, res, r.status, ...r.errors); sendJSON(req, res, 200, { ok: true, order: r.order }); });
+    const r = await orders.setTracking(m[1], b, admin(u)); if (r.errors) return fail(req, res, r.status, ...r.errors); sendJSON(req, res, 200, { ok: true, order: demo.isDemoAdmin(u) ? demo.maskOrder(r.order) : r.order }); });
   A(/^\/api\/admin\/orders\/([\w-]{8,64})\/cancel$/, 'POST', async (req, res, m, u) => { const b = await readJSON(req, res); if (!b) return;
-    const r = await orders.cancelOrder(m[1], { reason: b.reason ? String(b.reason).slice(0, 200) : null, manualRefund: !!b.manualRefund }, admin(u)); if (r.errors) return fail(req, res, r.status, ...r.errors); sendJSON(req, res, 200, { ok: true, order: r.order }); });
+    const r = await orders.cancelOrder(m[1], { reason: b.reason ? String(b.reason).slice(0, 200) : null, manualRefund: !!b.manualRefund }, admin(u)); if (r.errors) return fail(req, res, r.status, ...r.errors); sendJSON(req, res, 200, { ok: true, order: demo.isDemoAdmin(u) ? demo.maskOrder(r.order) : r.order }); });
   A(/^\/api\/admin\/orders\/([\w-]{8,64})\/refund$/, 'POST', async (req, res, m, u) => { const b = await readJSON(req, res); if (!b) return;
-    const r = await orders.refundOrder(m[1], { amountSAR: b.amountSAR, restock: !!b.restock, reason: b.reason, manualRefund: !!b.manualRefund }, admin(u)); if (r.errors) return fail(req, res, r.status, ...r.errors); sendJSON(req, res, 200, { ok: true, order: r.order }); });
-  A(/^\/api\/admin\/orders\/([\w-]{8,64})\/recheck-payment$/, 'POST', async (req, res, m) => { const r = await orders.confirmPayment(m[1], 'admin_recheck'); if (r.error === 'not found') return fail(req, res, 404, 'Order not found.');
-    sendJSON(req, res, 200, { ok: true, state: r.state, order: orders.orderView(orders.getOrder(m[1]), { admin: true }) }); });
-  A(/^\/api\/admin\/customers$/, 'GET', async (req, res) => {
+    const r = await orders.refundOrder(m[1], { amountSAR: b.amountSAR, restock: !!b.restock, reason: b.reason, manualRefund: !!b.manualRefund }, admin(u)); if (r.errors) return fail(req, res, r.status, ...r.errors); sendJSON(req, res, 200, { ok: true, order: demo.isDemoAdmin(u) ? demo.maskOrder(r.order) : r.order }); });
+  A(/^\/api\/admin\/orders\/([\w-]{8,64})\/recheck-payment$/, 'POST', async (req, res, m, u) => { const r = await orders.confirmPayment(m[1], 'admin_recheck'); if (r.error === 'not found') return fail(req, res, 404, 'Order not found.');
+    sendJSON(req, res, 200, { ok: true, state: r.state, order: (demo.isDemoAdmin(u) ? demo.maskOrder : (x) => x)(orders.orderView(orders.getOrder(m[1]), { admin: true })) }); });
+  A(/^\/api\/admin\/customers$/, 'GET', async (req, res, m0, viewer) => {
     const rows = db.all(`SELECT u.id, u.name, u.email, u.role, u.created_at, u.last_login_at, u.phone, u.membership_id, u.tier_override, u.tier_override_until, u.email_verified_at,
       (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id AND o.payment_status IN ('paid','partially_refunded','refunded')) AS orders,
       (SELECT COALESCE(SUM(total - refunded),0) FROM orders o WHERE o.user_id = u.id AND o.payment_status IN ('paid','partially_refunded')) AS spent FROM users u ORDER BY u.created_at DESC LIMIT 1000`);
     sendJSON(req, res, 200, { ok: true, customers: rows.map((r) => { const m = orders.membership(r.id); return { id: r.id, name: r.name, email: r.email, role: r.role, phone: r.phone, membershipId: r.membership_id, createdAt: r.created_at, lastLoginAt: r.last_login_at,
-      emailVerified: !!r.email_verified_at, orders: r.orders, spentSAR: store.toSAR(r.spent), tier: m && m.tier ? m.tier.code : null, qualifyingSpendSAR: m ? m.qualifyingSpendSAR : 0, tierOverride: r.tier_override, tierOverrideUntil: r.tier_override_until }; }) }); });
-  A(/^\/api\/admin\/customers\/([\w-]{8,64})$/, 'GET', async (req, res, m) => { const u = db.getUser(m[1]); if (!u) return fail(req, res, 404, 'Customer not found.');
-    sendJSON(req, res, 200, { ok: true, customer: u, membership: orders.membership(u.id), orders: db.all('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC', [u.id]).map((o) => orders.orderView(o, { admin: true })) }); });
+      emailVerified: !!r.email_verified_at, orders: r.orders, spentSAR: store.toSAR(r.spent), tier: m && m.tier ? m.tier.code : null, qualifyingSpendSAR: m ? m.qualifyingSpendSAR : 0, tierOverride: r.tier_override, tierOverrideUntil: r.tier_override_until }; }).map((c) => (demo.isDemoAdmin(viewer) ? demo.maskCustomer(c) : c)) }); });
+  A(/^\/api\/admin\/customers\/([\w-]{8,64})$/, 'GET', async (req, res, m, viewer) => { const u = db.getUser(m[1]); if (!u) return fail(req, res, 404, 'Customer not found.');
+    const dm = demo.isDemoAdmin(viewer);
+    sendJSON(req, res, 200, { ok: true, customer: dm ? demo.maskCustomer(u) : u, membership: orders.membership(u.id), orders: db.all('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC', [u.id]).map((o) => orders.orderView(o, { admin: true })).map((o) => (dm ? demo.maskOrder(o) : o)) }); });
   A(/^\/api\/admin\/customers\/([\w-]{8,64})\/tier$/, 'POST', async (req, res, m) => { const b = await readJSON(req, res); if (!b) return;
     if (b.tier && !store.listTiers(true).some((t) => t.code === b.tier)) return fail(req, res, 422, 'Unknown tier.');
     const until = b.until ? (Number.isNaN(Date.parse(b.until)) ? null : new Date(b.until).toISOString()) : null;

@@ -192,7 +192,7 @@ const R = [];
 const route = (method, re, fn) => R.push([method, re, fn]);
 
 route('GET', /^\/api\/health$/, async (req, res) => sendJSON(req, res, 200, { ok: true, uptimeSeconds: Math.round(process.uptime()), encoder: emb.state.status,
-  catalogue: { products: catalog.products.length, embedded: !!catalog.embeddings }, database: { schemaVersion: db.schemaVersion(), persistent: db.DB_PATH !== ':memory:' }, payments: require('./src/payments').status().configured, email: !!messaging.emailProvider() }));
+  catalogue: { products: catalog.products.length, embedded: !!catalog.embeddings }, database: { schemaVersion: db.schemaVersion(), persistent: db.DB_PATH !== ':memory:' }, payments: require('./src/payments').status().configured, email: !!messaging.emailProvider(), demo: require('./src/demo').enabled() }));
 
 // ---- auth
 route('POST', /^\/api\/auth\/register$/, async (req, res) => { const b = await readJSON(req, res); if (!b) return;
@@ -217,6 +217,7 @@ route('POST', /^\/api\/account\/profile$/, async (req, res) => { const u = needU
   const name = String(b.name || '').trim(); if (name.length < 2 || name.length > 60 || /[<>]/.test(name)) return fail(req, res, 422, 'Please enter a name of 2–60 characters.');
   sendJSON(req, res, 200, { ok: true, user: pub(db.updateUser(u.id, { name })) }); });
 route('DELETE', /^\/api\/account$/, async (req, res) => { const u = needUser(req, res); if (!u) return;
+  if (require('./src/demo').isDemoAdmin(u)) return fail(req, res, 403, 'The shared demo admin account cannot be deleted.');
   if (orders.activeOrders(u.id).length) return fail(req, res, 409, 'You have an order that is still being prepared or delivered. You can delete your account once it has been delivered, or contact us to cancel it.');
   const deleted = db.deleteUser(u.id); sendJSON(req, res, 200, { ok: true, deleted }, { 'Set-Cookie': auth.clearCookie(req) }); });
 
@@ -343,7 +344,7 @@ const server = http.createServer(async (req, res) => {
     const inv = pathname.match(/^\/orders\/([\w-]{6,40})\/invoice$/);
     if (inv) {
       const u = auth.currentUser(req); const o = orders.getOrderByNumber(inv[1]);
-      if (!u || !o || (o.user_id !== u.id && u.role !== 'admin')) { res.writeHead(404, { 'Content-Type': MIME['.html'], ...secHeaders(req) }); return res.end('Not found'); }
+      if (!u || !o || (o.user_id !== u.id && (u.role !== 'admin' || require('./src/demo').isDemoAdmin(u)))) { res.writeHead(404, { 'Content-Type': MIME['.html'], ...secHeaders(req) }); return res.end('Not found'); }
       res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store', ...secHeaders(req) }); return res.end(await orders.invoiceHtml(o));
     }
     if (pathname !== '/' && serveStatic(req, res, pathname)) return undefined;
@@ -361,7 +362,7 @@ let sweeper = null;
 async function start(port = PORT) {
   await db.init();
   reloadCatalog();
-  if (!sweeper) sweeper = setInterval(() => { try { orders.sweepExpired(); consent.sweep(); } catch (e) { log('error', 'sweep failed', { error: e.message }); } }, 60e3).unref();
+  if (!sweeper) sweeper = setInterval(() => { try { orders.sweepExpired(); consent.sweep(); require('./src/demo').topUp(); } catch (e) { log('error', 'sweep failed', { error: e.message }); } }, 60e3).unref();
   return new Promise((resolve) => server.listen(port, '0.0.0.0', () => {
     log('info', `GiftCompass running on port ${server.address().port}`, { db: db.DB_PATH, products: catalog.products.length, env: process.env.NODE_ENV || 'development' });
     catalog.ensureEmbeddings().then((ok) => log('info', ok ? `Sentence-BERT ready (${emb.state.source}); ${catalog.products.length} products embedded in ${catalog.embeddingMs} ms` : `Sentence-BERT unavailable: ${emb.state.error}. BM25 fallback in use.`)).catch(() => {});
